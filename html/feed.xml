@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>玉白de博客站 ฅ^•ﻌ•^ฅ</title>
+    <link>https://yubai7063.github.io/</link>
+    <description>一只极简猫咪的个人博客，记录思考、技术与生活。</description>
+    <language>zh-CN</language>
+    <atom:link href="https://yubai7063.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>你好，Cat Blog ฅ^•ﻌ•^ฅ</title>
+      <link>https://yubai7063.github.io/blog/hello-cat-blog/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/hello-cat-blog/</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0800</pubDate>
+      <description>用 Rust 打造的极简 Bear 风格个人博客正式上线。</description>
+    </item>
+    <item>
+      <title>极简博客与慢写作</title>
+      <link>https://yubai7063.github.io/blog/minimalism-and-writing/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/minimalism-and-writing/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description>当博客去掉所有花哨的组件，写字本身会重新变得轻松。</description>
+    </item>
+  </channel>
+</rss>

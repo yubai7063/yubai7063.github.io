@@ -1,0 +1,13 @@
+[package]
+name = "cat-blog-engine"
+version = "0.1.0"
+edition = "2024"
+description = "A minimalist Bear-Blog-inspired Markdown-to-HTML compiler for Cat Blog"
+
+[dependencies]
+pulldown-cmark = "0.13"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

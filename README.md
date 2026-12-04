@@ -1,1 +1,65 @@
-# yubai7063.github.io
+# Cat Blog ฅ^•ﻌ•^ฅ
+
+仿照 [Bear Blog](https://bearblog.dev) 风格构建的极简个人博客，使用 **Rust** 编写 Markdown → HTML 编译引擎，并通过 GitHub Actions 自动构建和部署到 GitHub Pages。
+
+## 目录结构
+
+```text
+.
+├── markdown/              # 原始 Markdown 内容与站点配置
+│   ├── site.toml          # 站点标题、简介、域名等配置
+│   ├── index.md           # 首页自我介绍
+│   ├── about.md           # 关于页面 (/about/)
+│   ├── now.md             # 近况页面 (/now/)
+│   └── posts/             # 博客文章 (YYYY-MM-DD-slug.md)
+├── engine/                # Rust Markdown -> HTML 编译引擎
+│   ├── Cargo.toml
+│   ├── assets/style.css   # 极简浅色/深色主题样式
+│   └── src/
+├── html/                  # 编译生成的静态站点产物
+└── .github/workflows/
+    └── deploy.yml         # GitHub Actions 自动构建与部署配置
+```
+
+## 本地使用
+
+### 1. 构建静态 HTML
+
+```bash
+cargo run --manifest-path engine/Cargo.toml -- build
+```
+
+### 2. 本地实时预览
+
+内置了零依赖的轻量静态 HTTP 服务器，构建完成后自动在 `http://127.0.0.1:8080` 提供预览：
+
+```bash
+cargo run --manifest-path engine/Cargo.toml -- serve
+# 指定端口
+cargo run --manifest-path engine/Cargo.toml -- serve --port 3000
+```
+
+## 写作指南
+
+在 `markdown/posts/` 下新建 `.md` 文件（推荐命名 `YYYY-MM-DD-your-slug.md`）：
+
+```markdown
+---
+title: 文章标题
+date: 2026-12-04
+tags: [随笔, Rust]
+description: 可选的摘要，用于 SEO 与 RSS
+draft: false
+---
+
+正文支持标准 CommonMark 与 GFM（表格、删除线、任务列表、脚注、标题锚点）。
+```
+
+- 静态资源（图片等）可放入 `markdown/assets/`，构建时会自动复制到 `html/assets/`，文章内用 `/assets/xxx.png` 引用。
+- 在 `markdown/` 根目录新增任意 `.md` 文件（如 `links.md`）会自动生成独立页面 `/links/`。
+
+## GitHub Pages 自动部署
+
+推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动编译 `engine/`、将 `markdown/` 编译为 `html/` 并部署到 GitHub Pages。
+
+首次启用时，请在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。

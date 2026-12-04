@@ -1,0 +1,4 @@
+[
+  {"title":"你好，Cat Blog ฅ^•ﻌ•^ฅ","url":"/blog/hello-cat-blog/","date":"2026-12-04","description":"用 Rust 打造的极简 Bear 风格个人博客正式上线。","tags":["随笔","Rust","建站"]},
+  {"title":"极简博客与慢写作","url":"/blog/minimalism-and-writing/","date":"2026-12-01","description":"当博客去掉所有花哨的组件，写字本身会重新变得轻松。","tags":["随笔","写作"]}
+]

@@ -1,0 +1,6 @@
+title = "玉白de博客站"
+kaomoji = "ฅ^•ﻌ•^ฅ"
+description = "一只极简猫咪的个人博客，记录思考、技术与生活。"
+author = "yubai7063"
+base_url = "https://yubai7063.github.io"
+recent_posts_limit = 5

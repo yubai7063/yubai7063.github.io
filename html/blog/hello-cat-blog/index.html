@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>你好，Cat Blog ฅ^•ﻌ•^ฅ | 玉白de博客站</title>
+  <meta name="description" content="用 Rust 打造的极简 Bear 风格个人博客正式上线。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23b86234' d='M12 28 L16 10 L27 20 Q32 18 37 20 L48 10 L52 28 Q56 36 52 46 Q46 56 32 56 Q18 56 12 46 Q8 36 12 28 Z'/%3E%3Ccircle cx='24' cy='36' r='3' fill='%23fff'/%3E%3Ccircle cx='40' cy='36' r='3' fill='%23fff'/%3E%3Cpath d='M29 43 Q32 46 35 43' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header>
+    <div class="header-bar">
+      <a class="site-brand" href="/">
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <div class="header-right">
+        <nav aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/blog/" class="active">文章</a>
+          <a href="/tags/">标签</a>
+          <a href="/now/">近况</a>
+          <a href="/about/">关于</a>
+        </nav>
+        <div class="header-actions">
+          <button id="search-open" class="icon-btn" type="button" aria-label="搜索文章" title="搜索文章 (⌘K)">
+            <span>搜索</span><kbd>⌘K</kbd>
+          </button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色模式">☾</button>
+        </div>
+      </div>
+    </div>
+    <svg id="divider-cat" class="divider-cat" viewBox="0 0 56 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="蹲在分割线上的极简小猫" title="点我呼噜一下 ฅ^•ﻌ•^ฅ">
+  <!-- Tail hanging gently below the divider -->
+  <path class="cat-tail" d="M40 30 C48 30 50 38 45 41 C42 43 39 40 41 38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Sitting cat silhouette (masked with var(--bg) so it sits cleanly on the border line) -->
+  <path d="M16 30 C14 23 16 17 19 14 L18 6 L25 11 C27 10.4 29 10.4 31 11 L38 6 L37 14 C40 17 42 23 40 30 Z" fill="var(--bg)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Open eyes -->
+  <g class="cat-eyes-open">
+    <circle cx="24" cy="18" r="1.25" fill="currentColor"/>
+    <circle cx="32" cy="18" r="1.25" fill="currentColor"/>
+  </g>
+  <!-- Happy squinting eyes on hover/click -->
+  <g class="cat-eyes-happy" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M22.2 18.4 Q24 16.4 25.8 18.4"/>
+    <path d="M30.2 18.4 Q32 16.4 33.8 18.4"/>
+  </g>
+  <!-- Tiny nose & whiskers -->
+  <path d="M27 21 L28 22 L29 21" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 19.5 L17.5 20 M13.5 22.5 L17.5 22 M38.5 20 L43 19.5 M38.5 22 L42.5 22.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+  <!-- Little paws resting on the divider -->
+  <path d="M22 30 C22 32.2 25 32.2 25 30 M31 30 C31 32.2 34 32.2 34 30" fill="var(--bg)" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+  </header>
+  <main>
+<article>
+  <div class="post-header">
+    <h1>你好，Cat Blog ฅ^•ﻌ•^ฅ</h1>
+    <div class="post-meta">
+      <time datetime="2026-12-04">2026-12-04</time>
+      <span>·</span>
+      <span>约 2 分钟阅读</span>
+    </div>
+    <div class="tags"><a class="tag" href="/tags/%E9%9A%8F%E7%AC%94/">#随笔</a><a class="tag" href="/tags/Rust/">#Rust</a><a class="tag" href="/tags/%E5%BB%BA%E7%AB%99/">#建站</a></div>
+  </div>
+  <details class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#为什么自己写编译引擎">为什么自己写编译引擎？</a></li>
+    <li><a href="#排版元素测试">排版元素测试</a></li>
+    <li class="toc-h3"><a href="#仓库结构一览">仓库结构一览</a></li>
+    <li class="toc-h3"><a href="#接下来的小计划">接下来的小计划</a></li>
+  </ul>
+</details>
+
+  <div class="post-content">
+<p>这是 <strong>Cat Blog</strong> 的第一篇文章。</p>
+<p>受 <a href="https://bearblog.dev">Bear Blog</a> 的启发，我希望自己的个人博客足够轻、足够快、足够克制：只需要专注在 <code>markdown/</code> 里写字，剩下的编译和发布都交给 <code>engine/</code> 与 GitHub Actions。</p>
+<h2 id="为什么自己写编译引擎">为什么自己写编译引擎？<a class="heading-anchor" href="#为什么自己写编译引擎" aria-label="链接到此标题">#</a></h2>
+<p>现成的静态站点生成器很多，但用 Rust 自己写一个小型编译器有几个特别让人开心的地方：</p>
+<ol>
+<li><strong>完全掌控</strong>：每一行 HTML、每一条 CSS 变量都在自己手里。</li>
+<li><strong>极速编译</strong>：只依赖 <code>pulldown-cmark</code>，毫秒级把整个博客编成静态 HTML。</li>
+<li><strong>零运行时负担</strong>：不依赖庞大的前端构建链，页面默认支持系统深浅色模式与手动切换。</li>
+</ol>
+<h2 id="排版元素测试">排版元素测试<a class="heading-anchor" href="#排版元素测试" aria-label="链接到此标题">#</a></h2>
+<p>下面顺便测试一下常用的 Markdown 语法效果：</p>
+<blockquote>
+<p>好的工具应该像空气一样安静，让你忘记它的存在，只专注于表达本身。</p>
+</blockquote>
+<p>行内代码像这样：<code>cargo run --manifest-path engine/Cargo.toml</code>，代码块如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-rust">fn main() {
+    println!("ฅ^•ﻌ•^ฅ Hello, Cat Blog!");
+}
+</code></pre></div><h3 id="仓库结构一览">仓库结构一览<a class="heading-anchor" href="#仓库结构一览" aria-label="链接到此标题">#</a></h3><table><thead><tr><th>目录</th><th>职责</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>markdown/</code></td><td>内容源码</td><td>存放 <code>site.toml</code>、独立页面与 <code>posts/*.md</code></td></tr>
+<tr><td><code>engine/</code></td><td>编译引擎</td><td>Rust 编写的 Markdown → HTML 编译器</td></tr>
+<tr><td><code>html/</code></td><td>静态产物</td><td>编译输出的纯静态站点，由 GitHub Pages 托管</td></tr>
+</tbody></table>
+<h3 id="接下来的小计划">接下来的小计划<a class="heading-anchor" href="#接下来的小计划" aria-label="链接到此标题">#</a></h3>
+<ul>
+<li><input disabled="" type="checkbox" checked=""/>
+用 Rust 实现 Markdown → HTML 编译引擎</li>
+<li><input disabled="" type="checkbox" checked=""/>
+支持浅色 / 深色模式与标签归档</li>
+<li><input disabled="" type="checkbox" checked=""/>
+配置 GitHub Actions 自动构建部署</li>
+<li><input disabled="" type="checkbox"/>
+持续写下更多值得留存的文字</li>
+</ul>
+<p>如果你喜欢这篇小文，不妨点一下左下角的「摸摸猫」<code>ฅ^•ﻌ•^ฅ</code>。</p>
+
+  </div>
+  <div class="pet-box">
+    <button id="pet-btn" class="pet-btn" type="button" data-slug="hello-cat-blog" aria-pressed="false">
+      <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      <span class="pet-label">摸摸猫</span>
+    </button>
+    <a class="back-link" href="/blog/">← 返回文章列表</a>
+  </div>
+  <nav class="post-nav" aria-label="相邻文章">
+  <a class="nav-card prev" href="/blog/minimalism-and-writing/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">极简博客与慢写作</span>
+  </a>
+</nav>
+
+</article>
+  </main>
+  <footer>
+    <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 强力驱动</span>
+    <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部文章</a></span>
+  </footer>
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <input id="search-input" class="search-input" type="search" placeholder="搜索文章标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Divider cat purr interaction
+  var cat = document.getElementById('divider-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtn = document.getElementById('search-open');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关文章</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openSearch);
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已摸猫 · 呼噜呼噜~' : '摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+})();
+</script>
+</body>
+</html>
