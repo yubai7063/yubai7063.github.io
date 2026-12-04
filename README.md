@@ -1,0 +1,1 @@
+# yubai7063.github.io
