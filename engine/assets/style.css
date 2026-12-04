@@ -124,7 +124,7 @@ body {
 header {
   position: relative;
   margin-bottom: 2.75rem;
-  padding-bottom: 1.15rem;
+  padding-bottom: 1.85rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -692,6 +692,127 @@ button.tag {
 
 .toc-list a:hover {
   color: var(--accent);
+}
+
+/* Floating Left Collapsible TOC (appears when inline TOC scrolls out) */
+.floating-toc {
+  position: fixed;
+  top: 92px;
+  left: max(18px, calc(50% - 370px - 228px));
+  width: 204px;
+  max-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, width 0.18s ease, box-shadow 0.2s ease;
+}
+
+.floating-toc.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.floating-toc.collapsed {
+  width: auto;
+}
+
+.floating-toc-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  border: none;
+  color: var(--heading);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.floating-toc-toggle:hover {
+  color: var(--accent);
+}
+
+.floating-toc-chevron {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.floating-toc.collapsed .floating-toc-chevron {
+  transform: rotate(180deg);
+}
+
+.floating-toc-body {
+  overflow-y: auto;
+  padding: 0 0.75rem 0.65rem;
+  border-top: 1px dashed var(--border);
+}
+
+.floating-toc.collapsed .floating-toc-body {
+  display: none;
+}
+
+.floating-toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.55rem 0 0;
+}
+
+.floating-toc-list li {
+  margin: 0.22rem 0;
+}
+
+.floating-toc-list li.toc-h3 {
+  padding-left: 0.75rem;
+}
+
+.floating-toc-list a {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.16rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.floating-toc-list a:hover {
+  color: var(--heading);
+  background: var(--subtle-bg);
+}
+
+.floating-toc-list a.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 550;
+}
+
+@media (max-width: 1180px) {
+  .floating-toc {
+    left: 14px;
+    top: 72px;
+    box-shadow: var(--shadow-md);
+  }
 }
 
 /* Markdown Body Elements */

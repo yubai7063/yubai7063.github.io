@@ -231,6 +231,90 @@ const POST_ENHANCE_SCRIPT: &str = r#"<script>
       render(next);
     });
   }
+
+  // 4. Floating left collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (inlineToc && floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1180px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    if (narrowQuery.matches) {
+      setCollapsed(true, false);
+    } else if (savedState === 'collapsed') {
+      setCollapsed(true, false);
+    } else {
+      setCollapsed(false, false);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    // Show floating TOC once inline TOC scrolls above the viewport
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      window.addEventListener('scroll', function() {
+        var rect = inlineToc.getBoundingClientRect();
+        floatToc.classList.toggle('visible', rect.bottom < 0);
+      }, { passive: true });
+    }
+
+    // Highlight active heading while scrolling
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    // On narrow screens, collapse after jumping to a heading or clicking outside
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
 })();
 </script>"#;
 
@@ -499,7 +583,7 @@ fn render_toc(toc: &[TocItem]) -> String {
         return String::new();
     }
     let mut out = String::from(
-        "<details class=\"toc\" open>\n  <summary>文章目录</summary>\n  <ul class=\"toc-list\">\n",
+        "<details id=\"inline-toc\" class=\"toc\" open>\n  <summary>文章目录</summary>\n  <ul class=\"toc-list\">\n",
     );
     for item in toc {
         let cls = if item.level == 3 { " class=\"toc-h3\"" } else { "" };
@@ -511,6 +595,33 @@ fn render_toc(toc: &[TocItem]) -> String {
     }
     out.push_str("  </ul>\n</details>\n");
     out
+}
+
+fn render_floating_toc(toc: &[TocItem]) -> String {
+    if toc.len() < 2 {
+        return String::new();
+    }
+    let mut items = String::new();
+    for item in toc {
+        let cls = if item.level == 3 { " class=\"toc-h3\"" } else { "" };
+        items.push_str(&format!(
+            "      <li{cls}><a href=\"#{id}\" title=\"{text}\">{text}</a></li>\n",
+            id = escape_html(&item.id),
+            text = escape_html(&item.text),
+        ));
+    }
+    format!(
+        r#"<aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true">‹</span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <ul class="floating-toc-list">
+{items}    </ul>
+  </nav>
+</aside>"#
+    )
 }
 
 pub fn render_home(
@@ -663,6 +774,7 @@ pub fn render_post_page(
     }
 
     let toc_html = render_toc(&post.toc);
+    let floating_toc_html = render_floating_toc(&post.toc);
 
     let mut post_nav_html = String::new();
     if prev_post.is_some() || next_post.is_some() {
@@ -718,13 +830,17 @@ pub fn render_post_page(
         post_nav_html = post_nav_html,
     );
 
+    let extra_top = format!(
+        "<div id=\"reading-progress\" class=\"reading-progress\" aria-hidden=\"true\"></div>\n  {floating_toc_html}"
+    );
+
     render_layout(
         cfg,
         &post.title,
         &post.description,
         ActiveNav::Blog,
         &main_html,
-        "<div id=\"reading-progress\" class=\"reading-progress\" aria-hidden=\"true\"></div>",
+        &extra_top,
         POST_ENHANCE_SCRIPT,
     )
 }
