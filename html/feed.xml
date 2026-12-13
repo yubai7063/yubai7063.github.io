@@ -97,5 +97,12 @@
       <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
       <description>在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。</description>
     </item>
+    <item>
+      <title>uv 小规模运行脚本方案</title>
+      <link>https://yubai7063.github.io/blog/uv-script-execution-guide/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/uv-script-execution-guide/</guid>
+      <pubDate>Sat, 05 Sep 2026 00:00:00 +0800</pubDate>
+      <description>使用 uv 运行 Python 脚本、声明内联依赖、管理 Python 版本兼容性与创建轻量虚拟环境的速查方案。</description>
+    </item>
   </channel>
 </rss>

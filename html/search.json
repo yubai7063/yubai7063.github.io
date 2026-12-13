@@ -11,5 +11,6 @@
   {"title":"基于 frp 的内网穿透方法","url":"/blog/frp-intranet-penetration/","date":"2026-09-20","description":"使用 frp 的 frps 与 frpc 把内网服务映射到公网服务器端口，实现 SSH、Web 等服务的公网访问，并对比 frp 与 EasyTier 的适用场景。","tags":["Linux","frp","内网穿透","网络"]},
   {"title":"基于 EasyTier 的异地虚拟组网方法","url":"/blog/easytier-virtual-network/","date":"2026-09-20","description":"使用 EasyTier 把分散在不同地点的设备组成同一虚拟局域网，实现免端口映射的异地互访、P2P 直连与子网代理。","tags":["Linux","EasyTier","组网","网络"]},
   {"title":"终端美化方案：Ghostty + Zsh + Starship + Catppuccin","url":"/blog/terminal-beautification-guide/","date":"2026-09-19","description":"使用 Ghostty、Zsh、Oh My Zsh、Starship、Catppuccin 与 Maple Mono NF CN 搭建 macOS 和 Ubuntu 终端环境。","tags":["macOS","Linux","终端","开发环境"]},
-  {"title":"Linux 服务器安装与配置 Clash 代理","url":"/blog/linux-clash-proxy-setup/","date":"2026-09-19","description":"在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。","tags":["Linux","代理","Clash","运维"]}
+  {"title":"Linux 服务器安装与配置 Clash 代理","url":"/blog/linux-clash-proxy-setup/","date":"2026-09-19","description":"在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。","tags":["Linux","代理","Clash","运维"]},
+  {"title":"uv 小规模运行脚本方案","url":"/blog/uv-script-execution-guide/","date":"2026-09-05","description":"使用 uv 运行 Python 脚本、声明内联依赖、管理 Python 版本兼容性与创建轻量虚拟环境的速查方案。","tags":["Python","uv","开发环境","命令行"]}
 ]
