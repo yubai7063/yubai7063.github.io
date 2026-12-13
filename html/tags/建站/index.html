@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>#建站 | 玉白de博客站</title>
-  <meta name="description" content="标签 #建站 下的文章">
+  <meta name="description" content="标签 #建站 下的笔记">
   <meta name="author" content="yubai7063">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23b86234' d='M12 28 L16 10 L27 20 Q32 18 37 20 L48 10 L52 28 Q56 36 52 46 Q46 56 32 56 Q18 56 12 46 Q8 36 12 28 Z'/%3E%3Ccircle cx='24' cy='36' r='3' fill='%23fff'/%3E%3Ccircle cx='40' cy='36' r='3' fill='%23fff'/%3E%3Cpath d='M29 43 Q32 46 35 43' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="/assets/avatar.jpg">
   <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
   <link rel="stylesheet" href="/style.css">
   <script>
@@ -22,82 +22,104 @@
 </head>
 <body>
   
-  <header>
-    <div class="header-bar">
+  <header class="topbar">
+    <div class="topbar-inner">
       <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
         <span class="brand-title">玉白de博客站</span>
         <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
       </a>
-      <div class="header-right">
-        <nav aria-label="主导航">
-          <a href="/">首页</a>
-          <a href="/blog/">文章</a>
-          <a href="/tags/" class="active">标签</a>
-          <a href="/now/">近况</a>
-          <a href="/about/">关于</a>
-        </nav>
-        <div class="header-actions">
-          <button id="search-open" class="icon-btn" type="button" aria-label="搜索文章" title="搜索文章 (⌘K)">
-            <span>搜索</span><kbd>⌘K</kbd>
-          </button>
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅色模式">☾</button>
-        </div>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
       </div>
     </div>
-    <svg id="divider-cat" class="divider-cat" viewBox="0 0 56 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="蹲在分割线上的极简小猫" title="点我呼噜一下 ฅ^•ﻌ•^ฅ">
-  <!-- Tail hanging gently below the divider -->
-  <path class="cat-tail" d="M40 30 C48 30 50 38 45 41 C42 43 39 40 41 38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-  <!-- Sitting cat silhouette (masked with var(--bg) so it sits cleanly on the border line) -->
-  <path d="M16 30 C14 23 16 17 19 14 L18 6 L25 11 C27 10.4 29 10.4 31 11 L38 6 L37 14 C40 17 42 23 40 30 Z" fill="var(--bg)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-  <!-- Open eyes -->
-  <g class="cat-eyes-open">
-    <circle cx="24" cy="18" r="1.25" fill="currentColor"/>
-    <circle cx="32" cy="18" r="1.25" fill="currentColor"/>
-  </g>
-  <!-- Happy squinting eyes on hover/click -->
-  <g class="cat-eyes-happy" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-    <path d="M22.2 18.4 Q24 16.4 25.8 18.4"/>
-    <path d="M30.2 18.4 Q32 16.4 33.8 18.4"/>
-  </g>
-  <!-- Tiny nose & whiskers -->
-  <path d="M27 21 L28 22 L29 21" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M13 19.5 L17.5 20 M13.5 22.5 L17.5 22 M38.5 20 L43 19.5 M38.5 22 L42.5 22.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
-  <!-- Little paws resting on the divider -->
-  <path d="M22 30 C22 32.2 25 32.2 25 30 M31 30 C31 32.2 34 32.2 34 30" fill="var(--bg)" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-</svg>
   </header>
-  <main>
-<h1>#建站</h1>
-<p><a class="back-link" href="/tags/">← 返回全部标签</a></p>
-<div class="tags" aria-label="标签筛选">
-  <a class="tag" href="/tags/%E9%9A%8F%E7%AC%94/">#随笔 (2)</a>
-  <a class="tag" href="/tags/Rust/">#Rust (1)</a>
-  <a class="tag" href="/tags/%E5%86%99%E4%BD%9C/">#写作 (1)</a>
-  <a class="tag active" href="/tags/%E5%BB%BA%E7%AB%99/">#建站 (1)</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link active" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="page-head"><h1>#建站</h1><a class="back-link" href="/tags/">← 返回标签广场</a></div>
+<div class="channel-strip" aria-label="标签导航">
+  <a class="channel-pill" href="/tags/%E9%9A%8F%E7%AC%94/">#随笔<span class="pill-count">2</span></a>
+  <a class="channel-pill" href="/tags/Rust/">#Rust<span class="pill-count">1</span></a>
+  <a class="channel-pill" href="/tags/%E5%86%99%E4%BD%9C/">#写作<span class="pill-count">1</span></a>
+  <a class="channel-pill active" href="/tags/%E5%BB%BA%E7%AB%99/">#建站<span class="pill-count">1</span></a>
 </div>
-<div class="post-list">
-  <a class="post-card" href="/blog/hello-cat-blog/" data-tags="随笔Rust建站">
-    <div class="post-card-top">
-      <h3 class="post-card-title">你好，Cat Blog ฅ^•ﻌ•^ฅ</h3>
-      <time class="post-card-date" datetime="2026-12-04">2026-12-04</time>
+<div class="waterfall-feed">
+  <article class="note-card" data-tags="随笔Rust建站" data-slug="hello-cat-blog">
+    <a class="note-cover-link" href="/blog/hello-cat-blog/" aria-label="阅读：你好，Cat Blog ฅ^•ﻌ•^ฅ">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 1/1;">
+        <div class="typo-top">
+          <span class="typo-badge">#随笔</span>
+          <span class="typo-mins">2 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">你好，Cat Blog ฅ^•ﻌ•^ฅ</div>
+          <p class="typo-sub">用 Rust 打造的极简 Bear 风格个人博客正式上线。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-12-04</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/hello-cat-blog/">你好，Cat Blog ฅ^•ﻌ•^ฅ</a>
+      <p class="note-excerpt">用 Rust 打造的极简 Bear 风格个人博客正式上线。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-12-04">12-04</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="hello-cat-blog" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
     </div>
-    <p class="post-card-desc">用 Rust 打造的极简 Bear 风格个人博客正式上线。</p>
-    <div class="post-card-foot">
-      <div class="post-card-tags"><span class="mini-tag">#随笔</span><span class="mini-tag">#Rust</span><span class="mini-tag">#建站</span></div>
-      <span>约 2 分钟阅读</span>
-    </div>
-  </a>
+  </article>
 </div>
 
-  </main>
-  <footer>
-    <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 强力驱动</span>
-    <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部文章</a></span>
-  </footer>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
   <div id="search-overlay" class="search-overlay" aria-hidden="true">
     <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
       <div class="search-input-wrap">
-        <input id="search-input" class="search-input" type="search" placeholder="搜索文章标题、摘要或标签…" autocomplete="off">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
         <span class="search-esc">ESC</span>
       </div>
       <div id="search-results" class="search-results"></div>
@@ -129,8 +151,8 @@
     syncIcon();
   }
 
-  // 2. Divider cat purr interaction
-  var cat = document.getElementById('divider-cat');
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
   if (cat) {
     cat.addEventListener('click', function() {
       cat.classList.add('happy');
@@ -138,11 +160,34 @@
     });
   }
 
-  // 3. Static ⌘K Search Modal
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
   var overlay = document.getElementById('search-overlay');
   var input = document.getElementById('search-input');
   var resultsEl = document.getElementById('search-results');
-  var openBtn = document.getElementById('search-open');
+  var openBtns = document.querySelectorAll('[data-search-open]');
   var indexData = null;
   var selectedIdx = 0;
 
@@ -152,6 +197,10 @@
       .then(function(r) { return r.json(); })
       .then(function(d) { indexData = d; cb(d); })
       .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function renderResults(q) {
@@ -165,7 +214,7 @@
       });
       selectedIdx = 0;
       if (!matched.length) {
-        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关文章</div>';
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
         return;
       }
       resultsEl.innerHTML = matched.map(function(item, idx) {
@@ -177,10 +226,6 @@
           + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
       }).join('');
     });
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function openSearch() {
@@ -198,7 +243,7 @@
     overlay.setAttribute('aria-hidden', 'true');
   }
 
-  if (openBtn) openBtn.addEventListener('click', openSearch);
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
   if (overlay) {
     overlay.addEventListener('click', function(e) {
       if (e.target === overlay) closeSearch();
@@ -237,6 +282,125 @@
   });
 })();
 </script>
-  
+  <script>
+(function(){
+  // Progressive shortest-column masonry layout (preserves left-to-right recency order)
+  function getColCount(width) {
+    if (width >= 1160) return 4;
+    if (width >= 820) return 3;
+    if (width >= 300) return 2;
+    return 1;
+  }
+
+  function layoutFeed(feed) {
+    if (!feed) return;
+    var cards = feed._allCards;
+    if (!cards) {
+      cards = Array.prototype.slice.call(feed.querySelectorAll(':scope > .note-card'));
+      feed._allCards = cards;
+    }
+    var visibleCards = cards.filter(function(c) { return !c.hidden; });
+    var colCount = getColCount(feed.clientWidth || window.innerWidth);
+
+    feed.innerHTML = '';
+    if (!visibleCards.length) return;
+
+    var cols = [];
+    var heights = [];
+    for (var i = 0; i < colCount; i++) {
+      var col = document.createElement('div');
+      col.className = 'waterfall-col';
+      feed.appendChild(col);
+      cols.push(col);
+      heights.push(0);
+    }
+
+    visibleCards.forEach(function(card) {
+      var minIdx = 0;
+      for (var c = 1; c < colCount; c++) {
+        if (heights[c] < heights[minIdx]) minIdx = c;
+      }
+      cols[minIdx].appendChild(card);
+      heights[minIdx] += card.offsetHeight || 320;
+    });
+    feed.classList.add('masonry-ready');
+  }
+
+  var feeds = Array.prototype.slice.call(document.querySelectorAll('.waterfall-feed'));
+  window.__relayoutWaterfalls = function() {
+    feeds.forEach(layoutFeed);
+  };
+
+  if (feeds.length) {
+    window.__relayoutWaterfalls();
+    var resizeTimer = null;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(window.__relayoutWaterfalls, 120);
+    });
+    feeds.forEach(function(feed) {
+      feed.querySelectorAll('img').forEach(function(img) {
+        if (!img.complete) {
+          img.addEventListener('load', window.__relayoutWaterfalls, { once: true });
+        }
+      });
+    });
+  }
+
+  // Channel strip instant single-tag filtering (for Home & Blog pages)
+  var channelStrip = document.querySelector('[data-channel-filter]');
+  if (channelStrip) {
+    var feedId = channelStrip.getAttribute('data-channel-filter');
+    var targetFeed = document.getElementById(feedId);
+    var emptyHint = document.getElementById('channel-empty');
+    var pills = Array.prototype.slice.call(channelStrip.querySelectorAll('.channel-pill'));
+    if (targetFeed && pills.length) {
+      var allCards = targetFeed._allCards || Array.prototype.slice.call(targetFeed.querySelectorAll('.note-card'));
+      targetFeed._allCards = allCards;
+
+      function applyChannel(tag) {
+        pills.forEach(function(p) {
+          var active = (p.getAttribute('data-channel') || '') === tag;
+          p.classList.toggle('active', active);
+          p.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        var visible = 0;
+        allCards.forEach(function(card) {
+          if (!tag) {
+            card.hidden = false;
+            visible += 1;
+          } else {
+            var cardTags = (card.getAttribute('data-tags') || '').split('\u001f').filter(Boolean);
+            var ok = cardTags.indexOf(tag) !== -1;
+            card.hidden = !ok;
+            if (ok) visible += 1;
+          }
+        });
+        if (emptyHint) emptyHint.hidden = visible > 0;
+        layoutFeed(targetFeed);
+      }
+
+      pills.forEach(function(pill) {
+        pill.addEventListener('click', function() {
+          var tag = pill.getAttribute('data-channel') || '';
+          try {
+            var url = new URL(window.location.href);
+            if (tag) url.searchParams.set('channel', tag); else url.searchParams.delete('channel');
+            window.history.replaceState(null, '', url.pathname + url.search);
+          } catch (e) {}
+          applyChannel(tag);
+        });
+      });
+
+      try {
+        var initTag = new URLSearchParams(window.location.search).get('channel') || '';
+        if (initTag && pills.some(function(p) { return p.getAttribute('data-channel') === initTag; })) {
+          applyChannel(initTag);
+        }
+      } catch (e) {}
+    }
+  }
+})();
+</script>
 </body>
 </html>

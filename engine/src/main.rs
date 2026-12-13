@@ -11,8 +11,11 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 
-use config::{Page, Post, SiteConfig, date_from_filename, parse_frontmatter, slug_from_filename};
-use markdown::{estimate_reading_minutes, extract_excerpt, render_markdown};
+use config::{
+    Page, Post, SiteConfig, date_from_filename, parse_frontmatter, pick_cover_ratio,
+    pick_cover_theme, slug_from_filename,
+};
+use markdown::{estimate_reading_minutes, extract_excerpt, extract_first_image, render_markdown};
 use rss::render_rss;
 use search::render_search_index;
 use template::{
@@ -164,7 +167,7 @@ fn build_site(input_dir: &Path, output_dir: &Path) -> Result<(), String> {
     };
     write_file(
         &output_dir.join("index.html"),
-        &render_home(&cfg, &intro_html, &posts, all_tags.len()),
+        &render_home(&cfg, &intro_html, &posts, &all_tags),
     )?;
 
     // 4. Render Blog index (/blog/index.html)
@@ -291,6 +294,10 @@ fn load_posts(posts_dir: &Path) -> Result<Vec<Post>, String> {
             .unwrap_or_else(|| extract_excerpt(body, 140));
         let reading_minutes = estimate_reading_minutes(body);
         let rendered = render_markdown(body);
+        let cover_image = fm.cover.or_else(|| extract_first_image(body));
+        let cover_theme = pick_cover_theme(&slug, fm.cover_color.as_deref());
+        let cover_ratio =
+            pick_cover_ratio(&slug, cover_image.is_some(), fm.cover_ratio.as_deref());
 
         posts.push(Post {
             title,
@@ -301,6 +308,10 @@ fn load_posts(posts_dir: &Path) -> Result<Vec<Post>, String> {
             reading_minutes,
             html_content: rendered.html,
             toc: rendered.toc,
+            cover_image,
+            cover_ratio,
+            cover_theme,
+            cover_quote: fm.cover_quote,
         });
     }
 
@@ -335,53 +346,63 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
 
 /// Minimal zero-dependency local HTTP preview server for `html/`.
 fn serve_dir(root: &Path, port: u16) -> Result<(), String> {
+    use std::time::Duration;
+
     let addr = format!("127.0.0.1:{port}");
     let listener =
         TcpListener::bind(&addr).map_err(|e| format!("无法绑定 {addr}: {e}"))?;
     println!("本地预览已启动: http://{addr}/ (按 Ctrl+C 停止)");
 
+    let root = root.to_path_buf();
     for stream in listener.incoming().flatten() {
-        let mut stream = stream;
-        let mut buf = [0u8; 4096];
-        let Ok(n) = stream.read(&mut buf) else {
-            continue;
-        };
-        let req = String::from_utf8_lossy(&buf[..n]);
-        let req_path = req
-            .lines()
-            .next()
-            .and_then(|line| line.split_whitespace().nth(1))
-            .unwrap_or("/");
-        let clean_path = req_path.split('?').next().unwrap_or("/");
-        let decoded = percent_decode(clean_path);
-        let rel = decoded.trim_start_matches('/');
+        let root = root.clone();
+        std::thread::spawn(move || {
+            let mut stream = stream;
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+            let mut buf = [0u8; 4096];
+            let Ok(n) = stream.read(&mut buf) else {
+                return;
+            };
+            if n == 0 {
+                return;
+            }
+            let req = String::from_utf8_lossy(&buf[..n]);
+            let req_path = req
+                .lines()
+                .next()
+                .and_then(|line| line.split_whitespace().nth(1))
+                .unwrap_or("/");
+            let clean_path = req_path.split('?').next().unwrap_or("/");
+            let decoded = percent_decode(clean_path);
+            let rel = decoded.trim_start_matches('/');
 
-        // Prevent path traversal
-        if rel.split('/').any(|seg| seg == "..") {
-            let _ = stream.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n");
-            continue;
-        }
+            // Prevent path traversal
+            if rel.split('/').any(|seg| seg == "..") {
+                let _ = stream.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n");
+                return;
+            }
 
-        let mut candidate = root.join(rel);
-        if candidate.is_dir() {
-            candidate = candidate.join("index.html");
-        }
+            let mut candidate = root.join(rel);
+            if candidate.is_dir() {
+                candidate = candidate.join("index.html");
+            }
 
-        let (status, body, content_type) = if candidate.is_file() {
-            let bytes = fs::read(&candidate).unwrap_or_default();
-            ("200 OK", bytes, guess_mime(&candidate))
-        } else {
-            let not_found = fs::read(root.join("404.html"))
-                .unwrap_or_else(|_| b"404 Not Found".to_vec());
-            ("404 Not Found", not_found, "text/html; charset=utf-8")
-        };
+            let (status, body, content_type) = if candidate.is_file() {
+                let bytes = fs::read(&candidate).unwrap_or_default();
+                ("200 OK", bytes, guess_mime(&candidate))
+            } else {
+                let not_found = fs::read(root.join("404.html"))
+                    .unwrap_or_else(|_| b"404 Not Found".to_vec());
+                ("404 Not Found", not_found, "text/html; charset=utf-8")
+            };
 
-        let header = format!(
-            "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-            body.len()
-        );
-        let _ = stream.write_all(header.as_bytes());
-        let _ = stream.write_all(&body);
+            let header = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            let _ = stream.write_all(header.as_bytes());
+            let _ = stream.write_all(&body);
+        });
     }
 
     Ok(())

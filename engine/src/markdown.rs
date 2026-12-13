@@ -202,6 +202,19 @@ pub fn extract_excerpt(markdown: &str, max_chars: usize) -> String {
     }
 }
 
+/// Extract the first Markdown image URL from the document body, if any.
+pub fn extract_first_image(markdown: &str) -> Option<String> {
+    for event in Parser::new(markdown) {
+        if let Event::Start(Tag::Image { dest_url, .. }) = event {
+            let url = dest_url.trim();
+            if !url.is_empty() {
+                return Some(url.to_string());
+            }
+        }
+    }
+    None
+}
+
 fn heading_level_num(level: HeadingLevel) -> u8 {
     match level {
         HeadingLevel::H1 => 1,

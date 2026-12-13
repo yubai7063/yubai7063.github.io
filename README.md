@@ -1,6 +1,6 @@
 # Cat Blog ฅ^•ﻌ•^ฅ
 
-仿照 [Bear Blog](https://bearblog.dev) 风格构建的极简个人博客，使用 **Rust** 编写 Markdown → HTML 编译引擎，并通过 GitHub Actions 自动构建和部署到 GitHub Pages。
+采用 **小红书风格瀑布信息流** 布局的极简个人博客（设计规范见 [DESIGN.md](./DESIGN.md)，参考 [VoltAgent/awesome-design-md](https://github.com/voltagent/awesome-design-md)），使用 **Rust** 编写 Markdown → HTML 编译引擎，并通过 GitHub Actions 自动构建和部署到 GitHub Pages。
 
 ## 目录结构
 
@@ -48,7 +48,11 @@ cargo run --manifest-path engine/Cargo.toml -- serve --port 3000
 title: 文章标题
 date: 2026-12-04
 tags: [随笔, Rust]
-description: 可选的摘要，用于 SEO 与 RSS
+description: 可选的摘要，用于卡片预览、SEO 与 RSS
+cover: /assets/cover.jpg    # 可选：自定义封面图（留空则自动取正文首图，无图则生成文字封面卡）
+cover_ratio: 3/4            # 可选：封面纵横比（3/4, 4/5, 5/6, 1/1, 4/3, 16/10）
+cover_color: rose           # 可选：无图文字封面配色（rose, apricot, sage, sky, lavender, sand）
+cover_quote: 一句封面金句    # 可选：无图文字封面的主视觉文案
 draft: false
 ---
 
