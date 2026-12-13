@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript 基础语法速览（01） | 玉白de博客站</title>
+  <meta name="description" content="JavaScript 基础入门笔记：script 标签、变量与类型转换、运算符、流程控制、函数表达式与箭头函数。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>JavaScript 基础语法速览（01）</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-19">2026-09-19</time>
+          <span>·</span>
+          <span>约 22 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/JavaScript/">#JavaScript</a><a class="article-tag" href="/tags/%E5%89%8D%E7%AB%AF/">#前端</a><a class="article-tag" href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/">#编程基础</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#依赖-html-的-js">依赖 html 的 js</a></li>
+    <li><a href="#代码结构">代码结构</a></li>
+    <li><a href="#严格模式">严格模式</a></li>
+    <li><a href="#变量和常量">变量和常量</a></li>
+    <li><a href="#数据类型">数据类型</a></li>
+    <li class="toc-h3"><a href="#数字值">数字/值</a></li>
+    <li class="toc-h3"><a href="#bigint">BigInt</a></li>
+    <li class="toc-h3"><a href="#字符串">字符串</a></li>
+    <li class="toc-h3"><a href="#布尔值">布尔值</a></li>
+    <li class="toc-h3"><a href="#空值">空值</a></li>
+    <li class="toc-h3"><a href="#未定义的值">未定义的值</a></li>
+    <li class="toc-h3"><a href="#object">object</a></li>
+    <li class="toc-h3"><a href="#typeof-运算符">typeof 运算符</a></li>
+    <li><a href="#交互方式提醒提示和确认">交互方式：提醒、提示和确认</a></li>
+    <li class="toc-h3"><a href="#提醒-alert">提醒 alert</a></li>
+    <li class="toc-h3"><a href="#提示-prompt">提示 prompt</a></li>
+    <li class="toc-h3"><a href="#确认-confirm">确认 confirm</a></li>
+    <li><a href="#类型转换">类型转换</a></li>
+    <li class="toc-h3"><a href="#字符串转换">字符串转换</a></li>
+    <li class="toc-h3"><a href="#数值转换">数值转换</a></li>
+    <li class="toc-h3"><a href="#布尔值转换">布尔值转换</a></li>
+    <li><a href="#条件分支if-与">条件分支：if 与 ?</a></li>
+    <li><a href="#空值合并运算符">空值合并运算符</a></li>
+    <li><a href="#循环while-和-for">循环：While 和 For</a></li>
+    <li><a href="#函数">函数</a></li>
+    <li><a href="#函数表达式">函数表达式</a></li>
+    <li><a href="#回调函数">回调函数</a></li>
+    <li><a href="#区分函数声明和函数表达式">区分函数声明和函数表达式</a></li>
+    <li><a href="#基本的箭头函数类似于-lambda-表达式">基本的箭头函数（类似于 lambda 表达式）</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<h2 id="依赖-html-的-js">依赖 html 的 js<a class="heading-anchor" href="#依赖-html-的-js" aria-label="链接到此标题">#</a></h2>
+<p>在 htmml 中通过 <code>&lt;script&gt;</code> 标签可以嵌入 js 代码：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-html">&lt;!DOCTYPE HTML&gt;
+&lt;html&gt;
+&lt;body&gt;
+  &lt;p&gt;Before the script...&lt;/p&gt;
+
+  &lt;script&gt;
+    alert( 'Hello, world!' );
+  &lt;/script&gt;
+
+  &lt;p&gt;...After the script.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+<p>通过 <code>src</code> 参数可以链接外部 js 脚本文件：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-html">&lt;script src="/path/to/script.js"&gt;&lt;/script&gt;
+</code></pre></div><h2 id="代码结构">代码结构<a class="heading-anchor" href="#代码结构" aria-label="链接到此标题">#</a></h2>
+<p>需要注意一些问题：</p>
+<ol>
+<li>js 不进行严格的分号区分，即使不写分号，大部分情况下也可以识别，<strong>但是从开发代码规范的角度，最好还是加上分号。</strong></li>
+<li>使用 <code>//</code> 和 <code>/* ... */</code> 进行单行注释和多行注释；</li>
+</ol>
+<h2 id="严格模式">严格模式<a class="heading-anchor" href="#严格模式" aria-label="链接到此标题">#</a></h2>
+<p>ECMAScript5 发布后，大部分旧有的语言特性还是默认使用的，为了确保更现代的开发模式，可以在程序中使用 <code>"use strict"</code> 处理该问题。</p>
+<p>该指令看起来像是一串字符： <code>"use strict"</code> 或 <code>'use strict'</code> 。当它位于脚本的开头时，整个脚本就会以“现代方式”来执行，例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">"use strict"
+
+// this code works the modern way:
+...
+
+</code></pre></div>
+<p>需要提前注意的是， <code>"use strict"</code> 可以放在函数的开头。这样做的话，该函数就会处于“严格模式”下。不过，通常人们会将 “use strict” 用于整个脚本中。</p>
+<blockquote>
+<p>要确保 <code>"use strict"</code> 位于脚本的最上方，否则严格模式可能无法被启用。</p>
+</blockquote>
+<p>关于是否应该使用 <code>"use strict"</code>，<a href="https://javascript.info/strict-mode#should-we-use-strict">javascript.info</a>是这么写的：</p>
+<blockquote>
+<p>这个问题听起来似乎很显而易见，但实际上并非如此。</p>
+<p>人们可能会建议以 <code>"use strict"</code> 来开始脚本的编写……但你知道什么最棒吗？</p>
+<p>现代 JavaScript 支持“类”和“模块”这两种高级语言结构（我们稍后会详细讨论）。由于这些功能的存在， <code>use strict</code> 指令就变得没有必要了。因此，如果我们使用这些功能的话，就无需再添加 <code>"use strict"</code> 指令。</p>
+<p><strong>目前， <code>"use strict";</code> 可以被视为你代码中的“贵宾”，可以将其放在代码的顶层。等你的代码都组织成类和模块之后，就可以不再使用它了。</strong></p>
+</blockquote>
+<h2 id="变量和常量">变量和常量<a class="heading-anchor" href="#变量和常量" aria-label="链接到此标题">#</a></h2><div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let username = "John", 
+    age = 20;
+
+let message = "Hello, world!";
+message = "Hello, JavaScript!";
+
+alert(message);
+
+// 使用 const 定义常量
+const myBirthday = '18.04.1982';
+const COLOR_RED = "#F00"; // 一般使用大写变量名定义常量。
+</code></pre></div><h2 id="数据类型">数据类型<a class="heading-anchor" href="#数据类型" aria-label="链接到此标题">#</a></h2><h3 id="数字值">数字/值<a class="heading-anchor" href="#数字值" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let n = 123;
+n = 1.23;
+
+// 基本的算数运算略
+// 此外, 还有一些特殊数值
+let n_infinity = 1 / 0;  // Infinity
+n_infinity = Infinity;  // 这个值也可以单独引用
+
+// NaN 代表计算错误
+// NaN 具有“粘性”特性。对 NaN 进行任何进一步的数学运算，结果都是 NaN
+// 所以，如果在数学表达式的某个位置出现了 NaN,
+// 那么它会影响整个计算结果（不过有一个例外： NaN ** 0 实际上就等于 1 ）。
+alert("not a num" / 2);
+</code></pre></div>
+<blockquote>
+<p>在 JavaScript 中，进行数学运算是“安全的”。我们可以做任何事情：除以零、将非数字字符串当作数字来处理等等。</p>
+<p>脚本绝不会因为出现致命错误而停止运行。最坏的情况不过是得到 <code>NaN</code> 这个结果而已。</p>
+</blockquote>
+<h3 id="bigint">BigInt<a class="heading-anchor" href="#bigint" aria-label="链接到此标题">#</a></h3>
+<p>在 JavaScript 中，“number”类型无法正确表示大于 <code>(253-1)</code> 的整数，也无法正确表示小于 <code>-(253-1)</code> 的负数。</p>
+<p>准确来说， “数字”类型可以存储较大的整数（最大可达 <code>1.7976931348623157 * 10308</code> ）。不过，一旦数值超出了安全的整数范围 <code>±(253-1)</code> ，就会出现精度误差，因为并非所有的数字都能被完整地存储在 64 位的存储空间中。因此，实际存储的可能会是一个“近似值”。</p>
+<p>例如，这两个数值（都处于安全范围的上限）是相同的：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">console.log(9007199254740991 + 1); // 9007199254740992
+console.log(9007199254740991 + 2); // 9007199254740992
+</code></pre></div>
+<p>也就是说，所有大于 <code>(253-1)</code> 的奇数都无法以“数字”类型来存储。</p>
+<p>在大多数情况下， <code>±(253-1)</code> 这个范围已经足够了。但有时，我们需要处理非常大的整数范围，比如在密码学或需要微秒级精度的时间戳处理中。</p>
+<p><code>BigInt</code> 这种数据类型最近被添加到该语言中，用于表示任意长度的整数。<code>BigInt</code> 值是通过在整数的末尾加上 <code>n</code> 来生成的：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">// the "n" at the end means it's a BigInt
+const bigInt = 1234567890123456789012345678901234567890n;
+</code></pre></div><h3 id="字符串">字符串<a class="heading-anchor" href="#字符串" aria-label="链接到此标题">#</a></h3>
+<p>在 JavaScript 中，字符串必须用引号括起来：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let str = "Hello";
+let str2 = 'Single quotes are ok too';
+let phrase = `can embed another ${str}`;
+</code></pre></div>
+<p>在 JavaScript 中，有 3 种引号类型。</p>
+<ol>
+<li>双引号： <code>"Hello"</code> 。</li>
+<li>单引号： <code>'Hello'</code> 。</li>
+<li>反引号： <code>`Hello`</code> 。</li>
+</ol>
+<p>反引号属于“扩展功能”引号。利用反引号，我们可以将变量和表达式嵌入到字符串中，具体方法是将其用 <code>${…}</code> 括起来。例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let name = "John";
+
+// embed a variable
+alert( `Hello, ${name}!` ); // Hello, John!
+
+// embed an expression
+alert( `the result is ${1 + 2}` ); // the result is 3
+</code></pre></div>
+<p><code>${…}</code> 中的表达式会被计算出来，其结果会成为该字符串的一部分。我们可以在其中放置任何内容：比如像 <code>name</code> 这样的变量、像 <code>1 + 2</code> 这样的算术表达式，或者更复杂的表达式。</p>
+<blockquote>
+<p>请注意，此操作只能用反引号来完成。其他类型的引号不具备这种嵌入功能！</p>
+</blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">alert( "the result is ${1 + 2}" ); // the result is ${1 + 2} (double quotes do nothing)
+</code></pre></div><h3 id="布尔值">布尔值<a class="heading-anchor" href="#布尔值" aria-label="链接到此标题">#</a></h3>
+<p>布尔类型只有两个值： <code>true</code> 和 <code>false</code> 。</p>
+<p>这种类型通常用于存储“是/否”类型的值： <code>true</code> 表示“是，正确”，而 <code>false</code> 则表示“否，错误”。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let nameFieldChecked = true; // yes, name field is checked
+let ageFieldChecked = false; // no, age field is not checked
+</code></pre></div>
+<p>布尔值也是通过比较得出的结果：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let isGreater = 4 &gt; 1;
+
+alert( isGreater ); // true (the comparison result is "yes")
+</code></pre></div><h3 id="空值">空值<a class="heading-anchor" href="#空值" aria-label="链接到此标题">#</a></h3>
+<p>特殊的 <code>null</code> 值不属于上述任何类型。它属于一种独立的类型，其中只包含 <code>null</code> 这个值而已。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = null;
+</code></pre></div>
+<p>在 JavaScript 中， <code>null</code> 并不像其他一些语言那样，属于“对不存在的对象的引用”或“空指针”。它只是一个特殊的值，代表着“无”、“空”或“未知的值”。</p>
+<p>上述代码表明， <code>age</code> 是一个未知的符号/变量。</p>
+<h3 id="未定义的值">未定义的值<a class="heading-anchor" href="#未定义的值" aria-label="链接到此标题">#</a></h3>
+<p>特殊值 <code>undefined</code> 也与众不同。它属于一种独立的类型，就像 <code>null</code> 一样。<code>undefined</code> 的含义是“该值未被赋值”。如果某个变量被声明了，但没有被赋值，那么它的值为 <code>undefined</code> 。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age;
+
+alert(age); // shows "undefined"
+</code></pre></div>
+<p>从技术上讲，可以将 <code>undefined</code> 明确赋值给某个变量：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = 100;
+
+// change the value to undefined
+age = undefined;
+
+alert(age); // "undefined"
+</code></pre></div>
+<p>……但我们不建议这么做。通常情况下，人们会使用 <code>null</code> 来为变量赋“空”或“未知”的值，而 <code>undefined</code> 则被保留下来，作为那些未被赋值的变量的默认初始值。</p>
+<h3 id="object">object<a class="heading-anchor" href="#object" aria-label="链接到此标题">#</a></h3>
+<p><code>object</code> 类型很特别。</p>
+<p>其他所有类型都被称为“原始类型”，因为它们的值只能包含单一的内容——无论是字符串、数字，还是其他类型的数据。相比之下，对象则用于存储多组数据以及更复杂的结构。</p>
+<p>既然这些对象如此重要，那自然应该得到特殊的对待。我们将在本章后面“对象”这一节中详细讨论它们，届时我们会先进一步了解各种基本数据类型。</p>
+<p><code>symbol</code> 类型被用来为各种对象创建唯一的标识符。为了完整性起见，我们在这里提及这一点。不过，具体的细节则需等到我们更清楚地了解各种对象之后再详细说明。</p>
+<h3 id="typeof-运算符">typeof 运算符<a class="heading-anchor" href="#typeof-运算符" aria-label="链接到此标题">#</a></h3>
+<p><code>typeof</code> 运算符用于返回操作数的类型。当我们需要以不同的方式处理不同类型的值，或者只是想快速检查某个值的类型时，这个运算符非常有用。</p>
+<p>调用 <code>typeof x</code> 会返回一个包含类型名称的字符串：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">typeof undefined // "undefined"
+
+typeof 0 // "number"
+
+typeof 10n // "bigint"
+
+typeof true // "boolean"
+
+typeof "foo" // "string"
+
+typeof Symbol("id") // "symbol"
+
+typeof Math // "object"  (1)
+
+typeof null // "object"  (2)
+
+typeof alert // "function"  (3)
+</code></pre></div>
+<p>最后三行可能需要进一步解释：</p>
+<ol>
+<li><code>Math</code> 是一个用于执行数学运算的内置对象。我们将在“数字”这一章节中详细学习它。在这里，它只是作为一个对象示例而存在的。</li>
+<li><code>typeof null</code> 的运算结果为 <code>"object"</code> 。这在 <code>typeof</code> 中被视为一处官方认可的错误。这一错误源自 JavaScript 的早期版本，至今仍被保留下来以保持兼容性。显然， <code>null</code> 并不是对象，而是一种具有独立类型的特殊值。 <code>typeof</code> 的行为在这里也是错误的。</li>
+<li><code>typeof alert</code> 的运算结果为 <code>"function"</code> ，因为 <code>alert</code> 实际上是一个函数。我们将在后面的章节中详细探讨函数的相关内容。同时会了解到，JavaScript 中并没有所谓的“函数”类型。函数实际上属于对象类型。不过， <code>typeof</code> 对函数的处理方式有所不同，它返回的是 <code>"function"</code> 。这种处理方式源自 JavaScript 的早期版本。从技术上讲，这种行为并不正确，但在实际使用中却很方便。</li>
+</ol>
+<h2 id="交互方式提醒提示和确认">交互方式：提醒、提示和确认<a class="heading-anchor" href="#交互方式提醒提示和确认" aria-label="链接到此标题">#</a></h2><h3 id="提醒-alert">提醒 alert<a class="heading-anchor" href="#提醒-alert" aria-label="链接到此标题">#</a></h3>
+<p>它只是显示一条消息，然后等待用户点击“确定”。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">alert("这是一个提醒");
+</code></pre></div><h3 id="提示-prompt">提示 prompt<a class="heading-anchor" href="#提示-prompt" aria-label="链接到此标题">#</a></h3>
+<p>函数 <code>prompt</code> 接受两个参数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">result = prompt(title, [default]);
+</code></pre></div>
+<p>该界面显示一个模态窗口，其中包含一条文字消息、一个供访客输入信息的字段，以及“确定”和“取消”两个按钮。</p>
+<ul>
+<li><code>title</code>：展示给访客的文字内容。</li>
+<li><code>default</code>：可选的第二个参数：输入字段的初始值。</li>
+</ul>
+<p>访问者可以在提示输入框中输入内容，然后点击“确定”。这样，该文本就会被存储在 <code>result</code> 中。或者，访问者也可以通过点击“取消”或按 Esc 键来取消输入。此时， <code>null</code> 就会作为 <code>result</code> 被存储起来。</p>
+<p>调用 <code>prompt</code> 会返回输入框中的文本；如果输入被取消，则返回 <code>null</code> 。</p>
+<h3 id="确认-confirm">确认 confirm<a class="heading-anchor" href="#确认-confirm" aria-label="链接到此标题">#</a></h3>
+<p>基本结构：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">result = confirm(question);
+</code></pre></div>
+<p>函数 <code>confirm</code> 会弹出一个模态窗口，其中包含 <code>question</code> 以及两个按钮：确定和取消。如果按下“OK”键，则结果为 <code>true</code> ；否则为 <code>false</code> 。</p>
+<h2 id="类型转换">类型转换<a class="heading-anchor" href="#类型转换" aria-label="链接到此标题">#</a></h2>
+<p>大多数情况下，运算符和函数会自动将传入的数值转换为正确的类型。例如， <code>alert</code> 会自动将所有数值转换为字符串形式来显示。而数学运算则会将各种数值重新转换为数字形式。有时候，我们也需要将某个值显式地转换为所需的类型。</p>
+<h3 id="字符串转换">字符串转换<a class="heading-anchor" href="#字符串转换" aria-label="链接到此标题">#</a></h3>
+<p>当我们需要将某个值转换为字符串形式时，就会发生字符串转换操作。例如， <code>alert(value)</code> 这样做是为了显示数值。我们也可以调用 <code>String(value)</code> 函数来将某个值转换为字符串：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let value = true;
+alert(typeof value); // boolean
+
+value = String(value); // now value is a string "true"
+alert(typeof value); // string
+</code></pre></div>
+<p>字符串转换的方式其实很直观。 <code>false</code> 会变成 <code>"false"</code> ， <code>null</code> 则变成 <code>"null"</code> ，以此类推。</p>
+<h3 id="数值转换">数值转换<a class="heading-anchor" href="#数值转换" aria-label="链接到此标题">#</a></h3>
+<p>在数学函数和表达式中，数值转换是自动完成的。</p>
+<p>例如，当对非数字对象应用除法操作 <code>/</code> 时：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">alert( "6" / "2" ); // 3, strings are converted to numbers
+</code></pre></div>
+<p>我们可以使用 <code>Number(value)</code> 函数来将 <code>value</code> 明确转换为数字：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let str = "123";
+alert(typeof str); // string
+
+let num = Number(str); // becomes a number 123
+
+alert(typeof num); // number
+</code></pre></div>
+<p>当我们从基于字符串的来源（比如文本框）中读取数据时，但如果期望得到的是数字，那么通常需要进行显式转换。</p>
+<p>如果该字符串不是有效的数字，那么转换后的结果将为 <code>NaN</code> 。例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = Number("an arbitrary string instead of a number");
+
+alert(age); // NaN, conversion failed
+</code></pre></div>
+<p>数字转换规则：</p>
+<table><thead><tr><th>价值/重要性</th><th>变成……</th></tr></thead><tbody>
+<tr><td><code>undefined</code></td><td><code>NaN</code></td></tr>
+<tr><td><code>null</code></td><td><code>0</code></td></tr>
+<tr><td><code>true and false</code></td><td><code>1</code> 和 <code>0</code></td></tr>
+<tr><td><code>string</code></td><td>会删除字符串开头和结尾处的空白字符（包括空格、制表符 <code>\t</code> 、换行符 <code>\n</code> 等）。如果剩余的字符串为空，则结果为 <code>0</code> 。否则，会从该字符串中“读取”相应的数字。出现错误时，结果为 <code>NaN</code> 。</td></tr>
+</tbody></table>
+<p>示例：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">alert( Number("   123   ") ); // 123
+alert( Number("123z") );      // NaN (error reading a number at "z")
+alert( Number(true) );        // 1
+alert( Number(false) );       // 0
+</code></pre></div>
+<p>请注意， <code>null</code> 和 <code>undefined</code> 在这里的表现不同： <code>null</code> 会变为零，而 <code>undefined</code> 则变为 <code>NaN</code> 。</p>
+<p>大多数数学运算符也会进行这样的转换，我们将在下一章中详细探讨这一点。</p>
+<h3 id="布尔值转换">布尔值转换<a class="heading-anchor" href="#布尔值转换" aria-label="链接到此标题">#</a></h3>
+<p>布尔值转换是最简单的转换方式。</p>
+<p>这种情况在逻辑运算中很常见（稍后我们会介绍条件判断等内容），不过也可以通过调用 <code>Boolean(value)</code> 来明确执行这一操作。</p>
+<p>转换规则如下：</p>
+<ul>
+<li>那些在直觉上属于“空值”的内容，比如 <code>0</code> 、空字符串、 <code>null</code> 、 <code>undefined</code> 和 <code>NaN</code> ，都会被转换为 <code>false</code> 。</li>
+<li>其他数值则变为 <code>true</code> 。</li>
+</ul>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">alert( Boolean(1) ); // true
+alert( Boolean(0) ); // false
+
+alert( Boolean("hello") ); // true
+alert( Boolean("") ); // false
+</code></pre></div><h2 id="条件分支if-与">条件分支：if 与 <code>?</code><a class="heading-anchor" href="#条件分支if-与" aria-label="链接到此标题">#</a></h2>
+<p>分支语句和 Python 略有不同，更接近 Java 的分支判断语法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// 单行 if
+if (year == 2015) alert( 'You are right!' );
+
+// if 链接代码块
+if (year == 2015) {
+  alert( "That's correct!" );
+  alert( "You're so smart!" );
+}
+</code></pre></div>
+<p>我们建议每次使用 <code>if</code> 语句时，都用花括号 <code>{}</code> 包裹代码块，即使只有一条语句要执行。这样做能提升代码的可读性。</p>
+<p>以及，<code>if...else if...else</code> 语法如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let year = prompt('In which year was the ECMAScript-2015 specification published?', '');
+
+if (year &lt; 2015) {
+  alert( 'Too early...' );
+} else if (year &gt; 2015) {
+  alert( 'Too late' );
+} else {
+  alert( 'Exactly!' );
+}
+</code></pre></div>
+<p>在上述代码中，JavaScript 首先检查 <code>year &lt; 2015</code>。如果该条件为假，则继续检查下一个条件 <code>year &gt; 2015</code>。如果该条件也为假，则显示最后一个 <code>alert</code>。</p>
+<p>此外，JS 支持三元运算符：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let result = condition ? value1 : value2;
+</code></pre></div>
+<p>并且在此基础上进行了扩展：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = prompt('age?', 18);
+
+let message = (age &lt; 3) ? 'Hi, baby!' :
+  (age &lt; 18) ? 'Hello!' :
+  (age &lt; 100) ? 'Greetings!' :
+  'What an unusual age!';
+
+alert( message );
+</code></pre></div><h2 id="空值合并运算符">空值合并运算符<a class="heading-anchor" href="#空值合并运算符" aria-label="链接到此标题">#</a></h2>
+<p>空值合并运算符写作两个问号 <code>??</code>。</p>
+<p>由于它对 <code>null</code> 和 <code>undefined</code> 的处理方式类似，本文中将使用一个特殊术语。为简洁起见，<strong>当某个值既不是 <code>null</code> 也不是 <code>undefined</code> 时，我们称其为“已定义”。</strong></p>
+<p><code>a ?? b</code> 的结果是：</p>
+<ul>
+<li>如果 <code>a</code> 已定义，则结果为 <code>a</code>，</li>
+<li>如果 <code>a</code> 未定义，则结果为 <code>b</code>。</li>
+</ul>
+<p>换句话说，<code>??</code> 会返回第一个非 <code>null/undefined</code> 的参数，否则返回第二个参数。</p>
+<p>空值合并运算符并非全新概念，它只是获取两个值中第一个“已定义”值的简洁语法。我们可以用已知的运算符重写 <code>result = a ?? b</code>，如下所示：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">result = (a !== null &amp;&amp; a !== undefined) ? a : b;
+</code></pre></div>
+<p><code>??</code> 的常见用途是提供默认值。例如，这里我们展示 <code>user</code>（如果其值不是 <code>null/undefined</code>），否则显示 <code>Anonymous</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user;
+alert(user ?? "Anonymous"); // Anonymous (user is undefined)
+</code></pre></div>
+<p>我们还可以使用一系列 <code>??</code> 来从列表中选择第一个不是 <code>null/undefined</code> 的值。</p>
+<p>假设我们有一个用户的数据存储在变量 <code>firstName</code>、<code>lastName</code> 或 <code>nickName</code> 中。如果用户决定不填写相应的值，这些变量可能都未定义。我们希望使用这些变量之一来显示用户名，或者如果所有变量都是 <code>null/undefined</code>，则显示“匿名”。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let firstName = null;
+let lastName = null;
+let nickName = "Supercoder";
+
+// shows the first defined value:
+alert(firstName ?? lastName ?? nickName ?? "Anonymous"); // Supercoder
+</code></pre></div>
+<p>与 <code>||</code> 比较，二者之间的重要区别在于：</p>
+<ul>
+<li><code>||</code> 返回第一个_真值_ 。</li>
+<li><code>??</code> 返回第一个_已定义_的值。</li>
+</ul>
+<p>例如，在定义默认用户名的案例中，也可以这样写：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let firstName = null;
+let lastName = null;
+let nickName = "Supercoder";
+
+// shows the first truthy value:
+alert(firstName || lastName || nickName || "Anonymous"); // Supercoder
+</code></pre></div>
+<p>最后，<strong>出于安全考虑，JavaScript 禁止将 <code>??</code> 与 <code>&amp;&amp;</code> 和 <code>||</code> 运算符一起使用，除非使用括号明确指定优先级</strong>。下面的代码将会触发语法错误：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let x = 1 &amp;&amp; 2 ?? 3; // Syntax error
+</code></pre></div>
+<p>要使用显式括号来解决此问题：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let x = (1 &amp;&amp; 2) ?? 3; // Works
+alert(x); // 2
+</code></pre></div><h2 id="循环while-和-for">循环：While 和 For<a class="heading-anchor" href="#循环while-和-for" aria-label="链接到此标题">#</a></h2>
+<p>这一部分比较简单，基本上和其他语言相同，这里就简单列举几个例子进行覆盖了。</p>
+<p>while 循环语法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">while (condition) {
+  // code
+  // so-called "loop body"
+}
+</code></pre></div>
+<p>do…while… 循环语法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">do {
+  // loop body
+} while (condition);
+</code></pre></div>
+<p>for 循环语法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">for (begin; condition; step) {
+  // ... loop body ...
+}
+</code></pre></div>
+<p>此外，<code>continue</code> 和 <code>break</code> 关键字的用法也和 Java/Python 相同。</p>
+<h2 id="函数">函数<a class="heading-anchor" href="#函数" aria-label="链接到此标题">#</a></h2>
+<p>函数的定义语法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">function name(parameter1, parameter2, ... parameterN) {
+ // body
+}
+</code></pre></div>
+<p>同样可以通过名称调用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">function sayHello(name) {
+	alert("hello" + name + "!")
+}
+
+sayHello("Steve")
+</code></pre></div>
+<p>其余语法，如局部变量、默认值等内容均与 Java/Python 重合，不再赘述。</p>
+<blockquote>
+<p>注意： JavaScript 会在 <code>return</code> 后面自动加上分号，所以不要将 <code>return</code> 和返回值分行来写。</p>
+</blockquote>
+<h2 id="函数表达式">函数表达式<a class="heading-anchor" href="#函数表达式" aria-label="链接到此标题">#</a></h2>
+<p>与 Python 相同。将函数的创建写入到赋值表达式中，叫做函数表达式：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let sayHi = function() {
+  alert( "Hello" );
+};
+</code></pre></div>
+<p>注意：<strong>无论函数是如何创建的，函数都是一个值。</strong> 甚至可以直接使用 <code>alert()</code> 函数进行打印。</p>
+<h2 id="回调函数">回调函数<a class="heading-anchor" href="#回调函数" aria-label="链接到此标题">#</a></h2>
+<p>这部分也和 Python 相同。直接给示例：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">function ask(question, yes, no) {
+  if (confirm(question)) yes()
+  else no();
+}
+
+function showOk() {
+  alert( "You agreed." );
+}
+
+function showCancel() {
+  alert( "You canceled the execution." );
+}
+
+// usage: functions showOk, showCancel are passed as arguments to ask
+ask("Do you agree?", showOk, showCancel);
+</code></pre></div><h2 id="区分函数声明和函数表达式">区分函数声明和函数表达式<a class="heading-anchor" href="#区分函数声明和函数表达式" aria-label="链接到此标题">#</a></h2>
+<p>让我们来总结一下函数声明与函数表达式之间的主要区别。</p>
+<p>首先，语法层面：如何在代码中区分它们。</p>
+<ul>
+<li>
+<p><em>函数声明：</em> 在主代码流中，作为一个独立语句声明的函数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// Function Declaration
+function sum(a, b) {
+  return a + b;
+}
+</code></pre></div></li>
+<li>
+<p><em>函数表达式：</em> 在表达式内部或其他语法结构中创建的函数。此处，函数创建在“赋值表达式”<code>=</code> 的右侧：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// Function Expression
+let sum = function(a, b) {
+  return a + b;
+};
+</code></pre></div></li>
+</ul>
+<p>更微妙的区别在于 JavaScript 引擎_何时_创建函数。</p>
+<p><strong>函数表达式在执行到它时才会被创建，并且从那一刻起才可用。</strong></p>
+<p>一旦执行流程到达赋值语句 <code>let sum = function…</code> 的右侧——此时函数被创建，并且从此刻起就可以被使用（如赋值、调用等）。</p>
+<p>函数声明则有所不同。</p>
+<p><strong>函数声明可以在其定义之前被调用。</strong></p>
+<p>例如，全局函数声明在整个脚本中都是可见的，无论它位于何处。</p>
+<p>这是由于内部算法所致。当 JavaScript 准备运行脚本时，它会首先查找其中的全局函数声明并创建这些函数。我们可以将其视为一个“初始化阶段“。</p>
+<p>在所有函数声明处理完毕后，代码才会开始执行。因此，代码可以访问这些函数。</p>
+<p>例如，这样是可行的：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">sayHi("John"); // Hello, John
+
+function sayHi(name) {
+  alert( `Hello, ${name}` );
+}
+</code></pre></div>
+<p>当 JavaScript 准备启动脚本时，会创建函数声明 <code>sayHi</code>，并且它在脚本中的任何位置都可见。</p>
+<p>……如果是函数表达式，那就不起作用了：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">sayHi("John"); // error!
+
+let sayHi = function(name) {  // (*) no magic any more
+  alert( `Hello, ${name}` );
+};
+</code></pre></div>
+<p>函数表达式是在执行到它们时才被创建的。这只会发生在 <code>(*)</code> 这一行。为时已晚。</p>
+<p>函数声明的另一个特殊特性是它们的块级作用域。</p>
+<p><strong>在严格模式下，当函数声明位于代码块内部时，它在整个代码块内都是可见的，但在代码块外部则不可见。</strong></p>
+<p>例如，假设我们需要根据运行时获取的 <code>age</code> 变量来声明一个 <code>welcome()</code> 函数，并计划稍后使用它。</p>
+<p>如果使用函数声明，则无法按预期工作：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = prompt("What is your age?", 18);
+
+// conditionally declare a function
+if (age &lt; 18) {
+
+  function welcome() {
+    alert("Hello!");
+  }
+
+} else {
+
+  function welcome() {
+    alert("Greetings!");
+  }
+
+}
+
+// ...use it later
+welcome(); // Error: welcome is not defined
+</code></pre></div>
+<p>这是因为函数声明仅在其所在的代码块内部可见。</p>
+<p>再来看一个例子：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = 16; // take 16 as an example
+
+if (age &lt; 18) {
+  welcome();               // \   (runs)
+                           //  |
+  function welcome() {     //  |
+    alert("Hello!");       //  |  Function Declaration is available
+  }                        //  |  everywhere in the block where it's declared
+                           //  |
+  welcome();               // /   (runs)
+
+} else {
+
+  function welcome() {
+    alert("Greetings!");
+  }
+}
+
+// Here we're out of curly braces,
+// so we can not see Function Declarations made inside of them.
+
+welcome(); // Error: welcome is not defined
+</code></pre></div>
+<p>我们该如何让 <code>welcome</code> 在 <code>if</code> 外部可见呢？</p>
+<p>正确的方法是使用函数表达式，将 <code>welcome</code> 赋值给在 <code>if</code> 外部声明且具有适当可见性的变量。</p>
+<p>这段代码按预期工作：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = prompt("What is your age?", 18);
+
+let welcome;
+
+if (age &lt; 18) {
+
+  welcome = function() {
+    alert("Hello!");
+  };
+
+} else {
+
+  welcome = function() {
+    alert("Greetings!");
+  };
+
+}
+
+welcome(); // ok now
+</code></pre></div>
+<p>或者我们可以使用问号运算符 <code>?</code> 进一步简化它：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = prompt("What is your age?", 18);
+
+let welcome = (age &lt; 18) ?
+  function() { alert("Hello!"); } :
+  function() { alert("Greetings!"); };
+
+welcome(); // ok now
+</code></pre></div>
+<p>何时选择函数声明与函数表达式？</p>
+<p>通常来说，当我们需要声明一个函数时，首先应考虑使用函数声明语法。这种写法能让我们更灵活地组织代码，因为可以在函数声明之前调用它。</p>
+<p>这种写法也更利于代码可读性，因为在代码中查找 <code>function f(…) {…}</code> 比查找 <code>let f = function(…) {…};</code> 更容易。函数声明更具“视觉吸引力“。</p>
+<p>……但如果函数声明因某些原因不适合，或者我们需要条件声明（刚才已看到示例），则应使用函数表达式。</p>
+<h2 id="基本的箭头函数类似于-lambda-表达式">基本的箭头函数（类似于 lambda 表达式）<a class="heading-anchor" href="#基本的箭头函数类似于-lambda-表达式" aria-label="链接到此标题">#</a></h2>
+<p>还有一种创建函数的非常简洁的语法，通常比函数表达式更好用。它被称为“箭头函数“，因为它的写法如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let func = (arg1, arg2, ..., argN) =&gt; expression;
+</code></pre></div>
+<p>这会创建一个函数 <code>func</code>，它接受参数 <code>arg1..argN</code>，然后使用这些参数计算右侧的 <code>表达式</code> 并返回其结果。</p>
+<p>换句话说，它是以下代码的简写版本：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let func = function(arg1, arg2, ..., argN) {
+  return expression;
+};
+</code></pre></div>
+<p>让我们看一个具体的例子：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let sum = (a, b) =&gt; a + b;
+
+/* This arrow function is a shorter form of:
+
+let sum = function(a, b) {
+  return a + b;
+};
+*/
+
+alert( sum(1, 2) ); // 3
+</code></pre></div>
+<p>如你所见，<code>(a, b) =&gt; a + b</code> 表示一个接受两个参数（名为 <code>a</code> 和 <code>b</code>）的函数。执行时，它会计算表达式 <code>a + b</code> 并返回结果。</p>
+<ul>
+<li>
+<p>如果只有一个参数，那么参数周围的圆括号可以省略，这样写起来更简洁。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let double = n =&gt; n * 2;
+// roughly the same as: let double = function(n) { return n * 2 }
+
+alert( double(3) ); // 6
+</code></pre></div></li>
+<li>
+<p>如果没有参数，括号为空，但必须保留：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let sayHi = () =&gt; alert("Hello!");
+
+sayHi();
+</code></pre></div></li>
+</ul>
+<p>箭头函数的使用方式与函数表达式相同。</p>
+<p>例如，动态创建函数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let age = prompt("What is your age?", 18);
+
+let welcome = (age &lt; 18) ?
+  () =&gt; alert('Hello!') :
+  () =&gt; alert("Greetings!");
+
+welcome();
+</code></pre></div>
+<p>箭头函数起初可能看起来不熟悉且不易阅读，但随着眼睛逐渐适应其结构，这种情况会迅速改变。</p>
+<p>当我们懒得写太多字时，箭头函数对于简单的单行操作非常方便。</p>
+<p>到目前为止我们看到的箭头函数都非常简单。它们从 <code>=&gt;</code> 左侧获取参数，用它们计算并返回右侧的表达式。</p>
+<p>有时我们需要更复杂的函数，包含多个表达式和语句。在这种情况下，我们可以将它们用花括号括起来。主要区别在于，花括号内需要 <code>return</code> 来返回值（就像普通函数一样）。</p>
+<p>像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let sum = (a, b) =&gt; {  // the curly brace opens a multiline function
+  let result = a + b;
+  return result; // if we use curly braces, then we need an explicit "return"
+};
+
+alert( sum(1, 2) ); // 3
+</code></pre></div>
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="js-01-basic" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/uv-script-execution-guide/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">uv 小规模运行脚本方案</span>
+  </a>
+  <a class="nav-card next" href="/blog/js-02-object/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">JavaScript 对象深入理解（02）</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#依赖-html-的-js" title="依赖 html 的 js">依赖 html 的 js</a></li>
+      <li><a href="#代码结构" title="代码结构">代码结构</a></li>
+      <li><a href="#严格模式" title="严格模式">严格模式</a></li>
+      <li><a href="#变量和常量" title="变量和常量">变量和常量</a></li>
+      <li><a href="#数据类型" title="数据类型">数据类型</a></li>
+      <li class="toc-h3"><a href="#数字值" title="数字/值">数字/值</a></li>
+      <li class="toc-h3"><a href="#bigint" title="BigInt">BigInt</a></li>
+      <li class="toc-h3"><a href="#字符串" title="字符串">字符串</a></li>
+      <li class="toc-h3"><a href="#布尔值" title="布尔值">布尔值</a></li>
+      <li class="toc-h3"><a href="#空值" title="空值">空值</a></li>
+      <li class="toc-h3"><a href="#未定义的值" title="未定义的值">未定义的值</a></li>
+      <li class="toc-h3"><a href="#object" title="object">object</a></li>
+      <li class="toc-h3"><a href="#typeof-运算符" title="typeof 运算符">typeof 运算符</a></li>
+      <li><a href="#交互方式提醒提示和确认" title="交互方式：提醒、提示和确认">交互方式：提醒、提示和确认</a></li>
+      <li class="toc-h3"><a href="#提醒-alert" title="提醒 alert">提醒 alert</a></li>
+      <li class="toc-h3"><a href="#提示-prompt" title="提示 prompt">提示 prompt</a></li>
+      <li class="toc-h3"><a href="#确认-confirm" title="确认 confirm">确认 confirm</a></li>
+      <li><a href="#类型转换" title="类型转换">类型转换</a></li>
+      <li class="toc-h3"><a href="#字符串转换" title="字符串转换">字符串转换</a></li>
+      <li class="toc-h3"><a href="#数值转换" title="数值转换">数值转换</a></li>
+      <li class="toc-h3"><a href="#布尔值转换" title="布尔值转换">布尔值转换</a></li>
+      <li><a href="#条件分支if-与" title="条件分支：if 与 ?">条件分支：if 与 ?</a></li>
+      <li><a href="#空值合并运算符" title="空值合并运算符">空值合并运算符</a></li>
+      <li><a href="#循环while-和-for" title="循环：While 和 For">循环：While 和 For</a></li>
+      <li><a href="#函数" title="函数">函数</a></li>
+      <li><a href="#函数表达式" title="函数表达式">函数表达式</a></li>
+      <li><a href="#回调函数" title="回调函数">回调函数</a></li>
+      <li><a href="#区分函数声明和函数表达式" title="区分函数声明和函数表达式">区分函数声明和函数表达式</a></li>
+      <li><a href="#基本的箭头函数类似于-lambda-表达式" title="基本的箭头函数（类似于 lambda 表达式）">基本的箭头函数（类似于 lambda 表达式）</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

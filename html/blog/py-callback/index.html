@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python 回调函数（Callback）机制 | 玉白de博客站</title>
+  <meta name="description" content="理解 Python 中的回调函数（Callback）：把函数当作参数传递并在合适时机触发的设计模式。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>Python 回调函数（Callback）机制</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-19">2026-09-19</time>
+          <span>·</span>
+          <span>约 2 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Python/">#Python</a><a class="article-tag" href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/">#编程基础</a><a class="article-tag" href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">#设计模式</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#1简例">1、简例</a></li>
+    <li><a href="#2callback-核心思想">2、callback 核心思想</a></li>
+    <li><a href="#3带参数的-callback">3、带参数的 callback</a></li>
+    <li><a href="#5应用场景">5、应用场景</a></li>
+    <li><a href="#6常见的callback形式">6、常见的callback形式</a></li>
+    <li class="toc-h3"><a href="#61-普通函数作为-callback">6.1. 普通函数作为 callback</a></li>
+    <li class="toc-h3"><a href="#62-lambda-作为-callback">6.2. lambda 作为 callback</a></li>
+    <li class="toc-h3"><a href="#63-类函数作为-callback">6.3. 类函数作为 callback</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<blockquote>
+<p>相关传送门<a href="/blog/py-callback-hooks-decorators-summary/">机制反思</a></p>
+</blockquote>
+<p>Callback，中文一般叫“回调函数”。</p>
+<p>简单理解：</p>
+<blockquote>
+<p>把一个函数 A 作为参数传给另一个函数 B，<br />
+然后由函数 B 在合适的时候调用函数 A。</p>
+</blockquote>
+<p>也就是说，callback 不是你直接调用的，而是“交给别人，在特定时机帮你调用”。</p>
+<h2 id="1简例">1、简例<a class="heading-anchor" href="#1简例" aria-label="链接到此标题">#</a></h2>
+<p>下面是一个简单的案例：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def say_hello():
+    print("Hello, world!")
+
+
+def run_callback(calllback):
+    print("prepare to execute callback function.")
+    calllback()
+    print("callback function executed.")
+
+
+run_callback(say_hello)
+</code></pre></div>
+<p>这里的 <code>say_hello</code> 就是一个 callback。</p>
+<blockquote>
+<p>注意：传函数的时候不要写括号。</p>
+</blockquote>
+<h2 id="2callback-核心思想">2、callback 核心思想<a class="heading-anchor" href="#2callback-核心思想" aria-label="链接到此标题">#</a></h2>
+<p>普通调用是这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">say_hello()
+</code></pre></div>
+<p>我现在就调用它。</p>
+<p>Callback 是这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">run_callback(say_hello)
+</code></pre></div>
+<p>我把 <code>say_hello</code> 交给 <code>run_callback</code>，让它决定什么时候调用。所以 callback 的本质是<strong>控制权转移</strong>。</p>
+<p>你不再直接控制函数什么时候执行，而是把函数交给另一个流程。</p>
+<h2 id="3带参数的-callback">3、带参数的 callback<a class="heading-anchor" href="#3带参数的-callback" aria-label="链接到此标题">#</a></h2>
+<p>callback 也可以接受参数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def print_info(info):
+    print(f"info: {info}")
+
+
+def calculate(a, b, callback):
+    result = a + b
+    callback(result)
+
+
+calculate(10, 20, print_info)
+</code></pre></div><h2 id="5应用场景">5、应用场景<a class="heading-anchor" href="#5应用场景" aria-label="链接到此标题">#</a></h2>
+<p>Callback 常用于主流程负责做事情，但具体“做完以后怎么办”，交给外部传入的情况。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def download_file(url, on_success):
+    print(f"downloading: {url}")
+    data = "file content"
+    on_success(data)
+
+
+def save_file(data):
+    print(f"saving: {data}")
+
+
+download_file("https://downlaod.itis.com", save_file)
+</code></pre></div><h2 id="6常见的callback形式">6、常见的callback形式<a class="heading-anchor" href="#6常见的callback形式" aria-label="链接到此标题">#</a></h2>
+<p>这里列举几种常见的 callback 的形式。</p>
+<h3 id="61-普通函数作为-callback">6.1. 普通函数作为 callback<a class="heading-anchor" href="#61-普通函数作为-callback" aria-label="链接到此标题">#</a></h3><h3 id="62-lambda-作为-callback">6.2. lambda 作为 callback<a class="heading-anchor" href="#62-lambda-作为-callback" aria-label="链接到此标题">#</a></h3><h3 id="63-类函数作为-callback">6.3. 类函数作为 callback<a class="heading-anchor" href="#63-类函数作为-callback" aria-label="链接到此标题">#</a></h3>
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="py-callback" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/npm-package-manager/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">npm 包管理器常用命令与依赖管理</span>
+  </a>
+  <a class="nav-card next" href="/blog/py-callback-hooks-decorators-summary/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">思考总结：Python 中的 Callback、Hooks 与装饰器</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#1简例" title="1、简例">1、简例</a></li>
+      <li><a href="#2callback-核心思想" title="2、callback 核心思想">2、callback 核心思想</a></li>
+      <li><a href="#3带参数的-callback" title="3、带参数的 callback">3、带参数的 callback</a></li>
+      <li><a href="#5应用场景" title="5、应用场景">5、应用场景</a></li>
+      <li><a href="#6常见的callback形式" title="6、常见的callback形式">6、常见的callback形式</a></li>
+      <li class="toc-h3"><a href="#61-普通函数作为-callback" title="6.1. 普通函数作为 callback">6.1. 普通函数作为 callback</a></li>
+      <li class="toc-h3"><a href="#62-lambda-作为-callback" title="6.2. lambda 作为 callback">6.2. lambda 作为 callback</a></li>
+      <li class="toc-h3"><a href="#63-类函数作为-callback" title="6.3. 类函数作为 callback">6.3. 类函数作为 callback</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

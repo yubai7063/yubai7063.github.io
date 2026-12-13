@@ -11,6 +11,21 @@
   {"title":"基于 frp 的内网穿透方法","url":"/blog/frp-intranet-penetration/","date":"2026-09-20","description":"使用 frp 的 frps 与 frpc 把内网服务映射到公网服务器端口，实现 SSH、Web 等服务的公网访问，并对比 frp 与 EasyTier 的适用场景。","tags":["Linux","frp","内网穿透","网络"]},
   {"title":"基于 EasyTier 的异地虚拟组网方法","url":"/blog/easytier-virtual-network/","date":"2026-09-20","description":"使用 EasyTier 把分散在不同地点的设备组成同一虚拟局域网，实现免端口映射的异地互访、P2P 直连与子网代理。","tags":["Linux","EasyTier","组网","网络"]},
   {"title":"终端美化方案：Ghostty + Zsh + Starship + Catppuccin","url":"/blog/terminal-beautification-guide/","date":"2026-09-19","description":"使用 Ghostty、Zsh、Oh My Zsh、Starship、Catppuccin 与 Maple Mono NF CN 搭建 macOS 和 Ubuntu 终端环境。","tags":["macOS","Linux","终端","开发环境"]},
+  {"title":"Python 并发编程笔记","url":"/blog/python-concurrency/","date":"2026-09-19","description":"整理 Python 并发编程的核心概念，包括多线程、多进程、协程与生成器之间的演进关系。","tags":["Python","并发编程","后端"]},
+  {"title":"Python Lambda 表达式速查","url":"/blog/py-lambda/","date":"2026-09-19","description":"介绍 Python Lambda 匿名函数的基本语法、适用场景与常见配合写法。","tags":["Python","编程基础"]},
+  {"title":"Python 中的 Hooks 机制解析","url":"/blog/py-hooks/","date":"2026-09-19","description":"详解 Python 中 Hooks（钩子）机制的设计思想、常见实现方式，以及它与 Callback 和装饰器的联系。","tags":["Python","编程基础","设计模式"]},
+  {"title":"Python 装饰器原理与实践","url":"/blog/py-decorators/","date":"2026-09-19","description":"系统梳理 Python 装饰器的闭包原理、@ 语法糖、带参装饰器以及它与 Callback、Hooks 的边界与联系。","tags":["Python","编程基础","设计模式"]},
+  {"title":"思考总结：Python 中的 Callback、Hooks 与装饰器","url":"/blog/py-callback-hooks-decorators-summary/","date":"2026-09-19","description":"从 Python「函数是一等公民」出发，串联对比 Callback、Hooks 与装饰器三种机制的本质共性与设计差异。","tags":["Python","设计模式","思考"]},
+  {"title":"Python 回调函数（Callback）机制","url":"/blog/py-callback/","date":"2026-09-19","description":"理解 Python 中的回调函数（Callback）：把函数当作参数传递并在合适时机触发的设计模式。","tags":["Python","编程基础","设计模式"]},
+  {"title":"npm 包管理器常用命令与依赖管理","url":"/blog/npm-package-manager/","date":"2026-09-19","description":"介绍 Node.js 标准包管理器 npm 的依赖安装、版本管理、package.json 与脚本运行方式。","tags":["Node.js","npm","开发环境"]},
+  {"title":"Node.js 运行机制与核心特性笔记","url":"/blog/nodejs-guide/","date":"2026-09-19","description":"整理 Node.js 的命令行运行方式、环境变量、模块机制、事件循环与服务端开发常见用法。","tags":["Node.js","JavaScript","后端"]},
   {"title":"Linux 服务器安装与配置 Clash 代理","url":"/blog/linux-clash-proxy-setup/","date":"2026-09-19","description":"在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。","tags":["Linux","代理","Clash","运维"]},
-  {"title":"uv 小规模运行脚本方案","url":"/blog/uv-script-execution-guide/","date":"2026-09-05","description":"使用 uv 运行 Python 脚本、声明内联依赖、管理 Python 版本兼容性与创建轻量虚拟环境的速查方案。","tags":["Python","uv","开发环境","命令行"]}
+  {"title":"JavaScript 原始类型与对象包装（03）","url":"/blog/js-03-data-types/","date":"2026-09-19","description":"梳理 JavaScript 原始类型与对象的核心差异，以及原始值在调用方法时如何通过临时对象包装器工作。","tags":["JavaScript","前端","编程基础"]},
+  {"title":"JavaScript 对象深入理解（02）","url":"/blog/js-02-object/","date":"2026-09-19","description":"深入梳理 JavaScript 对象的引用与拷贝、垃圾回收、this 方法、构造函数、可选链、Symbol 与对象到原始值的转换。","tags":["JavaScript","前端","编程基础"]},
+  {"title":"JavaScript 基础语法速览（01）","url":"/blog/js-01-basic/","date":"2026-09-19","description":"JavaScript 基础入门笔记：script 标签、变量与类型转换、运算符、流程控制、函数表达式与箭头函数。","tags":["JavaScript","前端","编程基础"]},
+  {"title":"uv 小规模运行脚本方案","url":"/blog/uv-script-execution-guide/","date":"2026-09-05","description":"使用 uv 运行 Python 脚本、声明内联依赖、管理 Python 版本兼容性与创建轻量虚拟环境的速查方案。","tags":["Python","uv","开发环境","命令行"]},
+  {"title":"TypeScript 项目初始化与基本数据类型","url":"/blog/typescript-init-and-basic-types/","date":"2026-09-05","description":"从零初始化 TypeScript 项目（npm + tsc 配置），并梳理基础类型注解、数组、元组、联合类型与类型别名。","tags":["TypeScript","JavaScript","前端"]},
+  {"title":"Python 静态方法（staticmethod）与类方法（classmethod）","url":"/blog/py-staticmethod-classmethod/","date":"2026-09-05","description":"对比 Python 中 @staticmethod 与 @classmethod 的定义、参数传递、调用方式与适用场景。","tags":["Python","编程基础"]},
+  {"title":"Python 生成器表达式与 next() 函数","url":"/blog/py-generator-and-next/","date":"2026-09-05","description":"介绍 Python 生成器表达式的惰性求值特性与 next() 函数的配合使用。","tags":["Python","编程基础"]},
+  {"title":"Python BeautifulSoup4 (bs4) 简单入门","url":"/blog/py-bs4-basics/","date":"2026-09-05","description":"介绍 Python BeautifulSoup4（bs4）解析 HTML/XML 文档与提取文本的入门用法。","tags":["Python","爬虫","数据处理"]}
 ]

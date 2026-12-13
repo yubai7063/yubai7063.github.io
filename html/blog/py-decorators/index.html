@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python 装饰器原理与实践 | 玉白de博客站</title>
+  <meta name="description" content="系统梳理 Python 装饰器的闭包原理、@ 语法糖、带参装饰器以及它与 Callback、Hooks 的边界与联系。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>Python 装饰器原理与实践</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-19">2026-09-19</time>
+          <span>·</span>
+          <span>约 7 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Python/">#Python</a><a class="article-tag" href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/">#编程基础</a><a class="article-tag" href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">#设计模式</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#1前置函数是一等对象">1、前置：函数是一等对象</a></li>
+    <li><a href="#2最简装饰器与语法糖">2、最简装饰器与语法糖</a></li>
+    <li><a href="#3装饰器的执行时机">3、装饰器的执行时机</a></li>
+    <li><a href="#4带参数的装饰器">4、带参数的装饰器</a></li>
+    <li><a href="#5functoolswraps保留原函数信息">5、functools.wraps：保留原函数信息</a></li>
+    <li><a href="#6多个装饰器叠加">6、多个装饰器叠加</a></li>
+    <li><a href="#7用类写装饰器">7、用类写装饰器</a></li>
+    <li><a href="#8常见用法">8、常见用法</a></li>
+    <li class="toc-h3"><a href="#81-注册最经典">8.1 注册（最经典）</a></li>
+    <li class="toc-h3"><a href="#82-缓存">8.2 缓存</a></li>
+    <li class="toc-h3"><a href="#83-日志-计时-权限校验">8.3 日志 / 计时 / 权限校验</a></li>
+    <li><a href="#9底层原理小结">9、底层原理小结</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>装饰器（decorator）是一种用 <code>@</code> 语法包装函数的机制，可以在<strong>不修改原函数代码</strong>的前提下，给它增加额外能力（计时、日志、缓存、注册、权限校验等）。</p>
+<blockquote>
+<p>装饰器本质上是**「接收函数、返回函数」的高阶函数**，<code>@deco</code> 只是一层语法糖。</p>
+</blockquote>
+<p>相关笔记：<a href="/blog/py-callback-hooks-decorators-summary/">机制反思</a>、<a href="/blog/py-hooks/">Py-Hooks</a>、<a href="/blog/py-callback/">Py-回调函数(Callback)</a></p>
+<h2 id="1前置函数是一等对象">1、前置：函数是一等对象<a class="heading-anchor" href="#1前置函数是一等对象" aria-label="链接到此标题">#</a></h2>
+<p>要理解装饰器，先要接受一件事：在 Python 中<strong>函数是一个对象</strong>，可以像普通变量一样被赋值、传递、返回。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def foo(msg):
+    print(msg)
+
+bar = foo          # 函数可以被赋值给另一个变量名
+bar("hello")       # hello
+
+print(type(foo))   # &lt;class 'function'&gt;
+</code></pre></div>
+<p>这意味着函数可以作为参数传给另一个函数（这就是 <a href="/blog/py-callback/">Callback</a>），也可以作为返回值被另一个函数返回（这就是装饰器）。</p>
+<h2 id="2最简装饰器与语法糖">2、最简装饰器与语法糖<a class="heading-anchor" href="#2最简装饰器与语法糖" aria-label="链接到此标题">#</a></h2>
+<p>先看一个不依赖 <code>@</code> 的写法：定义一个「包装函数」，它接收原函数、返回一个新函数。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">import time
+
+def timer(func):
+    """接收一个函数，返回一个带计时能力的新函数。"""
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)        # 在合适时机调用原函数
+        print(f"{func.__name__} 耗时 {time.time() - start:.4f}s")
+        return result
+    return wrapper
+</code></pre></div>
+<p>手动包装：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def train():
+    time.sleep(0.1)
+    print("training done.")
+
+train = timer(train)     # 用 timer 包装 train，再把结果赋回 train
+train()
+# training done.
+# train 耗时 0.1xxx s
+</code></pre></div>
+<p><code>@</code> 语法糖让上面这步在<strong>定义时</strong>自动完成：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">@timer
+def train():
+    time.sleep(0.1)
+    print("training done.")
+
+train()
+</code></pre></div>
+<blockquote>
+<p>也就是说，下面两段完全等价：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">@timer
+def train(): ...
+</code></pre></div><div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def train(): ...
+train = timer(train)
+</code></pre></div></blockquote>
+<h2 id="3装饰器的执行时机">3、装饰器的执行时机<a class="heading-anchor" href="#3装饰器的执行时机" aria-label="链接到此标题">#</a></h2>
+<p>一个容易踩坑的点：<strong>装饰器在函数定义时（即模块导入时）就执行，而不是函数调用时</strong>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def deco(func):
+    print(f"[deco] 正在装饰 {func.__name__}")
+    return func
+
+@deco
+def f():
+    print("f 被调用")
+</code></pre></div>
+<p>仅仅导入这个模块，就会打印 <code>[deco] 正在装饰 f</code>；而 <code>f()</code> 调用时才打印 <code>f 被调用</code>。</p>
+<p>理解这一点有助于解释为什么很多框架（FastAPI 路由、pytest fixture、<a href="/blog/py-hooks/">Hooks</a> 注册）只要在函数上写一行 <code>@xxx</code>，框架就能“自动发现“它——因为导入时装饰器就已经跑过了。</p>
+<h2 id="4带参数的装饰器">4、带参数的装饰器<a class="heading-anchor" href="#4带参数的装饰器" aria-label="链接到此标题">#</a></h2>
+<p>当装饰器自己也需要参数（比如 <code>@retry(times=3)</code>）时，需要再往外嵌一层：<strong>外层接收参数，中层接收函数，内层做包装</strong>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def repeat(times):
+    """外层：接收装饰器参数。"""
+    def decorator(func):
+        """中层：接收被装饰函数。"""
+        def wrapper(*args, **kwargs):
+            """内层：实际包装逻辑。"""
+            for i in range(times):
+                result = func(*args, **kwargs)
+            return result
+        return wrapper
+    return decorator
+
+
+@repeat(times=3)
+def greet(name):
+    print(f"hello {name}")
+
+
+greet("tianyubai")
+# hello tianyubai
+# hello tianyubai
+# hello tianyubai
+</code></pre></div>
+<p>记忆方法：<strong>参数多一层，就多一层函数嵌套</strong>。无参装饰器 2 层（deco + wrapper），带参装饰器 3 层（repeat + decorator + wrapper）。</p>
+<h2 id="5functoolswraps保留原函数信息">5、functools.wraps：保留原函数信息<a class="heading-anchor" href="#5functoolswraps保留原函数信息" aria-label="链接到此标题">#</a></h2>
+<p>被装饰后，<code>train.__name__</code> 会变成 <code>wrapper</code> 而不是 <code>train</code>，因为 <code>train</code> 实际上已经被替换成了 <code>wrapper</code>。这会让调试、日志、反射出错。</p>
+<p>解决方法是给内层 <code>wrapper</code> 再加一个 <code>@functools.wraps(func)</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">import functools
+
+def timer(func):
+    @functools.wraps(func)          # 把原函数的元信息复制到 wrapper
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} 耗时 {time.time() - start:.4f}s")
+        return result
+    return wrapper
+
+
+@timer
+def train():
+    """train 的 docstring。"""
+    pass
+
+print(train.__name__)   # train（而非 wrapper）
+print(train.__doc__)    # train 的 docstring.
+</code></pre></div>
+<blockquote>
+<p>写生产级装饰器时，<code>@functools.wraps(func)</code> 几乎是必加的。</p>
+</blockquote>
+<h2 id="6多个装饰器叠加">6、多个装饰器叠加<a class="heading-anchor" href="#6多个装饰器叠加" aria-label="链接到此标题">#</a></h2>
+<p>多个装饰器可以从上到下堆叠，规则是：<strong>装饰顺序从下往上，调用顺序从上往下</strong>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">@A
+@B
+def f(): ...
+</code></pre></div>
+<p>等价于：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def f(): ...
+f = A(B(f))      # 先用 B 包，再用 A 包
+</code></pre></div>
+<p>调用 <code>f()</code> 时，最外层的 A 先执行其前置逻辑，再进入 B 的前置逻辑，再执行原函数，再依次返回。可以理解为「洋葱模型」：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">A 前置 → B 前置 → 原函数 → B 后置 → A 后置
+</code></pre></div><h2 id="7用类写装饰器">7、用类写装饰器<a class="heading-anchor" href="#7用类写装饰器" aria-label="链接到此标题">#</a></h2>
+<p>除了函数，类也可以做装饰器：<code>__init__</code> 接收被装饰函数，<code>__call__</code> 实现包装逻辑。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">class Timer:
+    def __init__(self, func):
+        self.func = func
+
+    def __call__(self, *args, **kwargs):
+        start = time.time()
+        result = self.func(*args, **kwargs)
+        print(f"{self.func.__name__} 耗时 {time.time() - start:.4f}s")
+        return result
+
+
+@Timer
+def train():
+    time.sleep(0.1)
+
+train()            # 调用 train(...) 即调用 train.__call__(...)
+</code></pre></div>
+<p>类装饰器适合需要<strong>保存状态</strong>的场景（比如计数器、缓存）。</p>
+<h2 id="8常见用法">8、常见用法<a class="heading-anchor" href="#8常见用法" aria-label="链接到此标题">#</a></h2><h3 id="81-注册最经典">8.1 注册（最经典）<a class="heading-anchor" href="#81-注册最经典" aria-label="链接到此标题">#</a></h3>
+<p>装饰器最经典的用途之一是「注册」：把被装饰的函数登记到一个字典或列表里，供框架后续按名调用。<a href="/blog/py-hooks/">Py-Hooks</a> 里的 hook 注册就是这种用法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">handlers = {}
+
+def register(name):
+    def decorator(func):
+        handlers[name] = func      # 登记到注册表
+        return func
+    return decorator
+
+
+@register("greet")
+def greet(name):
+    print(f"hello {name}")
+
+
+handlers["greet"]("tianyubai")     # hello tianyubai
+</code></pre></div>
+<p>FastAPI 的 <code>@app.get("/path")</code>、pytest 的 <code>@pytest.fixture</code> 都是同一套路。</p>
+<h3 id="82-缓存">8.2 缓存<a class="heading-anchor" href="#82-缓存" aria-label="链接到此标题">#</a></h3>
+<p>标准库自带的 <code>functools.lru_cache</code> 就是一个装饰器，自动缓存函数返回值：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">from functools import lru_cache
+
+@lru_cache(maxsize=128)
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(100))     # 瞬间出结果，因为重复子问题被缓存
+</code></pre></div><h3 id="83-日志-计时-权限校验">8.3 日志 / 计时 / 权限校验<a class="heading-anchor" href="#83-日志-计时-权限校验" aria-label="链接到此标题">#</a></h3>
+<p>把横切关注点（cross-cutting concerns）从业务逻辑里剥离出来，是装饰器最擅长的：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">def login_required(func):
+    @functools.wraps(func)
+    def wrapper(user, *args, **kwargs):
+        if not user.get("is_login"):
+            raise PermissionError("请先登录")
+        return func(user, *args, **kwargs)
+    return wrapper
+</code></pre></div><h2 id="9底层原理小结">9、底层原理小结<a class="heading-anchor" href="#9底层原理小结" aria-label="链接到此标题">#</a></h2>
+<p>把装饰器拆到最底层，其实只有两件事：</p>
+<ol>
+<li><strong>函数是一等对象</strong>，可以被传递、返回；</li>
+<li><strong><code>@deco</code> 是语法糖</strong>，等价于 <code>func = deco(func)</code>。</li>
+</ol>
+<p>所以装饰器并不是什么新机制，它就是「高阶函数 + 语法糖」。它和 <a href="/blog/py-callback/">Callback</a>、<a href="/blog/py-hooks/">Py-Hooks</a> 共享同一个底层能力——<strong>把函数当对象传递，并在某个时机调用它</strong>。三者的差异只在“谁主动、在什么时机“：</p>
+<ul>
+<li><strong>Callback</strong>：你把函数交给别人，由别人在内部调用（强调调用方式）；</li>
+<li><strong>Hook</strong>：框架在固定生命周期阶段去调用你注册的函数（强调插入位置）；</li>
+<li><strong>Decorator</strong>：在函数定义时把它包装成增强版（强调包装增强）。</li>
+</ul>
+<p>更深入的三者对比见 <a href="/blog/py-callback-hooks-decorators-summary/">机制反思</a>。</p>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="py-decorators" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/py-callback-hooks-decorators-summary/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">思考总结：Python 中的 Callback、Hooks 与装饰器</span>
+  </a>
+  <a class="nav-card next" href="/blog/py-hooks/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">Python 中的 Hooks 机制解析</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#1前置函数是一等对象" title="1、前置：函数是一等对象">1、前置：函数是一等对象</a></li>
+      <li><a href="#2最简装饰器与语法糖" title="2、最简装饰器与语法糖">2、最简装饰器与语法糖</a></li>
+      <li><a href="#3装饰器的执行时机" title="3、装饰器的执行时机">3、装饰器的执行时机</a></li>
+      <li><a href="#4带参数的装饰器" title="4、带参数的装饰器">4、带参数的装饰器</a></li>
+      <li><a href="#5functoolswraps保留原函数信息" title="5、functools.wraps：保留原函数信息">5、functools.wraps：保留原函数信息</a></li>
+      <li><a href="#6多个装饰器叠加" title="6、多个装饰器叠加">6、多个装饰器叠加</a></li>
+      <li><a href="#7用类写装饰器" title="7、用类写装饰器">7、用类写装饰器</a></li>
+      <li><a href="#8常见用法" title="8、常见用法">8、常见用法</a></li>
+      <li class="toc-h3"><a href="#81-注册最经典" title="8.1 注册（最经典）">8.1 注册（最经典）</a></li>
+      <li class="toc-h3"><a href="#82-缓存" title="8.2 缓存">8.2 缓存</a></li>
+      <li class="toc-h3"><a href="#83-日志-计时-权限校验" title="8.3 日志 / 计时 / 权限校验">8.3 日志 / 计时 / 权限校验</a></li>
+      <li><a href="#9底层原理小结" title="9、底层原理小结">9、底层原理小结</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node.js 运行机制与核心特性笔记 | 玉白de博客站</title>
+  <meta name="description" content="整理 Node.js 的命令行运行方式、环境变量、模块机制、事件循环与服务端开发常见用法。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>Node.js 运行机制与核心特性笔记</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-19">2026-09-19</time>
+          <span>·</span>
+          <span>约 12 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Node.js/">#Node.js</a><a class="article-tag" href="/tags/JavaScript/">#JavaScript</a><a class="article-tag" href="/tags/%E5%90%8E%E7%AB%AF/">#后端</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#从命令行运行-nodejs-脚本">从命令行运行 Node.js 脚本</a></li>
+    <li><a href="#将字符串作为参数传递给-node">将字符串作为参数传递给 node</a></li>
+    <li><a href="#自动重启应用程序">自动重启应用程序</a></li>
+    <li><a href="#使用-nodejs-运行任务">使用 nodejs 运行任务</a></li>
+    <li class="toc-h3"><a href="#使用-run-参数">使用 --run 参数</a></li>
+    <li><a href="#从命令行接受输入">从命令行接受输入</a></li>
+    <li><a href="#从-nodejs-读取环境变量">从 Node.js 读取环境变量</a></li>
+    <li><a href="#ecmascript-modules">ECMAScript Modules</a></li>
+    <li><a href="#文件操作">文件操作</a></li>
+    <li class="toc-h3"><a href="#nodejs-文件路径">Node.js 文件路径</a></li>
+    <li class="toc-h3"><a href="#路径操作">路径操作</a></li>
+    <li class="toc-h3"><a href="#读取文件">读取文件</a></li>
+    <li class="toc-h3"><a href="#写入文件">写入文件</a></li>
+    <li class="toc-h3"><a href="#追加内容到文件">追加内容到文件</a></li>
+    <li><a href="#文件夹操作">文件夹操作</a></li>
+    <li class="toc-h3"><a href="#检查文件夹是否存在">检查文件夹是否存在</a></li>
+    <li class="toc-h3"><a href="#创建新文件夹">创建新文件夹</a></li>
+    <li class="toc-h3"><a href="#读取目录内容">读取目录内容</a></li>
+    <li class="toc-h3"><a href="#重命名文件夹">重命名文件夹</a></li>
+    <li class="toc-h3"><a href="#删除文件夹">删除文件夹</a></li>
+    <li class="toc-h3"><a href="#方法总结">方法总结</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<h2 id="从命令行运行-nodejs-脚本">从命令行运行 Node.js 脚本<a class="heading-anchor" href="#从命令行运行-nodejs-脚本" aria-label="链接到此标题">#</a></h2>
+<p>运行 Node.js 程序的常规方式是使用全局可用的 <code>node</code> 命令（安装 Node.js 后），并传入要执行的文件名。</p>
+<p>如果你的主 Node.js 应用程序文件是 <code>app.js</code>，可以通过输入以下命令来调用它：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">node app.js
+</code></pre></div>
+<p>上述操作中，你明确告知 shell 使用 <code>node</code> 运行脚本。你也可以通过添加 <a href="https://en.wikipedia.org/wiki/Shebang_(Unix)">“shebang”</a> 行，将此信息嵌入 JavaScript 文件中。“shebang” 是文件的第一行，用于告知操作系统使用哪个解释器来运行脚本。以下是 JavaScript 文件的第一行：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">#!/usr/bin/node
+</code></pre></div>
+<p>上面，我们明确给出了解释器的绝对路径。并非所有操作系统都在 bin 文件夹中有 <code>node</code>，但所有系统都应该有 <code>env</code>。你可以告诉操作系统运行 <code>env</code>，并将 node 作为参数传递：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">#!/usr/bin/env node// your javascript code
+</code></pre></div>
+<p>要使用 shebang，你的文件需要具有可执行权限。你可以通过运行以下命令为 <code>app.js</code> 赋予可执行权限：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">chmod u+x app.js
+</code></pre></div>
+<p>运行命令时，请确保你位于包含 <code>app.js</code> 文件的同一目录中。</p>
+<h2 id="将字符串作为参数传递给-node">将字符串作为参数传递给 node<a class="heading-anchor" href="#将字符串作为参数传递给-node" aria-label="链接到此标题">#</a></h2>
+<p>要将字符串作为参数执行，可以使用 <code>-e</code> 或 <code>--eval "脚本"</code>。将后续参数作为 JavaScript 进行求值。REPL 中预定义的模块也可以在脚本中使用。</p>
+<p>在 Windows 系统中，使用 cmd.exe 时单引号无法正常工作，因为它只识别双引号 <code>"</code> 进行引用。而在 Powershell 或 Git bash 中，单引号 <code>'</code> 和双引号 <code>"</code> 均可使用。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">node -e "console.log(123)"
+</code></pre></div><h2 id="自动重启应用程序">自动重启应用程序<a class="heading-anchor" href="#自动重启应用程序" aria-label="链接到此标题">#</a></h2>
+<p>从 Node.js v16 开始，内置了文件变更时自动重启应用程序的选项。这对开发环境非常有用。要使用此功能，需要向 Node.js 传递 <code>--watch</code> 标志。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">node --watch app.js
+</code></pre></div>
+<p>因此，当你修改文件时，应用程序将自动重启。</p>
+<h2 id="使用-nodejs-运行任务">使用 nodejs 运行任务<a class="heading-anchor" href="#使用-nodejs-运行任务" aria-label="链接到此标题">#</a></h2>
+<p>Node.js 提供了一个内置的任务运行器，允许你执行在 <code>package.json</code> 文件中定义的特定命令。这对于自动化重复性任务（如运行测试、构建项目或检查代码规范）尤为有用。</p>
+<h3 id="使用-run-参数">使用 <code>--run</code> 参数<a class="heading-anchor" href="#使用-run-参数" aria-label="链接到此标题">#</a></h3>
+<p><code>--run</code> 标志允许你从 <code>package.json</code> 文件的 <code>scripts</code> 部分运行指定命令。例如，如果你有以下 <code>package.json</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-json">{
+	"type": "module",
+	"scripts": {
+		"start": "node app.js",
+		"test": "node --test"
+	}
+}
+</code></pre></div>
+<p>你可以使用 <code>--run</code> 标志运行 <code>test</code> 脚本：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">node --run test
+</code></pre></div><h2 id="从命令行接受输入">从命令行接受输入<a class="heading-anchor" href="#从命令行接受输入" aria-label="链接到此标题">#</a></h2><div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import readline from 'node:readline';
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+rl.question(`What's your name?`, name =&gt; {
+  console.log(`Hi ${name}!`);
+  rl.close();
+});
+</code></pre></div><h2 id="从-nodejs-读取环境变量">从 Node.js 读取环境变量<a class="heading-anchor" href="#从-nodejs-读取环境变量" aria-label="链接到此标题">#</a></h2>
+<p>Node.js 的核心模块 <code>process</code> 提供了 <code>env</code> 属性，其中包含了进程启动时设置的所有环境变量。</p>
+<p>以下代码运行 <code>app.js</code> 并设置了 <code>USER_ID</code> 和 <code>USER_KEY</code>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">USER_ID=239482 USER_KEY=foobar node app.js
+</code></pre></div>
+<p>这将把用户 <code>USER_ID</code> 作为 <strong>239482</strong> 传递，把 <code>USER_KEY</code> 作为 <strong>foobar</strong> 传递。这种方法适用于测试，但在生产环境中，您可能需要配置一些 bash 脚本来导出变量。</p>
+<blockquote>
+<p>注意：<code>process</code> 无需导入，它是 Node.js 中的全局对象。</p>
+</blockquote>
+<p>以下示例访问了我们在上述代码中设置的 <code>USER_ID</code> 和 <code>USER_KEY</code> 环境变量。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">console.log(process.env.USER_ID); // "239482"
+console.log(process.env.USER_KEY); // "foobar"
+</code></pre></div>
+<p>同理，你可以访问任何你设置的自定义环境变量。</p>
+<h2 id="ecmascript-modules">ECMAScript Modules<a class="heading-anchor" href="#ecmascript-modules" aria-label="链接到此标题">#</a></h2>
+<p>ECMAScript Modules 是官方标准格式，用于打包 JS 代码以供复用。Modules 使用多种 import 和 export 语句。</p>
+<p>例如，下面的代码导出一个函数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">// addTwo.mjs
+function addTwo(num) {
+  return num + 2;
+}
+
+export { addTwo };
+</code></pre></div>
+<p>下面的代码则是从 <code>addTwo.mjs</code> 导入函数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">// app.mjs
+import { addTwo } from './addTwo.mjs';
+
+// Prints: 6
+console.log(addTwo(4));
+</code></pre></div>
+<p>Node.js 完全支持当前规范中的 ECMAScript 模块以及 提供它们与其原始模块格式之间的互操作性</p>
+<p>Nodejs 有两种模块系统：CommonJS 和 ECMAScript 模块。</p>
+<p>通过 <code>.mjs</code>、<code>package.json-&gt;"type"="module"</code>、<code>input-type=module</code> 等方法，告诉 Node.js 将 JavaScript 解释为 ES Module，或者，可以将前面三种模式改为：<code>.cjs</code>、<code>commonjs</code>、<code>commonjs</code> 以声明使用 CommonJS。当代码缺少任一模块系统的显式标记时，Node.js 将检查模块的源代码以查找 ES 模块语法。如果找到此类语法，Node.js 将以 ES 模块的形式运行该代码；否则，它将作为 CommonJS 模块运行。</p>
+<h2 id="文件操作">文件操作<a class="heading-anchor" href="#文件操作" aria-label="链接到此标题">#</a></h2><h3 id="nodejs-文件路径">Node.js 文件路径<a class="heading-anchor" href="#nodejs-文件路径" aria-label="链接到此标题">#</a></h3>
+<p>在你的文件中使用 <code>const path = require('node:path');</code> 包含此模块，然后就可以开始使用其方法了。</p>
+<p>给定一个路径，你可以使用以下方法从中提取信息：</p>
+<ul>
+<li><code>dirname()</code>：获取文件的父文件夹；</li>
+<li><code>basename()</code>：获取文件的文件名部分；</li>
+<li><code>extname()</code>：获取文件的扩展名；</li>
+</ul>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import path from 'node:path';
+
+const notes = '/users/joe/notes.txt';
+
+path.dirname(notes); // /users/joe
+path.basename(notes); // notes.txt
+path.extname(notes); // .txt
+</code></pre></div>
+<p>可以通过给 <code>basename</code> 指定第二个参数来获取不带扩展名的文件名：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">path.basename(notes, path.extname(notes)); // notes
+</code></pre></div><h3 id="路径操作">路径操作<a class="heading-anchor" href="#路径操作" aria-label="链接到此标题">#</a></h3>
+<p>可以使用 <code>path.join()</code> 连接路径的两个或多个部分：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">const name = 'joe';
+path.join('/', 'users', name, 'notes.txt'); // '/users/joe/notes.txt'
+</code></pre></div>
+<p>可以使用 <code>path.resolve()</code> 计算相对路径的绝对路径：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">path.resolve('joe.txt'); // '/Users/joe/joe.txt' if run from my home folder
+</code></pre></div>
+<p>在这种情况下，Node.js 只会将 <code>/joe.txt</code> 附加到当前工作目录。如果你指定了第二个参数 folder， <code>resolve</code> 将会使用第一个参数作为第二个参数的基准：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">path.resolve('tmp', 'joe.txt'); // '/Users/joe/tmp/joe.txt' if run from my home folder
+</code></pre></div>
+<p>如果第一个参数以斜杠开头，那就意味着它是一个绝对路径：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">path.resolve('/etc', 'joe.txt'); // '/etc/joe.txt'
+</code></pre></div>
+<p><code>path.normalize()</code> 是另一个有用的函数，它会尝试计算实际路径，当路径中包含像 <code>.</code> 或 <code>..</code> 这样的相对指定符，或者双斜杠时：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">path.normalize('/users/joe/..//test.txt'); // '/users/test.txt'
+</code></pre></div>
+<p>resolve 和 normalize 都不会检查路径是否存在。它们只是根据获取到的信息来计算路径。</p>
+<h3 id="读取文件">读取文件<a class="heading-anchor" href="#读取文件" aria-label="链接到此标题">#</a></h3>
+<p>在 Node.js 中读取文件的最简单方法是使用 <code>fs.readFile()</code> 方法，传入文件路径、编码和一个回调函数，该函数将接收文件数据（以及错误）：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+fs.readFile('/Users/joe/test.txt', 'utf8', (err, data) =&gt; {
+  if (err) {
+    console.error(err);
+    return;
+  }
+  console.log(data);
+});
+</code></pre></div>
+<p>或者可以使用同步版本 <code>fs.readFileSync()</code> ：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">try {
+	const data = fs.readFileSync("text.txt", 'utf-8');
+	console.log(data);
+} catch (err) {
+	console.error(err);
+}
+</code></pre></div>
+<p>还可以使用由 <code>fs/promises</code> 模块提供的基于 Promise 的 <code>fsPromises.readFile()</code> 方法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs/promises';
+
+try {
+  const data = await fs.readFile('/Users/joe/test.txt', { encoding: 'utf8' });
+  console.log(data);
+} catch (err) {
+  console.error(err);
+}
+</code></pre></div>
+<p><code>fs.readFile()</code> 、 <code>fs.readFileSync()</code> 和 <code>fsPromises.readFile()</code> 这三者都会在返回数据之前将文件完整内容读取到内存中。这意味着大文件将对内存消耗和程序的执行速度产生重大影响。</p>
+<p>在这种情况下，<strong>更好的选择是使用流来读取文件内容</strong>，因为这样更节省内存。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'fs';
+import { pipeline } from 'node:stream/promises';
+import path from 'path';
+
+const fileUrl = 'https://www.gutenberg.org/files/2701/2701-0.txt';
+const outputFilePath = path.join(process.cwd(), 'moby.md');
+
+async function downloadFile(url, outputPath) {
+  const response = await fetch(url);
+
+  if (!response.ok || !response.body) {
+    // consuming the response body is mandatory: https://undici.nodejs.org/#/?id=garbage-collection
+    await response.body?.cancel();
+    throw new Error(`Failed to fetch ${url}. Status: ${response.status}`);
+  }
+
+  const fileStream = fs.createWriteStream(outputPath);
+  console.log(`Downloading file from ${url} to ${outputPath}`);
+
+  await pipeline(response.body, fileStream);
+  console.log('File downloaded successfully');
+}
+
+async function readFile(filePath) {
+  const readStream = fs.createReadStream(filePath, { encoding: 'utf8' });
+
+  try {
+    for await (const chunk of readStream) {
+      console.log('--- File chunk start ---');
+      console.log(chunk);
+      console.log('--- File chunk end ---');
+    }
+    console.log('Finished reading the file.');
+  } catch (error) {
+    console.error(`Error reading file: ${error.message}`);
+  }
+}
+
+try {
+  await downloadFile(fileUrl, outputFilePath);
+  await readFile(outputFilePath);
+} catch (error) {
+  console.error(`Error: ${error.message}`);
+}
+</code></pre></div><h3 id="写入文件">写入文件<a class="heading-anchor" href="#写入文件" aria-label="链接到此标题">#</a></h3>
+<p>在 Node.js 中写入文件的最简单方法是使用 <code>fs.writeFile()</code> 方法，传入文件路径、写入内容和回调函数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+const content = 'Some content!';
+
+fs.writeFile('/Users/joe/test.txt', content, err =&gt; {
+  if (err) {
+    console.error(err);
+  } else {
+    // 文件写入成功
+  }
+});
+</code></pre></div>
+<p>或者可以使用同步版本 <code>fs.writeFileSync()</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+const content = 'Some content!';
+
+try {
+  fs.writeFileSync('/Users/joe/test.txt', content);
+  // 文件写入成功
+} catch (err) {
+  console.error(err);
+}
+</code></pre></div>
+<p>还可以使用由 <code>fs/promises</code> 模块提供的基于 Promise 的 <code>fsPromises.writeFile()</code> 方法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs/promises';
+
+async function example() {
+  try {
+    const content = 'Some content!';
+    await fs.writeFile('/Users/joe/test.txt', content);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+example();
+</code></pre></div>
+<blockquote>
+<p>注意：默认情况下，如果文件已存在，此 API 会<strong>替换文件内容</strong>。</p>
+</blockquote>
+<p>可以通过指定 flag 来修改默认行为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">fs.writeFile('/Users/joe/test.txt', content, { flag: 'a+' }, err =&gt; {});
+</code></pre></div>
+<p>可能用到的 flag 有：</p>
+<table><thead><tr><th>Flag</th><th>说明</th><th>文件不存在时是否创建？</th></tr></thead><tbody>
+<tr><td><code>r+</code></td><td>打开文件用于<strong>读取</strong>和<strong>写入</strong></td><td>❌</td></tr>
+<tr><td><code>w+</code></td><td>打开文件用于<strong>读取</strong>和<strong>写入</strong>；将流定位到文件<strong>开头</strong></td><td>✅</td></tr>
+<tr><td><code>a</code></td><td>打开文件用于<strong>写入</strong>；将流定位到文件<strong>末尾</strong></td><td>✅</td></tr>
+<tr><td><code>a+</code></td><td>打开文件用于<strong>读取</strong>和<strong>写入</strong>；将流定位到文件<strong>末尾</strong></td><td>✅</td></tr>
+</tbody></table>
+<blockquote>
+<p>更多 flag 可在 <a href="https://nodejs.org/api/fs.html#file-system-flags">fs 文档</a> 中查看。</p>
+</blockquote>
+<h3 id="追加内容到文件">追加内容到文件<a class="heading-anchor" href="#追加内容到文件" aria-label="链接到此标题">#</a></h3>
+<p>当不想覆盖文件而是向其追加内容时，追加功能非常有用。可以使用 <code>fs.appendFile()</code>（及其同步版本 <code>fs.appendFileSync()</code>）将内容追加到文件末尾：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+const content = 'Some content!';
+
+fs.appendFile('file.log', content, err =&gt; {
+  if (err) {
+    console.error(err);
+  } else {
+    // 完成！
+  }
+});
+</code></pre></div>
+<p>使用 Promise 版本的 <code>fsPromises.appendFile()</code> 示例：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs/promises';
+
+async function example() {
+  try {
+    const content = 'Some content!';
+    await fs.appendFile('/Users/joe/test.txt', content);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+example();
+</code></pre></div><h2 id="文件夹操作">文件夹操作<a class="heading-anchor" href="#文件夹操作" aria-label="链接到此标题">#</a></h2>
+<p>Node.js 的核心模块 <code>fs</code> 提供了许多便捷的方法来操作文件夹。</p>
+<h3 id="检查文件夹是否存在">检查文件夹是否存在<a class="heading-anchor" href="#检查文件夹是否存在" aria-label="链接到此标题">#</a></h3>
+<p>可以使用 <code>fs.access()</code>（及其 Promise 版本 <code>fsPromises.access()</code>）来检查文件夹是否存在，以及 Node.js 是否有权限访问它。</p>
+<h3 id="创建新文件夹">创建新文件夹<a class="heading-anchor" href="#创建新文件夹" aria-label="链接到此标题">#</a></h3>
+<p>可以使用 <code>fs.mkdir()</code>、<code>fs.mkdirSync()</code> 或 <code>fsPromises.mkdir()</code> 来创建新文件夹。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+const folderName = '/Users/joe/test';
+
+try {
+  if (!fs.existsSync(folderName)) {
+    fs.mkdirSync(folderName);
+  }
+} catch (err) {
+  console.error(err);
+}
+</code></pre></div><h3 id="读取目录内容">读取目录内容<a class="heading-anchor" href="#读取目录内容" aria-label="链接到此标题">#</a></h3>
+<p>可以使用 <code>fs.readdir()</code>、<code>fs.readdirSync()</code> 或 <code>fsPromises.readdir()</code> 来读取目录的内容。</p>
+<p>以下代码读取文件夹的内容（包括文件和子文件夹），并返回它们的相对路径：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+const folderPath = '/Users/joe';
+
+fs.readdirSync(folderPath);
+</code></pre></div>
+<p>可以通过 <code>path.join()</code> 获取完整路径：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+import path from 'node:path';
+
+fs.readdirSync(folderPath).map(fileName =&gt; {
+  return path.join(folderPath, fileName);
+});
+</code></pre></div>
+<p>还可以过滤结果，只返回文件而排除文件夹：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+import path from 'node:path';
+
+const isFile = fileName =&gt; {
+  return fs.lstatSync(fileName).isFile();
+};
+
+fs.readdirSync(folderPath)
+  .map(fileName =&gt; {
+    return path.join(folderPath, fileName);
+  })
+  .filter(isFile);
+</code></pre></div><h3 id="重命名文件夹">重命名文件夹<a class="heading-anchor" href="#重命名文件夹" aria-label="链接到此标题">#</a></h3>
+<p>可以使用 <code>fs.rename()</code>、<code>fs.renameSync()</code> 或 <code>fsPromises.rename()</code> 来重命名文件夹。第一个参数是当前路径，第二个参数是新路径。</p>
+<p>回调版本：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+fs.rename('/Users/joe', '/Users/roger', err =&gt; {
+  if (err) {
+    console.error(err);
+  }
+  // 完成
+});
+</code></pre></div>
+<p>同步版本：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+try {
+  fs.renameSync('/Users/joe', '/Users/roger');
+} catch (err) {
+  console.error(err);
+}
+</code></pre></div>
+<p>基于 Promise 的版本：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs/promises';
+
+async function example() {
+  try {
+    await fs.rename('/Users/joe', '/Users/roger');
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+example();
+</code></pre></div><h3 id="删除文件夹">删除文件夹<a class="heading-anchor" href="#删除文件夹" aria-label="链接到此标题">#</a></h3>
+<p>可以使用 <code>fs.rmdir()</code>、<code>fs.rmdirSync()</code> 或 <code>fsPromises.rmdir()</code> 来删除文件夹。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+fs.rmdir(dir, err =&gt; {
+  if (err) {
+    throw err;
+  }
+
+  console.log(`${dir} is deleted!`);
+});
+</code></pre></div>
+<p>要删除包含内容的文件夹，可以使用 <code>fs.rm()</code> 并传入 <code>{ recursive: true }</code> 选项来递归删除内容。</p>
+<p>传入 <code>{ recursive: true, force: true }</code> 可以在文件夹不存在时忽略异常。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">import fs from 'node:fs';
+
+fs.rm(dir, { recursive: true, force: true }, err =&gt; {
+  if (err) {
+    throw err;
+  }
+
+  console.log(`${dir} is deleted!`);
+});
+</code></pre></div><h3 id="方法总结">方法总结<a class="heading-anchor" href="#方法总结" aria-label="链接到此标题">#</a></h3><table><thead><tr><th>任务</th><th>异步（回调）</th><th>同步</th><th>基于 Promise</th></tr></thead><tbody>
+<tr><td>检查是否存在</td><td><code>fs.access()</code></td><td>—</td><td><code>fsPromises.access()</code></td></tr>
+<tr><td>创建目录</td><td><code>fs.mkdir()</code></td><td><code>fs.mkdirSync()</code></td><td><code>fsPromises.mkdir()</code></td></tr>
+<tr><td>读取目录</td><td><code>fs.readdir()</code></td><td><code>fs.readdirSync()</code></td><td><code>fsPromises.readdir()</code></td></tr>
+<tr><td>重命名文件夹</td><td><code>fs.rename()</code></td><td><code>fs.renameSync()</code></td><td><code>fsPromises.rename()</code></td></tr>
+<tr><td>删除空文件夹</td><td><code>fs.rmdir()</code></td><td><code>fs.rmdirSync()</code></td><td><code>fsPromises.rmdir()</code></td></tr>
+<tr><td>删除含内容的文件夹</td><td><code>fs.rm()</code> 配合 <code>{ recursive: true }</code></td><td>—</td><td>—</td></tr>
+</tbody></table>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="nodejs-guide" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/linux-clash-proxy-setup/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">Linux 服务器安装与配置 Clash 代理</span>
+  </a>
+  <a class="nav-card next" href="/blog/npm-package-manager/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">npm 包管理器常用命令与依赖管理</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#从命令行运行-nodejs-脚本" title="从命令行运行 Node.js 脚本">从命令行运行 Node.js 脚本</a></li>
+      <li><a href="#将字符串作为参数传递给-node" title="将字符串作为参数传递给 node">将字符串作为参数传递给 node</a></li>
+      <li><a href="#自动重启应用程序" title="自动重启应用程序">自动重启应用程序</a></li>
+      <li><a href="#使用-nodejs-运行任务" title="使用 nodejs 运行任务">使用 nodejs 运行任务</a></li>
+      <li class="toc-h3"><a href="#使用-run-参数" title="使用 --run 参数">使用 --run 参数</a></li>
+      <li><a href="#从命令行接受输入" title="从命令行接受输入">从命令行接受输入</a></li>
+      <li><a href="#从-nodejs-读取环境变量" title="从 Node.js 读取环境变量">从 Node.js 读取环境变量</a></li>
+      <li><a href="#ecmascript-modules" title="ECMAScript Modules">ECMAScript Modules</a></li>
+      <li><a href="#文件操作" title="文件操作">文件操作</a></li>
+      <li class="toc-h3"><a href="#nodejs-文件路径" title="Node.js 文件路径">Node.js 文件路径</a></li>
+      <li class="toc-h3"><a href="#路径操作" title="路径操作">路径操作</a></li>
+      <li class="toc-h3"><a href="#读取文件" title="读取文件">读取文件</a></li>
+      <li class="toc-h3"><a href="#写入文件" title="写入文件">写入文件</a></li>
+      <li class="toc-h3"><a href="#追加内容到文件" title="追加内容到文件">追加内容到文件</a></li>
+      <li><a href="#文件夹操作" title="文件夹操作">文件夹操作</a></li>
+      <li class="toc-h3"><a href="#检查文件夹是否存在" title="检查文件夹是否存在">检查文件夹是否存在</a></li>
+      <li class="toc-h3"><a href="#创建新文件夹" title="创建新文件夹">创建新文件夹</a></li>
+      <li class="toc-h3"><a href="#读取目录内容" title="读取目录内容">读取目录内容</a></li>
+      <li class="toc-h3"><a href="#重命名文件夹" title="重命名文件夹">重命名文件夹</a></li>
+      <li class="toc-h3"><a href="#删除文件夹" title="删除文件夹">删除文件夹</a></li>
+      <li class="toc-h3"><a href="#方法总结" title="方法总结">方法总结</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

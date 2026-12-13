@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript 对象深入理解（02） | 玉白de博客站</title>
+  <meta name="description" content="深入梳理 JavaScript 对象的引用与拷贝、垃圾回收、this 方法、构造函数、可选链、Symbol 与对象到原始值的转换。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>JavaScript 对象深入理解（02）</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-19">2026-09-19</time>
+          <span>·</span>
+          <span>约 29 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/JavaScript/">#JavaScript</a><a class="article-tag" href="/tags/%E5%89%8D%E7%AB%AF/">#前端</a><a class="article-tag" href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/">#编程基础</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#对象">对象</a></li>
+    <li class="toc-h3"><a href="#方括号">方括号</a></li>
+    <li class="toc-h3"><a href="#属性值简写">属性值简写</a></li>
+    <li class="toc-h3"><a href="#属性名称限制">属性名称限制</a></li>
+    <li class="toc-h3"><a href="#属性存在性检测in-操作符">属性存在性检测：in 操作符</a></li>
+    <li class="toc-h3"><a href="#forin-循环">for…in… 循环</a></li>
+    <li><a href="#对象引用与复制">对象引用与复制</a></li>
+    <li class="toc-h3"><a href="#引用比较">引用比较</a></li>
+    <li class="toc-h3"><a href="#克隆与合并objectassign">克隆与合并：Object.assign</a></li>
+    <li class="toc-h3"><a href="#嵌套克隆">嵌套克隆</a></li>
+    <li class="toc-h3"><a href="#structuredclone">structuredClone</a></li>
+    <li><a href="#垃圾回收机制">垃圾回收机制</a></li>
+    <li class="toc-h3"><a href="#内部算法">内部算法</a></li>
+    <li><a href="#对象方法this">对象方法：this</a></li>
+    <li><a href="#构造函数new">构造函数：new</a></li>
+    <li><a href="#可选链">可选链：?.</a></li>
+    <li class="toc-h3"><a href="#问题背景不存在的属性">问题背景：不存在的属性</a></li>
+    <li class="toc-h3"><a href="#可选链">可选链</a></li>
+    <li class="toc-h3"><a href="#短路求值">短路求值</a></li>
+    <li class="toc-h3"><a href="#变体">变体</a></li>
+    <li><a href="#symbol-类型">Symbol 类型</a></li>
+    <li class="toc-h3"><a href="#symbol-符号">Symbol (符号)</a></li>
+    <li class="toc-h3"><a href="#隐藏属性">“隐藏”属性</a></li>
+    <li class="toc-h3"><a href="#对象字面量中的-symbol">对象字面量中的 Symbol</a></li>
+    <li class="toc-h3"><a href="#symbol-会被-forin-循环跳过">Symbol 会被 for…in… 循环跳过</a></li>
+    <li class="toc-h3"><a href="#全局-symbol">全局 Symbol</a></li>
+    <li><a href="#对象到原始值转换">对象到原始值转换</a></li>
+    <li class="toc-h3"><a href="#转换规则">转换规则</a></li>
+    <li class="toc-h3"><a href="#三种类型转换">三种类型转换</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>相比于其余几种基本数据类型，对象用于存储各种数据的键值对集合以及更复杂的实体。可以使用花括号 <code>{…}</code> 并附带一个可选的_属性_列表来创建对象。属性是“键: 值”对，其中 <code>键</code> 是字符串（也称为“属性名”），而 <code>值</code> 可以是任何内容。</p>
+<h2 id="对象">对象<a class="heading-anchor" href="#对象" aria-label="链接到此标题">#</a></h2>
+<p>可以使用以下两种语法之一创建空对象：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let user = new Object(); // "object constructor" syntax
+let user = {};  // "object literal" syntax
+</code></pre></div>
+<blockquote>
+<p>js的对象有点像 python 的字典。</p>
+</blockquote>
+<p>通常使用花括号 <code>{...}</code>。这种声明方式被称为_对象字面量_ 。</p>
+<p>我们可以直接在 <code>{...}</code> 中以“键: 值”对的形式放入一些属性：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {     // an object
+  name: "John",  // by key "name" store value "John"
+  age: 30        // by key "age" store value 30
+};
+</code></pre></div>
+<p>属性在冒号 <code>":"</code> 前有一个键（也称为“名称”或“标识符”），在冒号右侧有一个值。</p>
+<p>在 <code>user</code> 对象中，有两个属性：</p>
+<ol>
+<li>第一个属性的名称是 <code>"name"</code>，值为 <code>"John"</code>。</li>
+<li>第二个属性的名称是 <code>"age"</code>，值为 <code>30</code>。</li>
+</ol>
+<p>最终得到的 <code>user</code> 对象可以想象成一个带有两个标签文件（分别标注为“name”和“age”）的柜子。</p>
+<p>我们可以随时向其中添加、删除和读取文件。</p>
+<p>属性值可以通过点号表示法访问：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// get property values of the object:
+alert( user.name ); // John
+alert( user.age ); // 30
+</code></pre></div>
+<p>值可以是任何类型。让我们添加一个布尔值：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">user.isAdmin = true;
+</code></pre></div>
+<p>要删除属性，我们可以使用 <code>delete</code> 运算符：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">delete user.age;
+</code></pre></div>
+<p>我们也可以使用多词属性名，但此时必须用引号括起来：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30,
+  "likes birds": true  // multiword property name must be quoted
+};
+</code></pre></div>
+<p>列表中的最后一个属性可以以逗号结尾：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30,
+}
+</code></pre></div>
+<p>这被称为“尾随逗号”或“悬挂逗号”。它使得添加、删除或移动属性更加方便，因为所有行都变得一致。</p>
+<h3 id="方括号">方括号<a class="heading-anchor" href="#方括号" aria-label="链接到此标题">#</a></h3>
+<p>对于多词属性，点号访问方式不起作用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// this would give a syntax error
+user.likes birds = true
+</code></pre></div>
+<p>JavaScript 无法理解这一点。它会认为我们是在访问 <code>user.likes</code>，然后在遇到意外的 <code>birds</code> 时抛出语法错误。</p>
+<p>点号要求键名必须是有效的变量标识符。这意味着：不能包含空格、不能以数字开头、不能包含特殊字符（允许使用 <code>$</code> 和 <code>_</code>）。</p>
+<p>还有一种替代的“方括号表示法”，它可以处理任意字符串：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {};
+
+// set
+user["likes birds"] = true;
+
+// get
+alert(user["likes birds"]); // true
+
+// delete
+delete user["likes birds"];
+</code></pre></div>
+<p>现在一切正常。请注意，括号内的字符串必须正确引用（任何类型的引号都可以）。</p>
+<p>方括号还提供了一种方式，可以通过任意表达式（而非字面字符串）获取属性名，例如从变量中获取，如下所示：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let key = "likes birds";
+
+// same as user["likes birds"] = true;
+user[key] = true;
+</code></pre></div>
+<p>这里的变量 <code>key</code> 可以在运行时计算，或取决于用户输入。然后我们用它来访问属性。这为我们提供了极大的灵活性。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30
+};
+
+let key = prompt("What do you want to know about the user?", "name");
+
+// access by variable
+alert( user[key] ); // John (if enter "name")
+</code></pre></div>
+<p>点号不能以类似的方式使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30
+};
+
+let key = "name";
+alert( user.key ) // undefined
+</code></pre></div><h3 id="属性值简写">属性值简写<a class="heading-anchor" href="#属性值简写" aria-label="链接到此标题">#</a></h3>
+<p>在实际代码中，我们经常使用现有变量作为属性名的值。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">function makeUser(name, age) {
+  return {
+    name: name,
+    age: age,
+    // ...other properties
+  };
+}
+
+let user = makeUser("John", 30);
+alert(user.name); // John
+</code></pre></div>
+<p>在上面的例子中，属性名与变量名相同。这种从变量创建属性的用法非常普遍，因此有一种特殊的_属性值简写_方式可以使其更简洁。</p>
+<p>我们可以直接写 <code>name</code> 来代替 <code>name:name</code>，就像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">function makeUser(name, age) {
+  return {
+    name, // same as name: name
+    age,  // same as age: age
+    // ...
+  };
+}
+</code></pre></div>
+<p>我们可以在同一个对象中同时使用普通属性和简写形式：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name,  // same as name:name
+  age: 30
+};
+</code></pre></div><h3 id="属性名称限制">属性名称限制<a class="heading-anchor" href="#属性名称限制" aria-label="链接到此标题">#</a></h3>
+<p>正如我们已经知道的，变量名不能使用语言保留字，比如 “for”、“let”、“return” 等。</p>
+<p>但对于对象属性来说，并没有这样的限制：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// these properties are all right
+let obj = {
+  for: 1,
+  let: 2,
+  return: 3
+};
+
+alert( obj.for + obj.let + obj.return );  // 6
+</code></pre></div>
+<p>简而言之，属性名称没有限制。它们可以是任何字符串或符号（一种用于标识符的特殊类型，稍后会介绍）。</p>
+<p>其他类型会自动转换为字符串。</p>
+<p>例如，数字 <code>0</code> 在用作属性键时会变成字符串 <code>"0"</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let obj = {
+  0: "test" // same as "0": "test"
+};
+
+// both alerts access the same property (the number 0 is converted to string "0")
+alert( obj["0"] ); // test
+alert( obj[0] ); // test (same property)
+</code></pre></div>
+<p>有一个名为 <code>__proto__</code> 的特殊属性存在一个小陷阱：我们无法将其设置为非对象值。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let obj = {};
+obj.__proto__ = 5; // assign a number
+alert(obj.__proto__); // [object Object] - the value is an object, didn't work as intended
+</code></pre></div>
+<p>从代码中可以看出，对原始值 <code>5</code> 的赋值被忽略了。</p>
+<h3 id="属性存在性检测in-操作符">属性存在性检测：<code>in</code> 操作符<a class="heading-anchor" href="#属性存在性检测in-操作符" aria-label="链接到此标题">#</a></h3>
+<p>与许多其他语言相比，JavaScript 中对象的一个显著特点是：可以访问任何属性。即使属性不存在也不会报错！</p>
+<p>读取不存在的属性只会返回 <code>undefined</code>。因此我们可以轻松测试属性是否存在：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {};
+
+alert( user.noSuchProperty === undefined ); // true means "no such property"
+</code></pre></div>
+<p>还有一个专门用于此的运算符 <code>"in"</code>。</p>
+<p>语法如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">"key" in object
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = { name: "John", age: 30 };
+
+alert( "age" in user ); // true, user.age exists
+alert( "blabla" in user ); // false, user.blabla doesn't exist
+</code></pre></div>
+<p>请注意，<code>in</code> 的左侧必须是一个_属性名_ ，通常是一个带引号的字符串。</p>
+<p>如果省略引号，则意味着变量应包含要测试的实际名称。例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = { age: 30 };
+
+let key = "age";
+alert( key in user ); // true, property "age" exists
+</code></pre></div>
+<p>为什么会有 <code>in</code> 运算符？用 <code>undefined</code> 进行比较难道不够吗？</p>
+<p>大多数情况下，与 <code>undefined</code> 的比较是有效的。但有一种特殊情况会失效，而 <code>"in"</code> 却能正确工作。</p>
+<p>那就是当对象属性存在，但存储的值为 <code>undefined</code> 时：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let obj = {
+  test: undefined
+};
+
+alert( obj.test ); // it's undefined, so - no such property?
+
+alert( "test" in obj ); // true, the property does exist!
+</code></pre></div>
+<p>在上面的代码中，属性 <code>obj.test</code> 实际上是存在的。因此 <code>in</code> 运算符能正确工作。</p>
+<p>这种情况很少发生，因为通常不应显式赋值 <code>undefined</code>。我们大多使用 <code>null</code> 来表示“未知“或“空“值。因此 <code>in</code> 运算符在代码中属于不常见的用法。</p>
+<h3 id="forin-循环">for…in… 循环<a class="heading-anchor" href="#forin-循环" aria-label="链接到此标题">#</a></h3>
+<p>要遍历对象的所有键，有一种特殊的循环形式：<code>for..in</code>。这与我们之前学过的 <code>for(;;)</code> 结构完全不同。</p>
+<p>语法如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">for (key in object) {
+  // executes the body for each key among object properties
+}
+</code></pre></div>
+<p>例如，让我们输出 <code>user</code> 的所有属性：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30,
+  isAdmin: true
+};
+
+for (let key in user) {
+  // keys
+  alert( key );  // name, age, isAdmin
+  // values for the keys
+  alert( user[key] ); // John, 30, true
+}
+</code></pre></div>
+<p>注意，所有“for”结构都允许我们在循环内部声明循环变量，就像这里的 <code>let key</code>。</p>
+<p>此外，我们也可以在这里使用其他变量名来代替 <code>key</code>。例如，<code>"for (let prop in obj)"</code> 也是一种广泛使用的写法。</p>
+<h2 id="对象引用与复制">对象引用与复制<a class="heading-anchor" href="#对象引用与复制" aria-label="链接到此标题">#</a></h2>
+<p>对象与原始类型的一个根本区别在于，对象是通过“引用”来存储和复制的，而原始值（如字符串、数字、布尔值等）总是以“整体值”的形式被复制。当我们对对象执行操作时（例如获取属性 <code>user.name</code>），JavaScript 引擎会查看该地址对应的内容，并在实际对象上执行操作。</p>
+<p><strong>当复制一个对象变量时，复制的是引用，而对象本身并没有被复制。</strong></p>
+<h3 id="引用比较">引用比较<a class="heading-anchor" href="#引用比较" aria-label="链接到此标题">#</a></h3>
+<p>两个对象只有在它们是同一个对象时才相等。</p>
+<p>例如，这里 <code>a</code> 和 <code>b</code> 引用同一个对象，因此它们相等：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let a = {};
+let b = a; // copy the reference
+
+alert( a == b ); // true, both variables reference the same object
+alert( a === b ); // true
+</code></pre></div>
+<p>而这里两个独立的对象并不相等，即使它们看起来一样（都是空的）：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let a = {};
+let b = {}; // two independent objects
+
+alert( a == b ); // false
+</code></pre></div>
+<p>对于像 <code>obj1 &gt; obj2</code> 这样的比较，或者对象与原始值 <code>obj == 5</code> 的比较，对象会被转换为原始值。我们很快就会学习对象转换的工作原理，但说实话，这类比较很少需要用到——通常它们都是编程错误的结果。</p>
+<blockquote>
+<p>将对象存储为引用的一个重要副作用是，声明为 <code>const 的对象</code> _可以_被修改。</p>
+</blockquote>
+<h3 id="克隆与合并objectassign">克隆与合并：Object.assign<a class="heading-anchor" href="#克隆与合并objectassign" aria-label="链接到此标题">#</a></h3>
+<p>复制一个对象变量会创建对同一对象的另一个引用。但如果我们想要复制一个对象呢？我们可以创建一个新对象，通过遍历现有对象的属性并在原始层面上复制它们，来复制其结构：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30
+};
+
+let clone = {}; // the new empty object
+
+// let's copy all user properties into it
+for (let key in user) {
+  clone[key] = user[key];
+}
+
+// now clone is a fully independent object with the same content
+clone.name = "Pete"; // changed the data in it
+
+alert( user.name ); // still John in the original object
+</code></pre></div>
+<p>我们也可以使用 Object.assign 方法。语法如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">Object.assign(dest, ...sources)
+</code></pre></div>
+<ul>
+<li>第一个参数 <code>dest</code> 是目标对象。</li>
+<li>进一步参数是源对象的列表。</li>
+</ul>
+<p>它将所有源对象的属性复制到目标对象 <code>dest</code> 中，然后将其作为结果返回。</p>
+<p>例如，我们有一个 <code>user</code> 对象，让我们为其添加一些权限：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = { name: "John" };
+
+let permissions1 = { canView: true };
+let permissions2 = { canEdit: true };
+
+// copies all properties from permissions1 and permissions2 into user
+Object.assign(user, permissions1, permissions2);
+
+// now user = { name: "John", canView: true, canEdit: true }
+alert(user.name); // John
+alert(user.canView); // true
+alert(user.canEdit); // true
+</code></pre></div>
+<p>如果复制的属性名已存在，它会被覆盖：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = { name: "John" };
+
+Object.assign(user, { name: "Pete" });
+
+alert(user.name); // now user = { name: "Pete" }
+</code></pre></div>
+<p>我们也可以使用 <code>Object.assign</code> 来执行简单的对象克隆：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  age: 30
+};
+
+let clone = Object.assign({}, user);
+
+alert(clone.name); // John
+alert(clone.age); // 30
+</code></pre></div>
+<p>它将 <code>user</code> 的所有属性复制到空对象中并返回。</p>
+<h3 id="嵌套克隆">嵌套克隆<a class="heading-anchor" href="#嵌套克隆" aria-label="链接到此标题">#</a></h3>
+<p>到目前为止，我们假设 <code>user</code> 的所有属性都是基本类型。但属性也可以是对其他对象的引用。</p>
+<p>像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  sizes: {
+    height: 182,
+    width: 50
+  }
+};
+
+alert( user.sizes.height ); // 182
+</code></pre></div>
+<p>现在仅仅复制 <code>clone.sizes = user.sizes</code> 是不够的，因为 <code>user.sizes</code> 是一个对象，会通过引用进行复制，因此 <code>clone</code> 和 <code>user</code> 将共享同一个 sizes：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  sizes: {
+    height: 182,
+    width: 50
+  }
+};
+
+let clone = Object.assign({}, user);
+
+alert( user.sizes === clone.sizes ); // true, same object
+
+// user and clone share sizes
+user.sizes.width = 60;    // change a property from one place
+alert(clone.sizes.width); // 60, get the result from the other one
+</code></pre></div>
+<p>为了解决这个问题，让 <code>user</code> 和 <code>clone</code> 成为真正独立的对象，我们应该使用一个克隆循环，检查 <code>user[key]</code> 的每个值，如果它是一个对象，则同时复制其结构。这被称为“深克隆”或“结构化克隆”。有一个 structuredClone 方法可以实现深克隆。</p>
+<h3 id="structuredclone">structuredClone<a class="heading-anchor" href="#structuredclone" aria-label="链接到此标题">#</a></h3>
+<p>调用 <code>structuredClone(object)</code> 会克隆 <code>object</code> 及其所有嵌套属性。</p>
+<p>以下是我们如何在示例中使用它的方法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {
+  name: "John",
+  sizes: {
+    height: 182,
+    width: 50
+  }
+};
+
+let clone = structuredClone(user);
+
+alert( user.sizes === clone.sizes ); // false, different objects
+
+// user and clone are totally unrelated now
+user.sizes.width = 60;    // change a property from one place
+alert(clone.sizes.width); // 50, not related
+</code></pre></div>
+<p><code>structuredClone</code> 方法可以克隆大多数数据类型，例如对象、数组、原始值。</p>
+<p>它还支持循环引用，即当对象属性引用对象本身时（直接或通过引用链）。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {};
+// let's create a circular reference:
+// user.me references the user itself
+user.me = user;
+
+let clone = structuredClone(user);
+alert(clone.me === clone); // true
+</code></pre></div>
+<p>如你所见，<code>clone.me</code> 引用的是 <code>clone</code>，而非 <code>user</code>！因此循环引用也被正确克隆了。</p>
+<p>尽管存在一些情况，<code>structuredClone</code> 会失败。</p>
+<p>例如，当一个对象具有函数属性时：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// error
+structuredClone({
+  f: function() {}
+});
+</code></pre></div>
+<p>函数属性不被支持。</p>
+<p>为了处理这类复杂情况，我们可能需要结合使用多种克隆方法、编写自定义代码，或者为了避免重复造轮子，直接采用现有的实现方案，例如 JavaScript 库 lodash 中的 _.cloneDeep(obj)。</p>
+<h2 id="垃圾回收机制">垃圾回收机制<a class="heading-anchor" href="#垃圾回收机制" aria-label="链接到此标题">#</a></h2>
+<p>Js 的内存管理是自动且对程序员不可见的。内存管理的主要概念是<strong>可达性</strong>。“可达”值是指那些能够以某种方式被访问或使用的值。它们保证会被存储在内存中。</p>
+<p>1、有一组固有的可达值基础集合，出于显而易见的原因，这些值不能被删除。例如：</p>
+<ul>
+<li>当前正在执行的函数、其局部变量和参数。</li>
+<li>当前嵌套调用链上的其他函数，以及它们的局部变量和参数。</li>
+<li>全局变量。</li>
+<li>（还有一些其他内部变量）</li>
+</ul>
+<p>这些值被称为 roots 。</p>
+<p>2、任何其他值，如果能够通过引用或引用链从根节点访问到，则被视为可达。例如，如果全局变量中有一个对象，且该对象的一个属性引用了另一个对象，那么_那个_对象也被视为可达。而它所引用的对象同样可达。具体示例将在后文详述。</p>
+<h3 id="内部算法">内部算法<a class="heading-anchor" href="#内部算法" aria-label="链接到此标题">#</a></h3>
+<p>基本的垃圾回收算法被称为“标记-清除”，定期执行以下的“垃圾回收”步骤：</p>
+<ol>
+<li>垃圾回收器会获取根节点并对其进行“标记”（记录）；</li>
+<li>然后它会访问并“标记”这些根节点引用的所有对象；</li>
+<li>接着它会访问已标记的对象，并标记它们的引用。所有被访问过的对象都会被记录下来，以避免将来重复访问同一个对象；</li>
+<li>…以此类推，直到所有从根节点可达的引用都被访问完毕。</li>
+<li>除标记对象外的所有对象均被移除。</li>
+</ol>
+<blockquote>
+<p>一个打比方的说法是这样的：我们也可以把这个过程想象成从根部倾倒一大桶油漆，油漆顺着所有引用流动，标记所有可达的对象。未被标记的对象随后被清除。</p>
+</blockquote>
+<p>这就是垃圾回收的工作原理。JavaScript 引擎采用了多种优化手段，使其运行更快，且不会给代码执行带来任何延迟。</p>
+<p>其中的部分优化措施包括：</p>
+<ul>
+<li><strong>分代回收</strong> ——对象被分为两组：“新生代”和“老生代”。在典型代码中，许多对象生命周期很短：它们出现、完成任务后迅速消亡，因此追踪新生代对象并在必要时清理其内存是合理的。那些存活足够久的对象会变成“老生代”，并被更少地检查。</li>
+<li><strong>增量收集</strong> – 如果对象数量众多，且我们试图一次性遍历并标记整个对象集合，可能会耗费一定时间，并在执行过程中引入明显的延迟。因此，引擎会将现有对象集合拆分为多个部分，然后逐一清理这些部分。这样就会进行多次小型垃圾收集，而非一次完整的收集。这需要在各次收集之间进行额外的记账以追踪变化，但换来的是多次微小延迟而非一次大延迟。</li>
+<li><strong>空闲时间收集</strong> – 垃圾收集器仅在 CPU 空闲时尝试运行，以减少对执行过程的潜在影响。</li>
+</ul>
+<h2 id="对象方法this">对象方法：this<a class="heading-anchor" href="#对象方法this" aria-label="链接到此标题">#</a></h2>
+<p>Js 中的 <code>this</code> 关键字和 Java 中的 <code>this</code>、Python 中的 <code>self</code> 用途相同，此处不做赘述。</p>
+<h2 id="构造函数new">构造函数：new<a class="heading-anchor" href="#构造函数new" aria-label="链接到此标题">#</a></h2>
+<p>常规的 <code>{...}</code> 语法允许我们创建一个对象。但通常我们需要创建许多类似的对象，比如多个用户或菜单项等。这可以通过构造函数和 <code>"new"</code> 操作符来实现。</p>
+<p>构造函数和 Java/Cpp/Python 在技术上就是常规函数。不过有两个约定：</p>
+<ol>
+<li>它们以大写字母开头命名。</li>
+<li>它们只能通过 <code>"new"</code> 操作符来执行。</li>
+</ol>
+<blockquote>
+<p>不得不说，Js 还是太随性了，构造函数写大摇大摆写在类定义外面，但凡去掉大写首字母，这就是一个普通函数，谁能想到用 new 来新建对象…</p>
+</blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">function User(name) {
+  this.name = name;
+  this.isAdmin = false;
+}
+
+let user = new User("Jack");
+
+alert(user.name); // Jack
+alert(user.isAdmin); // false
+</code></pre></div>
+<p>当函数通过 <code>new</code> 执行时，会执行以下步骤：</p>
+<ol>
+<li>创建一个新的空对象，并将其赋值给 <code>this</code>。</li>
+<li>函数体执行。通常它会修改 <code>this</code>，为其添加新属性。</li>
+<li><code>this</code> 的值被返回。</li>
+</ol>
+<p>也就是说，<code>new User(...)</code> 的执行过程类似于：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">function User(name) {
+  // this = {};  (implicitly)
+
+  // add properties to this
+  this.name = name;
+  this.isAdmin = false;
+
+  // return this;  (implicitly)
+}
+</code></pre></div>
+<p>因此 <code>let user = new User("Jack")</code> 的结果等同于：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let user = {
+	name: "Jack",
+	isAdmin: false
+}
+</code></pre></div><h2 id="可选链">可选链：<code>?.</code><a class="heading-anchor" href="#可选链" aria-label="链接到此标题">#</a></h2>
+<blockquote>
+<p>这是该语言近期新增的特性，旧版浏览器可能需要 <a href="https://javascript.info/polyfills">polyfills</a>（填充工具）。</p>
+</blockquote>
+<p>可选链 <code>?.</code> 是一种安全访问嵌套对象属性的方式，即使中间某个属性不存在也不会报错。</p>
+<h3 id="问题背景不存在的属性">问题背景：不存在的属性<a class="heading-anchor" href="#问题背景不存在的属性" aria-label="链接到此标题">#</a></h3>
+<p>假设我们有一个包含用户信息的 <code>user</code> 对象。大多数用户的地址信息存储在 <code>user.address</code> 属性中，包含街道 <code>user.address.street</code>，但有些用户没有提供地址。</p>
+<p>在这种情况下，当我们尝试获取 <code>user.address.street</code> 时，如果该用户恰好没有地址，就会报错：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let user = {}; // a user without "address" property
+alert(user.address.street); // Error!
+</code></pre></div>
+<p>这是符合预期的结果。JavaScript 就是这样运作的。由于 <code>user.address</code> 是 <code>undefined</code>，尝试获取 <code>user.address.street</code> 就会失败并报错。但是在许多实际场景中，我们更希望这里返回 <code>undefined</code> 而非报错（即表示“没有街道”）。</p>
+<p>显而易见的解决方案是在访问属性之前，使用 <code>if</code> 或条件运算符 <code>?</code> 来检查值，就像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let user = {};
+alert(user.address ? user.address.street : undefined);
+</code></pre></div>
+<p>这样可行，没有错误……但相当不优雅。如你所见，<code>"user.address"</code> 在代码中出现了两次。</p>
+<p>对于更深层嵌套的属性，情况将会变得更加糟糕，因为需要更多的重复操作。</p>
+<p>例如，用类似的方式获取 <code>user.address.street.name</code>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {}; // user has no address
+
+alert(user.address ? user.address.street ? user.address.street.name : null : null);
+</code></pre></div>
+<p>这简直太糟糕了，人们甚至可能难以理解这样的代码。</p>
+<p>有一种稍微好一点的写法，就是使用 <code>&amp;&amp;</code> 运算符：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = {}; // user has no address
+
+alert( user.address &amp;&amp; user.address.street &amp;&amp; user.address.street.name ); // undefined (no error)
+</code></pre></div>
+<p>对整个属性路径进行 AND 操作可以确保所有组件都存在（如果不存在，则求值停止），但这也不是理想的做法。如你所见，属性名在代码中仍然被重复了。例如在上面的代码中，<code>user.address</code> 出现了三次。</p>
+<h3 id="可选链">可选链<a class="heading-anchor" href="#可选链" aria-label="链接到此标题">#</a></h3>
+<p><strong>可选链 <code>?.</code> 会在 <code>?.</code> 前面的值为 <code>undefined</code> 或 <code>null</code> 时停止求值，并返回 <code>undefined</code>。</strong></p>
+<p>即，对于 <code>value?.prop</code>：</p>
+<ul>
+<li>如果 <code>value</code> 存在，则等同于 <code>value.prop</code>，</li>
+<li>否则（当 <code>value</code> 为 <code>undefined/null</code> 时）返回 <code>undefined</code>。</li>
+</ul>
+<p>以下是使用 <code>?.</code> 安全访问 <code>user.address.street</code> 的方式：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let user = {}; // user has no address
+alert( user?.address?.street ); // undefined (no error)
+</code></pre></div><h3 id="短路求值">短路求值<a class="heading-anchor" href="#短路求值" aria-label="链接到此标题">#</a></h3>
+<p>如前所述，如果左侧部分不存在，<code>?.</code> 会立即停止（“短路”）求值。因此，如果 <code>?.</code> 右侧存在任何进一步的函数调用或操作，这些调用或操作将不会执行。比如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let user = null;
+let x = 0;
+
+user?.sayHi(x++); // no "user", so the execution doesn't reach sayHi call and x++
+
+alert(x); // 0, value not incremented
+</code></pre></div><h3 id="变体">变体<a class="heading-anchor" href="#变体" aria-label="链接到此标题">#</a></h3>
+<p>可选链 <code>?.</code> 并非运算符，而是一种特殊的语法结构，它同样适用于函数和方括号。例如，<code>?.()</code> 用于调用可能不存在的函数。</p>
+<p>在下面的代码中，我们的一些用户拥有 <code>admin</code> 方法，而另一些则没有：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let userAdmin = {
+  admin() {
+    alert("I am admin");
+  }
+};
+
+let userGuest = {};
+
+userAdmin.admin?.(); // I am admin
+userGuest.admin?.(); // nothing happens (no such method)
+</code></pre></div>
+<p>这里，两行代码中我们都先使用点号（<code>userAdmin.admin</code>）来获取 <code>admin</code> 属性，因为我们假设 <code>user</code> 对象存在，所以读取它是安全的。</p>
+<p>然后 <code>?.()</code> 会检查左侧部分：如果 <code>admin</code> 函数存在，则执行它（对于 <code>userAdmin</code> 来说就是如此）。否则（对于 <code>userGuest</code> 而言），求值过程会停止且不会报错。</p>
+<p>如果我们想使用方括号 <code>[]</code> 而非点号 <code>.</code> 来访问属性，<code>?.[]</code> 语法也同样适用。与之前的情况类似，它允许安全地读取可能不存在的对象属性。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">let key = "firstName";
+
+let user1 = {
+  firstName: "John"
+};
+
+let user2 = null;
+
+alert( user1?.[key] ); // John
+alert( user2?.[key] ); // undefined
+</code></pre></div>
+<p>我们也可以将 <code>?.</code> 与 <code>delete</code> 一起使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">delete user?.name; // delete user.name if user exists
+</code></pre></div><h2 id="symbol-类型">Symbol 类型<a class="heading-anchor" href="#symbol-类型" aria-label="链接到此标题">#</a></h2>
+<p>根据规范，只有两种原始类型可以作为对象属性的键：</p>
+<ul>
+<li>字符串类型，或</li>
+<li>符号类型。</li>
+</ul>
+<p>否则，如果使用其他类型（如数字），它会自动转换为字符串。因此，<code>obj[1]</code> 等同于 <code>obj["1"]</code>，而 <code>obj[true]</code> 等同于 <code>obj["true"]</code>。</p>
+<p>到目前为止，我们只使用了字符串。</p>
+<h3 id="symbol-符号">Symbol (符号)<a class="heading-anchor" href="#symbol-符号" aria-label="链接到此标题">#</a></h3>
+<p>“符号”代表一个唯一的标识符。</p>
+<p>这种类型的值可以通过 <code>Symbol()</code> 创建：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol();
+</code></pre></div>
+<p>创建时，我们可以为符号添加一个描述（也称为符号名称），这主要用于调试目的：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// id is a symbol with the description "id"
+let id = Symbol("id");
+</code></pre></div>
+<p>符号保证是唯一的。即使我们创建多个描述完全相同的符号，它们也是不同的值。描述只是一个标签，不会影响任何东西。例如，这里有两个描述相同的符号——它们并不相等：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id1 = Symbol("id");
+let id2 = Symbol("id");
+
+alert(id1 == id2); // false
+</code></pre></div>
+<p>JavaScript 中的大多数值都支持隐式转换为字符串。例如，我们可以用 <code>alert</code> 显示几乎任何值，这都能正常工作。但 Symbol 是特殊的，它们不会自动转换。</p>
+<p>例如，下面的 <code>alert</code> 会显示一个错误：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol("id");
+alert(id); // TypeError: Cannot convert a Symbol value to a string
+</code></pre></div>
+<p>这是一种防止出错的“语言保护机制”，因为字符串和 Symbol 本质上是不同的，不应意外地将它们相互转换。</p>
+<p>如果我们确实想显示一个 Symbol，需要显式地调用它的 <code>.toString()</code> 方法，就像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol("id");
+alert(id.toString()); // Symbol(id), now it works
+</code></pre></div>
+<p>或者使用 <code>symbol.description</code> 属性仅显示描述：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol("id");
+alert(id.description); // id
+</code></pre></div><h3 id="隐藏属性">“隐藏”属性<a class="heading-anchor" href="#隐藏属性" aria-label="链接到此标题">#</a></h3>
+<p>Symbol 允许我们创建对象的“隐藏”属性，其他代码部分无法意外访问或覆盖这些属性。</p>
+<p>例如，当我们处理属于第三方代码的 <code>user</code> 对象时，我们想为它们添加标识符。</p>
+<p>让我们为它使用一个 symbol 键：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = { // belongs to another code
+  name: "John"
+};
+
+let id = Symbol("id");
+
+user[id] = 1;
+
+alert( user[id] ); // we can access the data using the symbol as the key
+</code></pre></div>
+<p>使用 <code>Symbol("id")</code> 相比字符串 <code>"id"</code> 有什么好处？</p>
+<p>由于 <code>user</code> 对象属于另一个代码库，向它们添加字段是不安全的，因为这可能会影响那个代码库中预定义的行为。然而，symbol 不会被意外访问到。第三方代码不会知道新定义的 symbol，因此向 <code>user</code> 对象添加 symbol 是安全的。</p>
+<p>另外，想象一下另一个脚本出于自身目的，也想在 <code>user</code> 内部拥有自己的标识符。</p>
+<p>那么该脚本可以创建自己的 <code>Symbol("id")</code>，就像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// ...
+let id = Symbol("id");
+
+user[id] = "Their id value";
+</code></pre></div>
+<p>我们和他们的标识符之间不会产生冲突，因为符号总是不同的，即使它们具有相同的名称。</p>
+<p>……但如果我们出于相同目的使用字符串 <code>"id"</code> 而不是符号，那么_就会_产生冲突：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let user = { name: "John" };
+
+// Our script uses "id" property
+user.id = "Our id value";
+
+// ...Another script also wants "id" for its purposes...
+
+user.id = "Their id value"
+// Boom! overwritten by another script!
+</code></pre></div><h3 id="对象字面量中的-symbol">对象字面量中的 Symbol<a class="heading-anchor" href="#对象字面量中的-symbol" aria-label="链接到此标题">#</a></h3>
+<p>若要在对象字面量 <code>{...}</code> 中使用 symbol，需用方括号将其包裹。</p>
+<p>像这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol("id");
+
+let user = {
+  name: "John",
+  [id]: 123 // not "id": 123
+};
+</code></pre></div>
+<p>这是因为我们需要将变量 <code>id</code> 的值作为键，而非字符串 “id”。</p>
+<h3 id="symbol-会被-forin-循环跳过">Symbol 会被 for…in… 循环跳过<a class="heading-anchor" href="#symbol-会被-forin-循环跳过" aria-label="链接到此标题">#</a></h3>
+<p>Symbol 类型的属性不会参与 <code>for..in</code> 循环。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol("id");
+let user = {
+  name: "John",
+  age: 30,
+  [id]: 123
+};
+
+for (let key in user) alert(key); // name, age (no symbols)
+
+// the direct access by the symbol works
+alert( "Direct: " + user[id] ); // Direct: 123
+</code></pre></div>
+<p>Object.keys(user) 也会忽略它们。这是“隐藏符号属性”这一通用原则的体现。如果另一个脚本或库遍历我们的对象，它不会意外地访问到符号属性。</p>
+<p>相比之下，Object.assign 会同时复制字符串属性和符号属性。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">let id = Symbol("id");
+let user = {
+  [id]: 123
+};
+
+let clone = Object.assign({}, user);
+
+alert( clone[id] ); // 123
+</code></pre></div>
+<p>这里没有矛盾。这是有意为之的设计。其理念是，当我们克隆对象或合并对象时，通常希望_所有_属性都被复制（包括像 <code>id</code> 这样的符号属性）。</p>
+<h3 id="全局-symbol">全局 Symbol<a class="heading-anchor" href="#全局-symbol" aria-label="链接到此标题">#</a></h3>
+<p>正如我们所见，通常所有 Symbol 都是不同的，即使它们具有相同的名称。但有时我们希望同名的符号是相同的实体。例如，应用程序的不同部分想要访问符号 <code>"id"</code>，且它们指向完全相同的属性。</p>
+<p>为了实现这一点，存在一个 全局符号注册表 。我们可以在其中创建符号并在之后访问它们，它保证通过相同名称重复访问会返回完全相同的符号。</p>
+<p>要从注册表中读取（如果不存在则创建）一个符号，请使用 <code>Symbol.for(key)</code>。</p>
+<p>该调用会检查全局注册表，如果存在一个描述为 <code>key</code> 的符号，则返回它；否则创建一个新的符号 <code>Symbol(key)</code>，并将其按给定的 <code>key</code> 存储在注册表中。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// read from the global registry
+let id = Symbol.for("id"); // if the symbol did not exist, it is created
+
+// read it again (maybe from another part of the code)
+let idAgain = Symbol.for("id");
+
+// the same symbol
+alert( id === idAgain ); // true
+</code></pre></div>
+<p>注册表中的符号被称为全局符号 。如果我们想要一个在代码中任何地方都可访问的应用程序级符号，这就是它们的用途。</p>
+<h2 id="对象到原始值转换">对象到原始值转换<a class="heading-anchor" href="#对象到原始值转换" aria-label="链接到此标题">#</a></h2>
+<p>当对象相加 <code>obj1 + obj2</code>、相减 <code>obj1 - obj2</code> 或使用 <code>alert(obj)</code> 打印时，会发生什么？</p>
+<p>JavaScript 不允许你自定义运算符在对象上的工作方式。与 Ruby 或 C++ 等其他编程语言不同，我们无法实现一个特殊的对象方法来处理加法（或其他运算符）。</p>
+<p>在进行此类操作时，对象会自动转换为原始值，然后对这些原始值执行操作并返回一个原始值结果。</p>
+<p>这是一个重要的限制：<code>obj1 + obj2</code>（或其他数学运算）的结果不能是另一个对象！</p>
+<p>例如，我们无法创建表示向量或矩阵（或成就等）的对象，将它们相加并期望得到一个“求和”后的对象结果。这类架构设计天然就被排除在外。</p>
+<p>因此，由于技术上我们在此领域能做的有限，实际项目中很少涉及对象的数学运算。即便出现这种情况（极少数例外），通常也是编码错误导致的。</p>
+<p>本章将介绍对象如何转换为原始值，以及如何自定义这一转换过程。</p>
+<p>我们有两个目的：</p>
+<ol>
+<li>这将帮助我们理解在编码错误时，当此类操作意外发生时究竟发生了什么。</li>
+<li>也存在一些例外情况，这类操作是可行的且看起来合理。例如，日期对象的减法或比较（<code>Date</code> 对象）。我们稍后会遇到这些情况。</li>
+</ol>
+<h3 id="转换规则">转换规则<a class="heading-anchor" href="#转换规则" aria-label="链接到此标题">#</a></h3>
+<p>在类型转换一章中，我们了解了原始类型的数值、字符串和布尔值转换规则。但当时我们略过了对象类型。现在，随着我们对方法和符号的了解，可以填补这个空白了。</p>
+<ol>
+<li>不存在向布尔值的转换。所有对象在布尔上下文中都是 <code>true</code>，就是这么简单。只存在数值转换和字符串转换。</li>
+<li>当我们对对象进行减法运算或应用数学函数时，就会发生数值转换。例如，<code>Date</code> 对象可以进行减法运算，<code>date1 - date2</code> 的结果就是两个日期之间的时间差。</li>
+<li>至于字符串转换——通常在我们使用 <code>alert(obj)</code> 输出对象时，以及在类似场景下发生。</li>
+</ol>
+<p>我们可以通过特殊的对象方法，自行实现字符串和数值转换。</p>
+<h3 id="三种类型转换">三种类型转换<a class="heading-anchor" href="#三种类型转换" aria-label="链接到此标题">#</a></h3>
+<p>类型转换有三种变体，在不同情况下发生，称为“Hints”。</p>
+<ul>
+<li>“String”：对于对象到字符串的转换，当我们对期望字符串的对象执行操作时，例如 <code>alert</code>：</li>
+</ul>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">// output
+alert(obj);
+
+// using object as a property key
+anotherObj[obj] = 123;
+</code></pre></div>
+<ul>
+<li>“number”：当进行数学运算时，例如对象到数字的转换：</li>
+</ul>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-js">// explicit conversion
+let num = Number(obj);
+
+// maths (except binary plus)
+let n = +obj; // unary plus
+let delta = date1 - date2;
+
+// less/greater comparison
+let greater = user1 &gt; user2;
+</code></pre></div>
+<p>大多数内置数学函数也包含此类转换。</p>
+<ul>
+<li>“default”：在少数情况下，当运算符“不确定“期望的类型时会发生这种情况。</li>
+</ul>
+<p>例如，二元加号 <code>+</code> 既可以用于字符串（拼接）也可以用于数字（相加）。因此，如果二元加号将对象作为参数，它会使用 <code>"default"</code> 提示进行转换。</p>
+<p>此外，当使用 <code>==</code> 将对象与字符串、数字或符号进行比较时，同样不清楚应该进行哪种转换，因此会使用 <code>"default"</code> 提示。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-javascript">// binary plus uses the "default" hint
+let total = obj1 + obj2;
+
+// obj == number uses the "default" hint
+if (user == 1) { ... };
+</code></pre></div>
+<p>大于和小于比较运算符（如 <code>&lt;</code> <code>&gt;</code>）也可以同时处理字符串和数字。不过，它们使用的是 <code>"number"</code> 提示，而非 <code>"default"</code>。这是出于历史原因。</p>
+<p>实际上，情况要简单一些。</p>
+<p>除了一种情况（<code>Date</code> 对象，我们稍后会学习）之外，所有内置对象都按照与 <code>"number"</code> 相同的方式实现 <code>"default"</code> 转换。我们可能也应该这样做。</p>
+<p><strong>为了进行转换，JavaScript 会尝试查找并调用对象的三个方法：</strong></p>
+<ol>
+<li>调用 <code>obj[Symbol.toPrimitive](hint)</code> —— 即具有符号键 <code>Symbol.toPrimitive</code>（系统符号）的方法（如果该方法存在的话），</li>
+<li>否则，如果提示（hint）是 <code>"string"</code>
+<ul>
+<li>尝试调用 <code>obj.toString()</code> 或 <code>obj.valueOf()</code>，以存在的那个为准。</li>
+</ul>
+</li>
+<li>否则，如果提示（hint）是 <code>"number"</code> 或 <code>"default"</code>
+<ul>
+<li>尝试调用 <code>obj.valueOf()</code> 或 <code>obj.toString()</code>，哪个存在就用哪个。</li>
+</ul>
+</li>
+</ol>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="js-02-object" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/js-01-basic/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">JavaScript 基础语法速览（01）</span>
+  </a>
+  <a class="nav-card next" href="/blog/js-03-data-types/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">JavaScript 原始类型与对象包装（03）</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#对象" title="对象">对象</a></li>
+      <li class="toc-h3"><a href="#方括号" title="方括号">方括号</a></li>
+      <li class="toc-h3"><a href="#属性值简写" title="属性值简写">属性值简写</a></li>
+      <li class="toc-h3"><a href="#属性名称限制" title="属性名称限制">属性名称限制</a></li>
+      <li class="toc-h3"><a href="#属性存在性检测in-操作符" title="属性存在性检测：in 操作符">属性存在性检测：in 操作符</a></li>
+      <li class="toc-h3"><a href="#forin-循环" title="for…in… 循环">for…in… 循环</a></li>
+      <li><a href="#对象引用与复制" title="对象引用与复制">对象引用与复制</a></li>
+      <li class="toc-h3"><a href="#引用比较" title="引用比较">引用比较</a></li>
+      <li class="toc-h3"><a href="#克隆与合并objectassign" title="克隆与合并：Object.assign">克隆与合并：Object.assign</a></li>
+      <li class="toc-h3"><a href="#嵌套克隆" title="嵌套克隆">嵌套克隆</a></li>
+      <li class="toc-h3"><a href="#structuredclone" title="structuredClone">structuredClone</a></li>
+      <li><a href="#垃圾回收机制" title="垃圾回收机制">垃圾回收机制</a></li>
+      <li class="toc-h3"><a href="#内部算法" title="内部算法">内部算法</a></li>
+      <li><a href="#对象方法this" title="对象方法：this">对象方法：this</a></li>
+      <li><a href="#构造函数new" title="构造函数：new">构造函数：new</a></li>
+      <li><a href="#可选链" title="可选链：?.">可选链：?.</a></li>
+      <li class="toc-h3"><a href="#问题背景不存在的属性" title="问题背景：不存在的属性">问题背景：不存在的属性</a></li>
+      <li class="toc-h3"><a href="#可选链" title="可选链">可选链</a></li>
+      <li class="toc-h3"><a href="#短路求值" title="短路求值">短路求值</a></li>
+      <li class="toc-h3"><a href="#变体" title="变体">变体</a></li>
+      <li><a href="#symbol-类型" title="Symbol 类型">Symbol 类型</a></li>
+      <li class="toc-h3"><a href="#symbol-符号" title="Symbol (符号)">Symbol (符号)</a></li>
+      <li class="toc-h3"><a href="#隐藏属性" title="“隐藏”属性">“隐藏”属性</a></li>
+      <li class="toc-h3"><a href="#对象字面量中的-symbol" title="对象字面量中的 Symbol">对象字面量中的 Symbol</a></li>
+      <li class="toc-h3"><a href="#symbol-会被-forin-循环跳过" title="Symbol 会被 for…in… 循环跳过">Symbol 会被 for…in… 循环跳过</a></li>
+      <li class="toc-h3"><a href="#全局-symbol" title="全局 Symbol">全局 Symbol</a></li>
+      <li><a href="#对象到原始值转换" title="对象到原始值转换">对象到原始值转换</a></li>
+      <li class="toc-h3"><a href="#转换规则" title="转换规则">转换规则</a></li>
+      <li class="toc-h3"><a href="#三种类型转换" title="三种类型转换">三种类型转换</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

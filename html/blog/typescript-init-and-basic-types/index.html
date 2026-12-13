@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript 项目初始化与基本数据类型 | 玉白de博客站</title>
+  <meta name="description" content="从零初始化 TypeScript 项目（npm + tsc 配置），并梳理基础类型注解、数组、元组、联合类型与类型别名。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>TypeScript 项目初始化与基本数据类型</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-05">2026-09-05</time>
+          <span>·</span>
+          <span>约 9 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/TypeScript/">#TypeScript</a><a class="article-tag" href="/tags/JavaScript/">#JavaScript</a><a class="article-tag" href="/tags/%E5%89%8D%E7%AB%AF/">#前端</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#初始化一个-ts-项目">初始化一个 TS 项目</a></li>
+    <li><a href="#ts-基础">TS 基础</a></li>
+    <li class="toc-h3"><a href="#数据类型">数据类型</a></li>
+    <li class="toc-h3"><a href="#类型注解">类型注解</a></li>
+    <li class="toc-h3"><a href="#函数">函数</a></li>
+    <li class="toc-h3"><a href="#返回-promise-的函数">返回 promise 的函数</a></li>
+    <li class="toc-h3"><a href="#匿名函数">匿名函数</a></li>
+    <li class="toc-h3"><a href="#对象类型">对象类型</a></li>
+    <li class="toc-h3"><a href="#联合类型">联合类型</a></li>
+    <li class="toc-h3"><a href="#类型别名">类型别名</a></li>
+    <li class="toc-h3"><a href="#接口-interfaces">接口 interfaces</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<h2 id="初始化一个-ts-项目">初始化一个 TS 项目<a class="heading-anchor" href="#初始化一个-ts-项目" aria-label="链接到此标题">#</a></h2>
+<p>从空目录开始：</p>
+<ol>
+<li><strong>进入目录并初始化 npm</strong></li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">cd project_dir
+npm init -y
+</code></pre></div>
+<p>其中 <code>-y</code> 表示使用默认配置。</p>
+<ol start="2">
+<li><strong>安装 TS 开发工具</strong></li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">npm install -D typescript tsx @types/node
+</code></pre></div>
+<p>其分别负责：</p>
+<ul>
+<li><code>typescript</code>：提供 <code>tsc</code> 编译器；</li>
+<li><code>tsx</code>：开发时直接运行 <code>.ts</code> 文件；</li>
+<li><code>@types/node</code>：提供 <code>process</code>、<code>Buffer</code>、<code>fs</code> 等 Node.js API 的类型定义。</li>
+</ul>
+<p>这些依赖会写入 <code>devDependencies</code>，并安装在当前项目的 <code>node_modules</code> 中，不需要使用 <code>-g</code>。</p>
+<ol start="3">
+<li><strong>创建 TypeScript 配置</strong></li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">npx tsc --init
+</code></pre></div>
+<p>这会生成 <code>tsconfig.json</code>，其存在通常表示该项目是一个 typescript 目录。</p>
+<p>将其先简化为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+
+    "sourceMap": true
+  },
+  "include": ["src"]
+}
+</code></pre></div>
+<ol start="4">
+<li><strong>创建入口文件</strong></li>
+</ol>
+<p>基本目录结构为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">your-project/
+├── src/
+│   └── index.ts
+├── package.json
+├── package-lock.json
+└── tsconfig.json
+</code></pre></div>
+<p><code>src/index.ts</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">const message: string = "Hello TypeScript";
+console.log(message);
+</code></pre></div>
+<ol start="5">
+<li><strong>配置运行命令</strong></li>
+</ol>
+<p>在 <code>packages.json</code> 中添加 <code>scripts</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-json">{
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "...",
+    "tsx": "...",
+    "typescript": "..."
+  }
+}
+</code></pre></div>
+<p>注意不要直接复制覆盖整个 <code>package.json</code>，只需要修改其中的 <code>scripts</code> 部分。</p>
+<ol start="6">
+<li><strong>运行项目</strong></li>
+</ol>
+<p>开发模式，修改代码后自动重启：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">npm run dev
+</code></pre></div>
+<p>只运行一次：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">npx tsx src/index.ts
+</code></pre></div>
+<p>检查类型但不生成 JavaScript：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">npm run typecheck
+</code></pre></div>
+<p>编译项目：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">npm run build
+</code></pre></div>
+<p>编译结果会出现在：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">dist/index.js
+</code></pre></div>
+<p>运行编译结果：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">npm start
+</code></pre></div><h2 id="ts-基础">TS 基础<a class="heading-anchor" href="#ts-基础" aria-label="链接到此标题">#</a></h2><h3 id="数据类型">数据类型<a class="heading-anchor" href="#数据类型" aria-label="链接到此标题">#</a></h3>
+<p>基本数据类型：string, number, boolean</p>
+<p>arrays 数组：要指定一个类似于 <code>[1,2,3]</code> 这样的数组，可以使用 <code>number[]</code> 或者 <code>Array&lt;number&gt;</code> 进行创建（这会涉及到 <code>T&lt;U&gt;</code> 语法）。</p>
+<p><code>any</code>：这是一个特殊的数据类型，当不希望某个特定值导致类型检查错误的时候，可以使用该数据类型。
+当某个值为 <code>any</code> 的时候，可以访问该值的所有属性（这些属性的类型也会是 <code>any</code>），可以像调用函数一样调用，也可以将其赋值给任何类型的值，或者进行其他所有在语法上允许的操作。</p>
+<p><code>noImplicitAny</code>：如果没有指定类型，而 TypeScript 又无法从上下文中推断出该类型，那么编译器通常会默认使用 <code>any</code> 作为该类型的值。
+不过，通常应避免这样做，因为 <code>any</code> 并不经过类型检查。使用编译器标志 <code>noImplicitAny</code> 来将所有隐式的 <code>any</code> 标记为错误。</p>
+<h3 id="类型注解">类型注解<a class="heading-anchor" href="#类型注解" aria-label="链接到此标题">#</a></h3>
+<p>当使用 <code>const</code> 、 <code>var</code> 或 <code>let</code> 来声明变量时，可以选择添加类型注解，从而明确指定该变量的类型。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">typescript</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-typescript">let myName: string = "alice";
+</code></pre></div>
+<blockquote>
+<p>TypeScript 不使用“左侧标注类型”这种写法。 <code>int x = 0;</code> 类型的注解总是位于被标注的元素之后。</p>
+</blockquote>
+<blockquote>
+<p>不过，在大多数情况下，这并非必需的。只要有可能，TypeScript 会尝试自动推断代码中的类型。例如，变量的类型是根据其初始化值的类型来确定的。</p>
+</blockquote>
+<h3 id="函数">函数<a class="heading-anchor" href="#函数" aria-label="链接到此标题">#</a></h3>
+<p>在声明函数时，可以在每个参数后添加类型注解，从而指定该函数接受何种类型的参数。参数类型注解应位于参数名称之后，当某个参数有类型注解时，该函数接收的参数都会经过验证，此外，也可以添加返回值的类型注解：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">function greet(name: string): string{
+	console.log("hello, " + name.toUpperCase() + "！！");
+}
+</code></pre></div>
+<p>与变量类型注解类似，通常也不需要为函数指定返回类型注解。因为 TypeScript 会根据函数中的代码来推断其返回类型。上面示例中的类型注解其实没有任何实际作用。不过，有些代码库会为了文档记录的目的、避免意外修改，或是出于个人习惯而明确指定函数的返回类型。</p>
+<h3 id="返回-promise-的函数">返回 promise 的函数<a class="heading-anchor" href="#返回-promise-的函数" aria-label="链接到此标题">#</a></h3>
+<p>如果你想为返回 Promise 的函数的返回类型添加注释，应使用 <code>Promise</code> 类型来进行标注：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">async function get_favorite_number(): Promise&lt;number&gt; {
+	return 18;
+}
+</code></pre></div><h3 id="匿名函数">匿名函数<a class="heading-anchor" href="#匿名函数" aria-label="链接到此标题">#</a></h3>
+<p>匿名函数与普通函数声明有所不同。当某个函数出现在 TypeScript 能够确定其调用方式的位置时，该函数的参数类型会自动被确定下来。例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">const names = ['alice', 'bob', 'eve']
+
+// 上下文类型检查会通过参数确认参数类型
+names.forEach(functino(s){
+	console.log(s.toUpperCase());
+})
+
+// 使用箭头函数同理
+names.forEach((s) =&gt; {
+	console.log(s.toUpperCase());
+})
+
+</code></pre></div>
+<p>尽管参数 <code>s</code> 没有类型注解，TypeScript 还是利用了 <code>forEach</code> 函数的类型以及数组的推断类型来确定 <code>s</code> 的类型。这个过程被称为“上下文类型推断”，因为函数所处的上下文环境决定了它应该具有何种类型。</p>
+<h3 id="对象类型">对象类型<a class="heading-anchor" href="#对象类型" aria-label="链接到此标题">#</a></h3>
+<p>定义一个对象类型，只需列出其各个属性及其对应的类型即可。对象类型还可以指定其部分或全部属性为可选属性。为此，只需在属性名称后加上 <code>?</code> 即可：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">function printCoord(pt: {x: number; y?: number}) {
+    console.log("The coordinate's x value is " + pt.x);
+    console.log("The coordinate's y value is " + (pt.y !== undefined ? pt.y : "undefined"));
+}
+
+printCoord({x: 1});
+</code></pre></div>
+<p>在这里，我们用一种包含两个属性的类型来标记该参数： <code>x</code> 和 <code>y</code> 。这两个属性都属于 <code>number</code> 类型。你可以使用 <code>,</code> 或 <code>;</code> 来分隔这两个属性，而最后一个分隔符则可选。</p>
+<p>每个属性的类型也是可选的。如果您不指定类型，系统会默认将其视为 <code>any</code> 。</p>
+<p>在 JavaScript 中，如果你试图访问一个不存在的属性，你得到的将是 <code>undefined</code> 这个值，而不会引发运行时错误。因此，在读取某个可选属性时，你必须先检查该属性是否为 <code>undefined</code> ，然后再使用它。</p>
+<h3 id="联合类型">联合类型<a class="heading-anchor" href="#联合类型" aria-label="链接到此标题">#</a></h3>
+<p>TypeScript 的类型系统允许你使用各种运算符，将现有的类型组合起来，从而创建出新的类型。既然我们已经知道如何定义一些类型了，那么现在就该尝试以各种有趣的方式将它们组合起来吧。</p>
+<p>你可能会遇到的第一种类型组合方式就是“联合类型”。联合类型是由两种或更多种其他类型组合而成的类型，它所表示的值可以是这些类型中的任意一种。我们将这些类型中的每一个都称为联合类型的“成员”。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">function printId(id: number | string) {
+    console.log(`your id is ${id}`);
+}
+
+// 或者可以为了美观这样写：
+function printId(id: 
+	|number 
+	| string
+) {
+    console.log(`your id is ${id}`);
+}
+
+</code></pre></div>
+<p>TypeScript 只允许那些对联合体中的所有成员都有效的操作。例如，如果你有联合体 <code>string | number</code> ，那么你就不能使用那些仅在 <code>string</code> 上才可用的方法。</p>
+<p>解决办法是缩小类型与代码之间的关联程度，就像在没有任何类型注解的 JavaScript 中那样。当 TypeScript 能够根据代码的结构来推断出某个值的更具体类型时，这种“缩小关联”的过程就发生了。</p>
+<p>例如，TypeScript 知道，只有 <code>string</code> 这个值才拥有 <code>typeof</code> 和 <code>"string"</code> 这两个值。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">function print_id (id: number | string) {
+    if (typeof id === "string") {
+        // In this branch, id is of type 'string'
+        console.log(id.toUpperCase());
+    } else {
+        // In this branch, id is of type 'number'
+        console.log(id.toFixed(2));
+    }
+}
+</code></pre></div><h3 id="类型别名">类型别名<a class="heading-anchor" href="#类型别名" aria-label="链接到此标题">#</a></h3>
+<p>我们一直以来都是通过在类型注解中直接指定来使用各种对象类型和联合类型。虽然这种方式很方便，但通常情况下，我们希望多次使用同一个类型，并用同一个名称来引用它。</p>
+<p>类型别名其实就是对某种类型的另一种命名方式而已。类型别名的语法如下：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">type Point = {
+	x: number,
+	y: number
+};
+
+function print_point(pt: Point) {
+	// codex...
+}
+</code></pre></div>
+<p>实际上，类型别名可以用来为任何类型的变量命名，而不仅仅是对象类型。例如，类型别名也可以用来为联合类型命名：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">type ID = number | string
+</code></pre></div>
+<p>请注意，别名只是别名而已——你不能使用类型别名来创建同一类型的不同“版本”。当你使用别名时，实际上就像你直接编写了那个被别名的类型一样。换句话说，这段代码看起来可能有些不合法，但根据 TypeScript 的规定，这是可以接受的，因为这两个类型实际上指的是同一个类型而已。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">type UserInputSanitizedString = string;
+function sanitizeInput(str: string): UserInputSanitizedString {
+	return sanitize(str);
+}
+// Create a sanitized input
+let userInput = sanitizeInput(getInput());
+// Can still be re-assigned with a string though
+userInput = "new input";
+</code></pre></div><h3 id="接口-interfaces">接口 interfaces<a class="heading-anchor" href="#接口-interfaces" aria-label="链接到此标题">#</a></h3>
+<p>接口声明也是为对象类型命名的另一种方式：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">interface Point {
+	x: number,
+	y: number
+}
+
+function print_point(pt: Point) {
+	// codes...
+}
+</code></pre></div>
+<p>就像我们上面使用类型别名时一样，这个例子中的逻辑其实与使用匿名对象类型时的逻辑完全相同。TypeScript 只关心我们传递给 <code>printCoord</code> 的值的结构——它只要求该值具有预期的属性即可。正因为 TypeScript 只关注类型的结构与功能，所以我们称其为“结构化类型系统”。</p>
+<p>类型别名和接口非常相似，在很多情况下，你可以自由选择使用其中之一。 <code>interface</code> 的所有功能在 <code>type</code> 中也都可用。两者的主要区别在于：类型无法被重新定义以添加新属性，而接口则始终可以被扩展。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ts">// type 需要使用 `&amp;` 关键字进行扩展
+type Animal = {
+    name: string;
+}
+
+type Dog = Animal &amp; {
+    breed: string;
+}
+
+// interface 需要使用 `extends` 关键字进行扩展
+interface Furniture {
+    material: string;
+}
+
+interface Chair extends Furniture {
+    legs: number;
+}
+</code></pre></div>
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="typescript-init-and-basic-types" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/py-staticmethod-classmethod/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">Python 静态方法（staticmethod）与类方法（classmethod）</span>
+  </a>
+  <a class="nav-card next" href="/blog/uv-script-execution-guide/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">uv 小规模运行脚本方案</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#初始化一个-ts-项目" title="初始化一个 TS 项目">初始化一个 TS 项目</a></li>
+      <li><a href="#ts-基础" title="TS 基础">TS 基础</a></li>
+      <li class="toc-h3"><a href="#数据类型" title="数据类型">数据类型</a></li>
+      <li class="toc-h3"><a href="#类型注解" title="类型注解">类型注解</a></li>
+      <li class="toc-h3"><a href="#函数" title="函数">函数</a></li>
+      <li class="toc-h3"><a href="#返回-promise-的函数" title="返回 promise 的函数">返回 promise 的函数</a></li>
+      <li class="toc-h3"><a href="#匿名函数" title="匿名函数">匿名函数</a></li>
+      <li class="toc-h3"><a href="#对象类型" title="对象类型">对象类型</a></li>
+      <li class="toc-h3"><a href="#联合类型" title="联合类型">联合类型</a></li>
+      <li class="toc-h3"><a href="#类型别名" title="类型别名">类型别名</a></li>
+      <li class="toc-h3"><a href="#接口-interfaces" title="接口 interfaces">接口 interfaces</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -91,18 +91,60 @@
       <description>使用 Ghostty、Zsh、Oh My Zsh、Starship、Catppuccin 与 Maple Mono NF CN 搭建 macOS 和 Ubuntu 终端环境。</description>
     </item>
     <item>
-      <title>Linux 服务器安装与配置 Clash 代理</title>
-      <link>https://yubai7063.github.io/blog/linux-clash-proxy-setup/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-clash-proxy-setup/</guid>
+      <title>Python 并发编程笔记</title>
+      <link>https://yubai7063.github.io/blog/python-concurrency/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/python-concurrency/</guid>
       <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
-      <description>在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。</description>
+      <description>整理 Python 并发编程的核心概念，包括多线程、多进程、协程与生成器之间的演进关系。</description>
     </item>
     <item>
-      <title>uv 小规模运行脚本方案</title>
-      <link>https://yubai7063.github.io/blog/uv-script-execution-guide/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/uv-script-execution-guide/</guid>
-      <pubDate>Sat, 05 Sep 2026 00:00:00 +0800</pubDate>
-      <description>使用 uv 运行 Python 脚本、声明内联依赖、管理 Python 版本兼容性与创建轻量虚拟环境的速查方案。</description>
+      <title>Python Lambda 表达式速查</title>
+      <link>https://yubai7063.github.io/blog/py-lambda/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-lambda/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>介绍 Python Lambda 匿名函数的基本语法、适用场景与常见配合写法。</description>
+    </item>
+    <item>
+      <title>Python 中的 Hooks 机制解析</title>
+      <link>https://yubai7063.github.io/blog/py-hooks/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-hooks/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>详解 Python 中 Hooks（钩子）机制的设计思想、常见实现方式，以及它与 Callback 和装饰器的联系。</description>
+    </item>
+    <item>
+      <title>Python 装饰器原理与实践</title>
+      <link>https://yubai7063.github.io/blog/py-decorators/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-decorators/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>系统梳理 Python 装饰器的闭包原理、@ 语法糖、带参装饰器以及它与 Callback、Hooks 的边界与联系。</description>
+    </item>
+    <item>
+      <title>思考总结：Python 中的 Callback、Hooks 与装饰器</title>
+      <link>https://yubai7063.github.io/blog/py-callback-hooks-decorators-summary/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-callback-hooks-decorators-summary/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>从 Python「函数是一等公民」出发，串联对比 Callback、Hooks 与装饰器三种机制的本质共性与设计差异。</description>
+    </item>
+    <item>
+      <title>Python 回调函数（Callback）机制</title>
+      <link>https://yubai7063.github.io/blog/py-callback/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-callback/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>理解 Python 中的回调函数（Callback）：把函数当作参数传递并在合适时机触发的设计模式。</description>
+    </item>
+    <item>
+      <title>npm 包管理器常用命令与依赖管理</title>
+      <link>https://yubai7063.github.io/blog/npm-package-manager/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/npm-package-manager/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>介绍 Node.js 标准包管理器 npm 的依赖安装、版本管理、package.json 与脚本运行方式。</description>
+    </item>
+    <item>
+      <title>Node.js 运行机制与核心特性笔记</title>
+      <link>https://yubai7063.github.io/blog/nodejs-guide/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/nodejs-guide/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>整理 Node.js 的命令行运行方式、环境变量、模块机制、事件循环与服务端开发常见用法。</description>
     </item>
   </channel>
 </rss>
