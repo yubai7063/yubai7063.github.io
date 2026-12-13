@@ -3,7 +3,6 @@ title: Python BeautifulSoup4 (bs4) 简单入门
 date: 2026-09-05
 tags: [Python, 爬虫, 数据处理]
 description: 介绍 Python BeautifulSoup4（bs4）解析 HTML/XML 文档与提取文本的入门用法。
-cover_ratio: 4/5
 cover_color: sage
 cover_quote: 用 BeautifulSoup4 轻松解析 HTML 结构并提取目标文本。
 draft: false

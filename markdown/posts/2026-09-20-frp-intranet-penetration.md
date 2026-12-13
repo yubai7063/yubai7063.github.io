@@ -3,7 +3,6 @@ title: 基于 frp 的内网穿透方法
 date: 2026-09-20
 tags: [Linux, frp, 内网穿透, 网络]
 description: 使用 frp 的 frps 与 frpc 把内网服务映射到公网服务器端口，实现 SSH、Web 等服务的公网访问，并对比 frp 与 EasyTier 的适用场景。
-cover_ratio: 4/5
 cover_color: apricot
 cover_quote: EasyTier 搭私有基础网络，frp 负责把需要公开的服务映射到公网。
 draft: false

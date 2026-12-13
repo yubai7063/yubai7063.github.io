@@ -3,7 +3,6 @@ title: Harness 工程 —— 系统全景与“五个分离”
 date: 2026-12-06
 tags: [AI, Agent, Harness, 工程架构]
 description: LLM 只是系统中的高灵活性组件，而 Harness 是避免它失控的“笼子”。本文梳理了 Harness 工程的五个分离维度、信息冲突优先级与六层系统架构。
-cover_ratio: 4/5
 cover_color: sky
 cover_quote: LLM 不是系统的全部，Harness 才是让它不失控的“笼子”。
 draft: false

@@ -3,7 +3,6 @@ title: 基于 EasyTier 的异地虚拟组网方法
 date: 2026-09-20
 tags: [Linux, EasyTier, 组网, 网络]
 description: 使用 EasyTier 把分散在不同地点的设备组成同一虚拟局域网，实现免端口映射的异地互访、P2P 直连与子网代理。
-cover_ratio: 3/4
 cover_color: lavender
 cover_quote: 把分散各地的设备拉进同一个虚拟局域网，不再逐个维护端口映射。
 draft: false

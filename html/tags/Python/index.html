@@ -108,7 +108,7 @@
 <div class="waterfall-feed">
   <article class="note-card" data-tags="Python并发编程后端" data-slug="python-concurrency">
     <a class="note-cover-link" href="/blog/python-concurrency/" aria-label="阅读：Python 并发编程笔记">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">5 min</span>
@@ -141,7 +141,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础" data-slug="py-lambda">
     <a class="note-cover-link" href="/blog/py-lambda/" aria-label="阅读：Python Lambda 表达式速查">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">1 min</span>
@@ -174,7 +174,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础设计模式" data-slug="py-hooks">
     <a class="note-cover-link" href="/blog/py-hooks/" aria-label="阅读：Python 中的 Hooks 机制解析">
-      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">4 min</span>
@@ -207,7 +207,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础设计模式" data-slug="py-decorators">
     <a class="note-cover-link" href="/blog/py-decorators/" aria-label="阅读：Python 装饰器原理与实践">
-      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">7 min</span>
@@ -273,7 +273,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础设计模式" data-slug="py-callback">
     <a class="note-cover-link" href="/blog/py-callback/" aria-label="阅读：Python 回调函数（Callback）机制">
-      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">2 min</span>
@@ -306,7 +306,7 @@
   </article>
   <article class="note-card" data-tags="Pythonuv开发环境命令行" data-slug="uv-script-execution-guide">
     <a class="note-cover-link" href="/blog/uv-script-execution-guide/" aria-label="阅读：uv 小规模运行脚本方案">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">4 min</span>
@@ -339,7 +339,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础" data-slug="py-staticmethod-classmethod">
     <a class="note-cover-link" href="/blog/py-staticmethod-classmethod/" aria-label="阅读：Python 静态方法（staticmethod）与类方法（classmethod）">
-      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">1 min</span>
@@ -405,7 +405,7 @@
   </article>
   <article class="note-card" data-tags="Python爬虫数据处理" data-slug="py-bs4-basics">
     <a class="note-cover-link" href="/blog/py-bs4-basics/" aria-label="阅读：Python BeautifulSoup4 (bs4) 简单入门">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">1 min</span>
@@ -482,14 +482,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {

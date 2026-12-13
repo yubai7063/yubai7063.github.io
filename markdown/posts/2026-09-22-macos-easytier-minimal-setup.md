@@ -3,7 +3,6 @@ title: macOS 上按需运行 EasyTier 的最小安装与配置
 date: 2026-09-22
 tags: [macOS, EasyTier, 组网, 命令行]
 description: 在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。
-cover_ratio: 4/5
 cover_color: sand
 cover_quote: 不装 GUI、不设常驻：需要组网时敲一句 et，用完 Ctrl + C 退出。
 draft: false

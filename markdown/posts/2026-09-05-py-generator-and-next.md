@@ -3,7 +3,6 @@ title: Python 生成器表达式与 next() 函数
 date: 2026-09-05
 tags: [Python, 编程基础]
 description: 介绍 Python 生成器表达式的惰性求值特性与 next() 函数的配合使用。
-cover_ratio: 4/5
 cover_color: rose
 cover_quote: 按需产出而非一次性装满内存：理解生成器与 next()。
 draft: false

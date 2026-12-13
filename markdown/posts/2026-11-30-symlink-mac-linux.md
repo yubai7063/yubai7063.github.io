@@ -3,7 +3,6 @@ title: 软链接及相关语法（Mac/Linux）
 date: 2026-11-30
 tags: [Linux, macOS, 命令行, Git]
 description: macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。
-cover_ratio: 4/5
 cover_color: sage
 cover_quote: ln -s：用一条相对路径软链接，优雅同步多工具目录。
 draft: false

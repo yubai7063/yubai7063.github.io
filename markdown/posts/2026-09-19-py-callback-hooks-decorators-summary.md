@@ -3,7 +3,6 @@ title: 思考总结：Python 中的 Callback、Hooks 与装饰器
 date: 2026-09-19
 tags: [Python, 设计模式, 思考]
 description: 从 Python「函数是一等公民」出发，串联对比 Callback、Hooks 与装饰器三种机制的本质共性与设计差异。
-cover_ratio: 4/5
 cover_color: rose
 cover_quote: Callback、Hooks 与装饰器看似不同，底层都是「函数作为一等公民」的组合艺术。
 draft: false

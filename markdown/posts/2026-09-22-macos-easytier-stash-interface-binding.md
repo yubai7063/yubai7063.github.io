@@ -3,7 +3,6 @@ title: macOS 上 EasyTier 与 Stash 共存的网卡绑定配置
 date: 2026-09-22
 tags: [macOS, EasyTier, Stash, 网络]
 description: "macOS 上同时运行 EasyTier 与 Stash 时，先用 route 查出公网出口与虚拟网卡接口，再在 Stash 覆写里用 type: direct 加 interface-name 把两类流量分别绑到指定接口。"
-cover_ratio: 4/5
 cover_color: rose
 cover_quote: DIRECT 只是不走代理，把流量钉到指定网卡才是 utun 共存的关键。
 draft: false

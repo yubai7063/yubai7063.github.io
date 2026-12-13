@@ -130,14 +130,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {

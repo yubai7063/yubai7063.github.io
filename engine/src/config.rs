@@ -266,7 +266,7 @@ pub fn pick_cover_ratio(slug: &str, has_image: bool, custom: Option<&str>) -> St
     if has_image {
         return "auto".to_string();
     }
-    const TEXT_RATIOS: &[&str] = &["4/5", "1/1", "3/4", "5/6"];
+    const TEXT_RATIOS: &[&str] = &["3/4", "4/5", "1/1", "4/3", "5/6"];
     let hash = stable_hash(slug).wrapping_mul(31);
     TEXT_RATIOS[hash % TEXT_RATIOS.len()].to_string()
 }

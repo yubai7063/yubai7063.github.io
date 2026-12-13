@@ -3,7 +3,6 @@ title: Python 并发编程笔记
 date: 2026-09-19
 tags: [Python, 并发编程, 后端]
 description: 整理 Python 并发编程的核心概念，包括多线程、多进程、协程与生成器之间的演进关系。
-cover_ratio: 4/5
 cover_color: sage
 cover_quote: 理清线程、进程与协程的取舍，写出高效的 Python 并发代码。
 draft: false

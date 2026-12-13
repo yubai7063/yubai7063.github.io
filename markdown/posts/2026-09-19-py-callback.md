@@ -3,7 +3,6 @@ title: Python 回调函数（Callback）机制
 date: 2026-09-19
 tags: [Python, 编程基础, 设计模式]
 description: 理解 Python 中的回调函数（Callback）：把函数当作参数传递并在合适时机触发的设计模式。
-cover_ratio: 4/5
 cover_color: apricot
 cover_quote: 把函数作为参数交出去，让框架在合适的时机反过来调用它。
 draft: false

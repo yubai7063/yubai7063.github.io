@@ -3,7 +3,6 @@ title: uv 小规模运行脚本方案
 date: 2026-09-05
 tags: [Python, uv, 开发环境, 命令行]
 description: 使用 uv 运行 Python 脚本、声明内联依赖、管理 Python 版本兼容性与创建轻量虚拟环境的速查方案。
-cover_ratio: 4/5
 cover_color: sand
 cover_quote: 一条 uv run 搞定单脚本内联依赖与轻量虚拟环境，不再折腾手配 venv。
 draft: false

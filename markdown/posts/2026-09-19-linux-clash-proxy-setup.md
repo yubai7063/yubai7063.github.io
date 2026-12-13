@@ -3,7 +3,6 @@ title: Linux 服务器安装与配置 Clash 代理
 date: 2026-09-19
 tags: [Linux, 代理, Clash, 运维]
 description: 在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。
-cover_ratio: 4/5
 cover_color: sky
 cover_quote: 无 sudo 权限也能跑通：~/.local/bin + ~/.config/clash 搞定 Linux 服务器代理。
 draft: false

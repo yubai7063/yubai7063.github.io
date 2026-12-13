@@ -108,7 +108,7 @@
 <div class="waterfall-feed">
   <article class="note-card" data-tags="LinuxmacOS命令行Git" data-slug="symlink-mac-linux">
     <a class="note-cover-link" href="/blog/symlink-mac-linux/" aria-label="阅读：软链接及相关语法（Mac/Linux）">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Linux</span>
           <span class="typo-mins">3 min</span>
@@ -141,7 +141,7 @@
   </article>
   <article class="note-card" data-tags="macOSEasyTier组网命令行" data-slug="macos-easytier-minimal-setup">
     <a class="note-cover-link" href="/blog/macos-easytier-minimal-setup/" aria-label="阅读：macOS 上按需运行 EasyTier 的最小安装与配置">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#macOS</span>
           <span class="typo-mins">7 min</span>
@@ -174,7 +174,7 @@
   </article>
   <article class="note-card" data-tags="Pythonuv开发环境命令行" data-slug="uv-script-execution-guide">
     <a class="note-cover-link" href="/blog/uv-script-execution-guide/" aria-label="阅读：uv 小规模运行脚本方案">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">4 min</span>
@@ -251,14 +251,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {

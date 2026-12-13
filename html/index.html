@@ -107,7 +107,37 @@
 </div>
 
 <section class="profile-banner">
-  <div class="profile-banner-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></div>
+  <div class="profile-banner-aside">
+    <div class="profile-banner-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></div>
+    <div class="profile-banner-vine">
+      <svg id="banner-monkey" class="banner-monkey" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="挂在虚线上的极简小猴子" title="点我荡一下秋千 (•̀ᴗ•́)و">
+  <g class="monkey-swing">
+    <path class="monkey-tail" d="M30 34.5 C38.5 34.5 41.5 40.5 37.5 43.5 C34.5 45.5 31.5 43 33.5 40.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M18.5 16.5 C17.5 11.5 19.5 7 22.4 6.8 M29.5 16.5 C30.5 11.5 28.5 7 25.6 6.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="13.5" cy="22.5" r="3.6" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M12.8 21.3 C11.8 22 11.8 23.2 12.9 23.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="34.5" cy="22.5" r="3.6" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M35.2 21.3 C36.2 22 36.2 23.2 35.1 23.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+    <path d="M18 29 C16.8 33.5 18.2 38.2 24 38.2 C29.8 38.2 31.2 33.5 30 29 Z" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M19.8 38 C19.8 40.3 22.4 40.3 22.4 38 M25.6 38 C25.6 40.3 28.2 40.3 28.2 38" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="24" cy="22.5" rx="9.4" ry="8" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M23.5 14.5 C23.2 12.2 25.2 11.6 25.6 13.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M16.5 21 C17.8 17.5 21.5 17.5 24 19.3 C26.5 17.5 30.2 17.5 31.5 21" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <g class="monkey-eyes-open">
+      <circle cx="20.6" cy="22.6" r="1.25" fill="currentColor"/>
+      <circle cx="27.4" cy="22.6" r="1.25" fill="currentColor"/>
+    </g>
+    <g class="monkey-eyes-happy" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <path d="M18.9 23 Q20.6 21 22.3 23"/>
+      <path d="M25.7 23 Q27.4 21 29.1 23"/>
+    </g>
+    <path d="M22.2 26.2 Q24 27.8 25.8 26.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="22.4" cy="7" r="2.1" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="25.6" cy="7" r="2.1" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5"/>
+  </g>
+</svg>
+    </div>
+  </div>
   <div class="profile-banner-body">
     <div class="profile-banner-intro"><p>你好，欢迎来到我的个人小站 <strong>Cat Blog</strong> <code>ฅ^•ﻌ•^ฅ</code>。</p>
 <p>这是一个仿照 <a href="https://bearblog.dev">Bear Blog</a> 理念构建的极简静态博客：没有追踪器、没有臃肿的前端框架、没有多余的装饰，只有干净的文字、浅色/深色模式，以及一个用 Rust 写的 Markdown 编译引擎。</p>
@@ -175,7 +205,7 @@
   </article>
   <article class="note-card" data-tags="随笔Rust建站" data-slug="hello-cat-blog">
     <a class="note-cover-link" href="/blog/hello-cat-blog/" aria-label="阅读：你好，Cat Blog ฅ^•ﻌ•^ฅ">
-      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 1/1;">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#随笔</span>
           <span class="typo-mins">2 min</span>
@@ -208,7 +238,7 @@
   </article>
   <article class="note-card" data-tags="随笔写作" data-slug="minimalism-and-writing">
     <a class="note-cover-link" href="/blog/minimalism-and-writing/" aria-label="阅读：极简博客与慢写作">
-      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/5;">
         <div class="typo-top">
           <span class="typo-badge">#随笔</span>
           <span class="typo-mins">1 min</span>
@@ -241,7 +271,7 @@
   </article>
   <article class="note-card" data-tags="LinuxmacOS命令行Git" data-slug="symlink-mac-linux">
     <a class="note-cover-link" href="/blog/symlink-mac-linux/" aria-label="阅读：软链接及相关语法（Mac/Linux）">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Linux</span>
           <span class="typo-mins">3 min</span>
@@ -274,7 +304,7 @@
   </article>
   <article class="note-card" data-tags="Linux运维systemd开发环境" data-slug="linux-manual-software-install-paths">
     <a class="note-cover-link" href="/blog/linux-manual-software-install-paths/" aria-label="阅读：Linux 手动安装软件的标准路径、目录约定与部署模板">
-      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Linux</span>
           <span class="typo-mins">22 min</span>
@@ -307,7 +337,7 @@
   </article>
   <article class="note-card" data-tags="LinuxEasyTiersystemd组网" data-slug="linux-easytier-systemd">
     <a class="note-cover-link" href="/blog/linux-easytier-systemd/" aria-label="阅读：Linux 上配置 EasyTier 并设置 systemd 常驻">
-      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Linux</span>
           <span class="typo-mins">7 min</span>
@@ -373,7 +403,7 @@
   </article>
   <article class="note-card" data-tags="macOSEasyTier组网命令行" data-slug="macos-easytier-minimal-setup">
     <a class="note-cover-link" href="/blog/macos-easytier-minimal-setup/" aria-label="阅读：macOS 上按需运行 EasyTier 的最小安装与配置">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#macOS</span>
           <span class="typo-mins">7 min</span>
@@ -472,7 +502,7 @@
   </article>
   <article class="note-card" data-tags="macOSLinux终端开发环境" data-slug="terminal-beautification-guide">
     <a class="note-cover-link" href="/blog/terminal-beautification-guide/" aria-label="阅读：终端美化方案：Ghostty + Zsh + Starship + Catppuccin">
-      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#macOS</span>
           <span class="typo-mins">11 min</span>
@@ -505,7 +535,7 @@
   </article>
   <article class="note-card" data-tags="Python并发编程后端" data-slug="python-concurrency">
     <a class="note-cover-link" href="/blog/python-concurrency/" aria-label="阅读：Python 并发编程笔记">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">5 min</span>
@@ -538,7 +568,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础" data-slug="py-lambda">
     <a class="note-cover-link" href="/blog/py-lambda/" aria-label="阅读：Python Lambda 表达式速查">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">1 min</span>
@@ -571,7 +601,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础设计模式" data-slug="py-hooks">
     <a class="note-cover-link" href="/blog/py-hooks/" aria-label="阅读：Python 中的 Hooks 机制解析">
-      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">4 min</span>
@@ -604,7 +634,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础设计模式" data-slug="py-decorators">
     <a class="note-cover-link" href="/blog/py-decorators/" aria-label="阅读：Python 装饰器原理与实践">
-      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">7 min</span>
@@ -670,7 +700,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础设计模式" data-slug="py-callback">
     <a class="note-cover-link" href="/blog/py-callback/" aria-label="阅读：Python 回调函数（Callback）机制">
-      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">2 min</span>
@@ -703,7 +733,7 @@
   </article>
   <article class="note-card" data-tags="Node.jsnpm开发环境" data-slug="npm-package-manager">
     <a class="note-cover-link" href="/blog/npm-package-manager/" aria-label="阅读：npm 包管理器常用命令与依赖管理">
-      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#Node.js</span>
           <span class="typo-mins">2 min</span>
@@ -736,7 +766,7 @@
   </article>
   <article class="note-card" data-tags="Node.jsJavaScript后端" data-slug="nodejs-guide">
     <a class="note-cover-link" href="/blog/nodejs-guide/" aria-label="阅读：Node.js 运行机制与核心特性笔记">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 5/6;">
         <div class="typo-top">
           <span class="typo-badge">#Node.js</span>
           <span class="typo-mins">12 min</span>
@@ -769,7 +799,7 @@
   </article>
   <article class="note-card" data-tags="Linux代理Clash运维" data-slug="linux-clash-proxy-setup">
     <a class="note-cover-link" href="/blog/linux-clash-proxy-setup/" aria-label="阅读：Linux 服务器安装与配置 Clash 代理">
-      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Linux</span>
           <span class="typo-mins">3 min</span>
@@ -868,7 +898,7 @@
   </article>
   <article class="note-card" data-tags="JavaScript前端编程基础" data-slug="js-01-basic">
     <a class="note-cover-link" href="/blog/js-01-basic/" aria-label="阅读：JavaScript 基础语法速览（01）">
-      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#JavaScript</span>
           <span class="typo-mins">22 min</span>
@@ -901,7 +931,7 @@
   </article>
   <article class="note-card" data-tags="Pythonuv开发环境命令行" data-slug="uv-script-execution-guide">
     <a class="note-cover-link" href="/blog/uv-script-execution-guide/" aria-label="阅读：uv 小规模运行脚本方案">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">4 min</span>
@@ -967,7 +997,7 @@
   </article>
   <article class="note-card" data-tags="Python编程基础" data-slug="py-staticmethod-classmethod">
     <a class="note-cover-link" href="/blog/py-staticmethod-classmethod/" aria-label="阅读：Python 静态方法（staticmethod）与类方法（classmethod）">
-      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">1 min</span>
@@ -1033,7 +1063,7 @@
   </article>
   <article class="note-card" data-tags="Python爬虫数据处理" data-slug="py-bs4-basics">
     <a class="note-cover-link" href="/blog/py-bs4-basics/" aria-label="阅读：Python BeautifulSoup4 (bs4) 简单入门">
-      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">1 min</span>
@@ -1111,14 +1141,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {

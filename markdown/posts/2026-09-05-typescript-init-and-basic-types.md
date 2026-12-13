@@ -3,7 +3,6 @@ title: TypeScript 项目初始化与基本数据类型
 date: 2026-09-05
 tags: [TypeScript, JavaScript, 前端]
 description: 从零初始化 TypeScript 项目（npm + tsc 配置），并梳理基础类型注解、数组、元组、联合类型与类型别名。
-cover_ratio: 4/5
 cover_color: lavender
 cover_quote: 给 JavaScript 加上静态类型护栏：TypeScript 初始化与基础类型。
 draft: false

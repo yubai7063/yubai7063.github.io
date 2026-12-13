@@ -3,7 +3,6 @@ title: npm 包管理器常用命令与依赖管理
 date: 2026-09-19
 tags: [Node.js, npm, 开发环境]
 description: 介绍 Node.js 标准包管理器 npm 的依赖安装、版本管理、package.json 与脚本运行方式。
-cover_ratio: 4/5
 cover_color: rose
 cover_quote: package.json、依赖树与 npm scripts：日常高频操作速查。
 draft: false

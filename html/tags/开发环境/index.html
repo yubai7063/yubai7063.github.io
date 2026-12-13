@@ -108,7 +108,7 @@
 <div class="waterfall-feed">
   <article class="note-card" data-tags="Linux运维systemd开发环境" data-slug="linux-manual-software-install-paths">
     <a class="note-cover-link" href="/blog/linux-manual-software-install-paths/" aria-label="阅读：Linux 手动安装软件的标准路径、目录约定与部署模板">
-      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#Linux</span>
           <span class="typo-mins">22 min</span>
@@ -141,7 +141,7 @@
   </article>
   <article class="note-card" data-tags="macOSLinux终端开发环境" data-slug="terminal-beautification-guide">
     <a class="note-cover-link" href="/blog/terminal-beautification-guide/" aria-label="阅读：终端美化方案：Ghostty + Zsh + Starship + Catppuccin">
-      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#macOS</span>
           <span class="typo-mins">11 min</span>
@@ -174,7 +174,7 @@
   </article>
   <article class="note-card" data-tags="Node.jsnpm开发环境" data-slug="npm-package-manager">
     <a class="note-cover-link" href="/blog/npm-package-manager/" aria-label="阅读：npm 包管理器常用命令与依赖管理">
-      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/3;">
         <div class="typo-top">
           <span class="typo-badge">#Node.js</span>
           <span class="typo-mins">2 min</span>
@@ -207,7 +207,7 @@
   </article>
   <article class="note-card" data-tags="Pythonuv开发环境命令行" data-slug="uv-script-execution-guide">
     <a class="note-cover-link" href="/blog/uv-script-execution-guide/" aria-label="阅读：uv 小规模运行脚本方案">
-      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 3/4;">
         <div class="typo-top">
           <span class="typo-badge">#Python</span>
           <span class="typo-mins">4 min</span>
@@ -284,14 +284,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {

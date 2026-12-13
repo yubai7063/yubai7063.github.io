@@ -3,7 +3,6 @@ title: Python 装饰器原理与实践
 date: 2026-09-19
 tags: [Python, 编程基础, 设计模式]
 description: 系统梳理 Python 装饰器的闭包原理、@ 语法糖、带参装饰器以及它与 Callback、Hooks 的边界与联系。
-cover_ratio: 3/4
 cover_color: lavender
 cover_quote: 不改动原函数代码，用一层包装优雅地增强行为。
 draft: false

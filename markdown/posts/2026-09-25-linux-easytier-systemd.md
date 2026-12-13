@@ -3,7 +3,6 @@ title: Linux 上配置 EasyTier 并设置 systemd 常驻
 date: 2026-09-25
 tags: [Linux, EasyTier, systemd, 组网]
 description: 在 Linux 上按统一目录约定安装 EasyTier，使用 systemd 设置开机自启动与后台常驻，并配置跨网络虚拟组网和子网代理。
-cover_ratio: 4/5
 cover_color: lavender
 cover_quote: /opt 放程序、/etc 放配置、systemd 管常驻，一套标准的 Linux 虚拟组网落地。
 draft: false

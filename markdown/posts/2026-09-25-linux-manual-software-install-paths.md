@@ -3,7 +3,6 @@ title: Linux 手动安装软件的标准路径、目录约定与部署模板
 date: 2026-09-25
 tags: [Linux, 运维, systemd, 开发环境]
 description: 合并整理 Linux 常用目录约定、手动安装软件的标准路径与流程，以及常驻服务的权限分工、安装脚本骨架、加固 systemd 模板与验收清单。
-cover_ratio: 3/4
 cover_color: apricot
 cover_quote: /opt 放本体，/usr/local/bin 放入口，/etc 放配置，/var 放数据，/etc/systemd/system 管常驻。
 draft: false

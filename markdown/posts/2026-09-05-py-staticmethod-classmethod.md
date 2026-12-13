@@ -3,7 +3,6 @@ title: Python 静态方法（staticmethod）与类方法（classmethod）
 date: 2026-09-05
 tags: [Python, 编程基础]
 description: 对比 Python 中 @staticmethod 与 @classmethod 的定义、参数传递、调用方式与适用场景。
-cover_ratio: 4/5
 cover_color: sky
 cover_quote: 不依赖实例状态时，分清 staticmethod 与 classmethod 的职责边界。
 draft: false

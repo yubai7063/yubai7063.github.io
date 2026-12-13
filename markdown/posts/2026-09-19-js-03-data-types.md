@@ -3,7 +3,6 @@ title: JavaScript 原始类型与对象包装（03）
 date: 2026-09-19
 tags: [JavaScript, 前端, 编程基础]
 description: 梳理 JavaScript 原始类型与对象的核心差异，以及原始值在调用方法时如何通过临时对象包装器工作。
-cover_ratio: 4/5
 cover_color: sand
 cover_quote: 原始值保持轻量，调用方法时才临时创建对象包装器。
 draft: false

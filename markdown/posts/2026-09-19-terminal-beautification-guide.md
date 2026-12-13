@@ -3,7 +3,6 @@ title: 终端美化方案：Ghostty + Zsh + Starship + Catppuccin
 date: 2026-09-19
 tags: [macOS, Linux, 终端, 开发环境]
 description: 使用 Ghostty、Zsh、Oh My Zsh、Starship、Catppuccin 与 Maple Mono NF CN 搭建 macOS 和 Ubuntu 终端环境。
-cover_ratio: 3/4
 cover_color: rose
 cover_quote: 终端、Shell、提示符、配色与字体分层解耦，一次搭好跨平台终端体验。
 draft: false

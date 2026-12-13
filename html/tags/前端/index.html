@@ -174,7 +174,7 @@
   </article>
   <article class="note-card" data-tags="JavaScript前端编程基础" data-slug="js-01-basic">
     <a class="note-cover-link" href="/blog/js-01-basic/" aria-label="阅读：JavaScript 基础语法速览（01）">
-      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 1/1;">
         <div class="typo-top">
           <span class="typo-badge">#JavaScript</span>
           <span class="typo-mins">22 min</span>
@@ -284,14 +284,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {

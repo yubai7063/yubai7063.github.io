@@ -3,7 +3,6 @@ title: Node.js 运行机制与核心特性笔记
 date: 2026-09-19
 tags: [Node.js, JavaScript, 后端]
 description: 整理 Node.js 的命令行运行方式、环境变量、模块机制、事件循环与服务端开发常见用法。
-cover_ratio: 3/4
 cover_color: sage
 cover_quote: 把 JavaScript 带出浏览器：Node.js 运行时与核心机制速查。
 draft: false

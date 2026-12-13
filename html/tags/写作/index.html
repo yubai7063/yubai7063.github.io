@@ -108,7 +108,7 @@
 <div class="waterfall-feed">
   <article class="note-card" data-tags="随笔写作" data-slug="minimalism-and-writing">
     <a class="note-cover-link" href="/blog/minimalism-and-writing/" aria-label="阅读：极简博客与慢写作">
-      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 3/4;">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/5;">
         <div class="typo-top">
           <span class="typo-badge">#随笔</span>
           <span class="typo-mins">1 min</span>
@@ -185,14 +185,16 @@
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
