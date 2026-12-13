@@ -2,6 +2,7 @@
 title: 你好，Cat Blog ฅ^•ﻌ•^ฅ
 date: 2026-12-04
 tags: [随笔, Rust, 建站]
+pinned: true
 description: 用 Rust 打造的极简个人博客正式上线。
 ---
 

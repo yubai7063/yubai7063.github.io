@@ -68,46 +68,53 @@
   <h1>全部笔记</h1>
   <span class="page-head-meta">共 28 篇 · 按时间倒序</span>
 </div>
-<div class="channel-strip" data-channel-filter="blog-feed" role="tablist" aria-label="频道筛选">
-  <button type="button" class="channel-pill active" data-channel="" aria-pressed="true">推荐</button>
-  <button type="button" class="channel-pill" data-channel="Python" aria-pressed="false">Python<span class="pill-count">10</span></button>
-  <button type="button" class="channel-pill" data-channel="编程基础" aria-pressed="false">编程基础<span class="pill-count">9</span></button>
-  <button type="button" class="channel-pill" data-channel="Linux" aria-pressed="false">Linux<span class="pill-count">7</span></button>
-  <button type="button" class="channel-pill" data-channel="JavaScript" aria-pressed="false">JavaScript<span class="pill-count">5</span></button>
-  <button type="button" class="channel-pill" data-channel="EasyTier" aria-pressed="false">EasyTier<span class="pill-count">4</span></button>
-  <button type="button" class="channel-pill" data-channel="macOS" aria-pressed="false">macOS<span class="pill-count">4</span></button>
-  <button type="button" class="channel-pill" data-channel="前端" aria-pressed="false">前端<span class="pill-count">4</span></button>
-  <button type="button" class="channel-pill" data-channel="开发环境" aria-pressed="false">开发环境<span class="pill-count">4</span></button>
-  <button type="button" class="channel-pill" data-channel="设计模式" aria-pressed="false">设计模式<span class="pill-count">4</span></button>
-  <button type="button" class="channel-pill" data-channel="命令行" aria-pressed="false">命令行<span class="pill-count">3</span></button>
-  <button type="button" class="channel-pill" data-channel="组网" aria-pressed="false">组网<span class="pill-count">3</span></button>
-  <button type="button" class="channel-pill" data-channel="网络" aria-pressed="false">网络<span class="pill-count">3</span></button>
-  <button type="button" class="channel-pill" data-channel="Node.js" aria-pressed="false">Node.js<span class="pill-count">2</span></button>
-  <button type="button" class="channel-pill" data-channel="systemd" aria-pressed="false">systemd<span class="pill-count">2</span></button>
-  <button type="button" class="channel-pill" data-channel="后端" aria-pressed="false">后端<span class="pill-count">2</span></button>
-  <button type="button" class="channel-pill" data-channel="运维" aria-pressed="false">运维<span class="pill-count">2</span></button>
-  <button type="button" class="channel-pill" data-channel="随笔" aria-pressed="false">随笔<span class="pill-count">2</span></button>
-  <button type="button" class="channel-pill" data-channel="AI" aria-pressed="false">AI<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Agent" aria-pressed="false">Agent<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Clash" aria-pressed="false">Clash<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Git" aria-pressed="false">Git<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Harness" aria-pressed="false">Harness<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Rust" aria-pressed="false">Rust<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Stash" aria-pressed="false">Stash<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="TypeScript" aria-pressed="false">TypeScript<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="frp" aria-pressed="false">frp<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="npm" aria-pressed="false">npm<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="uv" aria-pressed="false">uv<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="代理" aria-pressed="false">代理<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="内网穿透" aria-pressed="false">内网穿透<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="写作" aria-pressed="false">写作<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="工程架构" aria-pressed="false">工程架构<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="并发编程" aria-pressed="false">并发编程<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="建站" aria-pressed="false">建站<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="思考" aria-pressed="false">思考<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="数据处理" aria-pressed="false">数据处理<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="爬虫" aria-pressed="false">爬虫<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="终端" aria-pressed="false">终端<span class="pill-count">1</span></button>
+<div class="channel-bar" data-channel-bar>
+  <div class="channel-strip" data-channel-filter="blog-feed" role="tablist" aria-label="频道筛选">
+    <button type="button" class="channel-pill active" data-channel="" aria-pressed="true">推荐</button>
+    <button type="button" class="channel-pill" data-channel="Python" aria-pressed="false">Python<span class="pill-count">10</span></button>
+    <button type="button" class="channel-pill" data-channel="编程基础" aria-pressed="false">编程基础<span class="pill-count">9</span></button>
+    <button type="button" class="channel-pill" data-channel="Linux" aria-pressed="false">Linux<span class="pill-count">7</span></button>
+    <button type="button" class="channel-pill" data-channel="JavaScript" aria-pressed="false">JavaScript<span class="pill-count">5</span></button>
+    <button type="button" class="channel-pill" data-channel="EasyTier" aria-pressed="false">EasyTier<span class="pill-count">4</span></button>
+    <button type="button" class="channel-pill" data-channel="macOS" aria-pressed="false">macOS<span class="pill-count">4</span></button>
+    <button type="button" class="channel-pill" data-channel="前端" aria-pressed="false">前端<span class="pill-count">4</span></button>
+    <button type="button" class="channel-pill" data-channel="开发环境" aria-pressed="false">开发环境<span class="pill-count">4</span></button>
+    <button type="button" class="channel-pill" data-channel="设计模式" aria-pressed="false">设计模式<span class="pill-count">4</span></button>
+    <button type="button" class="channel-pill" data-channel="命令行" aria-pressed="false">命令行<span class="pill-count">3</span></button>
+    <button type="button" class="channel-pill" data-channel="组网" aria-pressed="false">组网<span class="pill-count">3</span></button>
+    <button type="button" class="channel-pill" data-channel="网络" aria-pressed="false">网络<span class="pill-count">3</span></button>
+    <button type="button" class="channel-pill" data-channel="Node.js" aria-pressed="false">Node.js<span class="pill-count">2</span></button>
+    <button type="button" class="channel-pill" data-channel="systemd" aria-pressed="false">systemd<span class="pill-count">2</span></button>
+    <button type="button" class="channel-pill" data-channel="后端" aria-pressed="false">后端<span class="pill-count">2</span></button>
+    <button type="button" class="channel-pill" data-channel="运维" aria-pressed="false">运维<span class="pill-count">2</span></button>
+    <button type="button" class="channel-pill" data-channel="随笔" aria-pressed="false">随笔<span class="pill-count">2</span></button>
+    <button type="button" class="channel-pill" data-channel="AI" aria-pressed="false">AI<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="Agent" aria-pressed="false">Agent<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="Clash" aria-pressed="false">Clash<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="Git" aria-pressed="false">Git<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="Harness" aria-pressed="false">Harness<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="Rust" aria-pressed="false">Rust<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="Stash" aria-pressed="false">Stash<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="TypeScript" aria-pressed="false">TypeScript<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="frp" aria-pressed="false">frp<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="npm" aria-pressed="false">npm<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="uv" aria-pressed="false">uv<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="代理" aria-pressed="false">代理<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="内网穿透" aria-pressed="false">内网穿透<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="写作" aria-pressed="false">写作<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="工程架构" aria-pressed="false">工程架构<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="并发编程" aria-pressed="false">并发编程<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="建站" aria-pressed="false">建站<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="思考" aria-pressed="false">思考<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="数据处理" aria-pressed="false">数据处理<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="爬虫" aria-pressed="false">爬虫<span class="pill-count">1</span></button>
+    <button type="button" class="channel-pill" data-channel="终端" aria-pressed="false">终端<span class="pill-count">1</span></button>
+  </div>
+  <button type="button" class="channel-expand-btn" aria-expanded="false" aria-label="展开全部标签">
+    <span class="toggle-expand">展开</span>
+    <span class="toggle-collapse">收起</span>
+    <svg class="tag-cloud-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
 </div>
 
 <div id="blog-feed" class="waterfall-feed">
@@ -1333,6 +1340,16 @@
       } catch (e) {}
     }
   }
+
+  document.querySelectorAll('[data-channel-bar]').forEach(function(bar) {
+    var toggleBtn = bar.querySelector('.channel-expand-btn');
+    if (!toggleBtn) return;
+    toggleBtn.addEventListener('click', function() {
+      var expanded = bar.classList.toggle('expanded');
+      toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', expanded ? '收起标签栏' : '展开全部标签');
+    });
+  });
 })();
 </script>
 </body>

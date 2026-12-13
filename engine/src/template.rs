@@ -355,6 +355,16 @@ const WATERFALL_SCRIPT: &str = r#"<script>
       } catch (e) {}
     }
   }
+
+  document.querySelectorAll('[data-channel-bar]').forEach(function(bar) {
+    var toggleBtn = bar.querySelector('.channel-expand-btn');
+    if (!toggleBtn) return;
+    toggleBtn.addEventListener('click', function() {
+      var expanded = bar.classList.toggle('expanded');
+      toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', expanded ? '收起标签栏' : '展开全部标签');
+    });
+  });
 })();
 </script>"#;
 
@@ -882,17 +892,29 @@ fn render_waterfall_cards(cfg: &SiteConfig, posts: &[&Post], list_id: Option<&st
 }
 
 fn render_channel_strip(all_tags: &[(String, usize)], feed_id: &str) -> String {
-    let mut out = format!(
-        "<div class=\"channel-strip\" data-channel-filter=\"{feed_id}\" role=\"tablist\" aria-label=\"频道筛选\">\n"
-    );
-    out.push_str("  <button type=\"button\" class=\"channel-pill active\" data-channel=\"\" aria-pressed=\"true\">推荐</button>\n");
+    let mut out = String::from("<div class=\"channel-bar\" data-channel-bar>\n");
+    out.push_str(&format!(
+        "  <div class=\"channel-strip\" data-channel-filter=\"{feed_id}\" role=\"tablist\" aria-label=\"频道筛选\">\n"
+    ));
+    out.push_str("    <button type=\"button\" class=\"channel-pill active\" data-channel=\"\" aria-pressed=\"true\">推荐</button>\n");
     for (tag, count) in all_tags {
         out.push_str(&format!(
-            "  <button type=\"button\" class=\"channel-pill\" data-channel=\"{attr}\" aria-pressed=\"false\">{name}<span class=\"pill-count\">{count}</span></button>\n",
+            "    <button type=\"button\" class=\"channel-pill\" data-channel=\"{attr}\" aria-pressed=\"false\">{name}<span class=\"pill-count\">{count}</span></button>\n",
             attr = escape_html(tag),
             name = escape_html(tag),
             count = count,
         ));
+    }
+    out.push_str("  </div>\n");
+    if !all_tags.is_empty() {
+        out.push_str(
+            r#"  <button type="button" class="channel-expand-btn" aria-expanded="false" aria-label="展开全部标签">
+    <span class="toggle-expand">展开</span>
+    <span class="toggle-collapse">收起</span>
+    <svg class="tag-cloud-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+"#,
+        );
     }
     out.push_str("</div>\n");
     out
@@ -902,7 +924,20 @@ fn render_tags_bar(all_tags: &[(String, usize)], active_tag: Option<&str>) -> St
     if all_tags.is_empty() {
         return String::new();
     }
-    let mut out = String::from("<div class=\"channel-strip\" aria-label=\"标签导航\">\n");
+    let mut out = format!(
+        r#"<details class="tag-cloud-panel" open>
+  <summary class="tag-cloud-summary">
+    <span class="tag-cloud-title">全部标签 <span class="tag-cloud-count">{count}</span></span>
+    <span class="tag-cloud-toggle">
+      <span class="toggle-collapse">收起</span>
+      <span class="toggle-expand">展开</span>
+      <svg class="tag-cloud-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
+  </summary>
+  <div class="tag-cloud-list" aria-label="标签导航">
+"#,
+        count = all_tags.len(),
+    );
     for (tag, count) in all_tags {
         let is_active = active_tag == Some(tag.as_str());
         let cls = if is_active {
@@ -911,13 +946,13 @@ fn render_tags_bar(all_tags: &[(String, usize)], active_tag: Option<&str>) -> St
             "channel-pill"
         };
         out.push_str(&format!(
-            "  <a class=\"{cls}\" href=\"/tags/{href}/\">#{name}<span class=\"pill-count\">{count}</span></a>\n",
+            "    <a class=\"{cls}\" href=\"/tags/{href}/\">#{name}<span class=\"pill-count\">{count}</span></a>\n",
             href = percent_encode_segment(tag),
             name = escape_html(tag),
             count = count,
         ));
     }
-    out.push_str("</div>\n");
+    out.push_str("  </div>\n</details>\n");
     out
 }
 
@@ -975,13 +1010,32 @@ pub fn render_home(
     posts: &[Post],
     all_tags: &[(String, usize)],
 ) -> String {
-    let all_refs: Vec<&Post> = posts.iter().collect();
-    let channels = render_channel_strip(all_tags, "home-feed");
-    let cards = render_waterfall_cards(cfg, &all_refs, Some("home-feed"));
+    let pinned_refs: Vec<&Post> = posts.iter().filter(|p| p.pinned).collect();
+    let pinned_section = if pinned_refs.is_empty() {
+        format!(
+            r#"<div class="section-head">
+  <h2>置顶笔记</h2>
+  <a class="section-more" href="/blog/">查看全部 {post_count} 篇笔记 →</a>
+</div>
+<div class="empty-state">ฅ^•ﻌ•^ฅ 还没有置顶笔记，去 <a href="/blog/">全部笔记</a> 逛逛吧</div>"#,
+            post_count = posts.len(),
+        )
+    } else {
+        let cards = render_waterfall_cards(cfg, &pinned_refs, Some("home-feed"));
+        format!(
+            r#"<div class="section-head">
+  <h2>置顶笔记 <span class="section-count">{pinned_count}</span></h2>
+  <a class="section-more" href="/blog/">查看全部 {post_count} 篇笔记 →</a>
+</div>
+{cards}"#,
+            pinned_count = pinned_refs.len(),
+            post_count = posts.len(),
+            cards = cards,
+        )
+    };
 
     let main_html = format!(
-        r#"{channels}
-<section class="profile-banner">
+        r#"<section class="profile-banner">
   <div class="profile-banner-aside">
     <div class="profile-banner-avatar">{avatar}</div>
     <div class="profile-banner-vine">
@@ -1002,16 +1056,14 @@ pub fn render_home(
   </div>
   {banner_cat}
 </section>
-{cards}
-<div id="channel-empty" class="empty-state" hidden>ฅ(º ﾛ º ฅ) 这个频道还没有笔记</div>"#,
-        channels = channels,
+{pinned_section}"#,
         avatar = render_avatar(cfg),
         banner_monkey = BANNER_MONKEY_SVG,
         intro_html = intro_html,
         post_count = posts.len(),
         tag_count = all_tags.len(),
         banner_cat = BANNER_CAT_SVG,
-        cards = cards,
+        pinned_section = pinned_section,
     );
 
     render_layout(
@@ -1064,16 +1116,29 @@ pub fn render_tags_index(
     all_tags: &[(String, usize)],
 ) -> String {
     let refs: Vec<&Post> = posts.iter().collect();
-    let mut buttons_html = String::from("<div class=\"channel-strip\" role=\"group\" aria-label=\"多标签组合筛选\">\n");
+    let mut buttons_html = format!(
+        r#"<details class="tag-cloud-panel" open>
+  <summary class="tag-cloud-summary">
+    <span class="tag-cloud-title">全部标签 <span class="tag-cloud-count">{count}</span></span>
+    <span class="tag-cloud-toggle">
+      <span class="toggle-collapse">收起</span>
+      <span class="toggle-expand">展开</span>
+      <svg class="tag-cloud-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
+  </summary>
+  <div class="tag-cloud-list" role="group" aria-label="多标签组合筛选">
+"#,
+        count = all_tags.len(),
+    );
     for (tag, count) in all_tags {
         buttons_html.push_str(&format!(
-            "  <button type=\"button\" class=\"channel-pill tag-filter-btn\" data-tag=\"{attr}\" aria-pressed=\"false\">#{name}<span class=\"pill-count\">{count}</span></button>\n",
+            "    <button type=\"button\" class=\"channel-pill tag-filter-btn\" data-tag=\"{attr}\" aria-pressed=\"false\">#{name}<span class=\"pill-count\">{count}</span></button>\n",
             attr = escape_html(tag),
             name = escape_html(tag),
             count = count,
         ));
     }
-    buttons_html.push_str("</div>\n");
+    buttons_html.push_str("  </div>\n</details>\n");
 
     let main_html = format!(
         r#"<div class="page-head">

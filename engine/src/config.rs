@@ -77,6 +77,7 @@ pub struct Frontmatter {
     pub description: Option<String>,
     pub tags: Vec<String>,
     pub draft: bool,
+    pub pinned: bool,
     pub cover: Option<String>,
     pub cover_ratio: Option<String>,
     pub cover_color: Option<String>,
@@ -90,6 +91,7 @@ pub struct Post {
     pub slug: String,
     pub description: String,
     pub tags: Vec<String>,
+    pub pinned: bool,
     pub reading_minutes: usize,
     pub html_content: String,
     pub toc: Vec<TocItem>,
@@ -156,6 +158,9 @@ pub fn parse_frontmatter(input: &str) -> (Frontmatter, &str) {
             }
             "draft" => {
                 fm.draft = matches!(val.to_ascii_lowercase().as_str(), "true" | "yes" | "1");
+            }
+            "pinned" | "pin" | "top" => {
+                fm.pinned = matches!(val.to_ascii_lowercase().as_str(), "true" | "yes" | "1");
             }
             "cover" | "image" => {
                 let s = unquote(val);

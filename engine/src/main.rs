@@ -305,6 +305,7 @@ fn load_posts(posts_dir: &Path) -> Result<Vec<Post>, String> {
             slug,
             description,
             tags: fm.tags,
+            pinned: fm.pinned,
             reading_minutes,
             html_content: rendered.html,
             toc: rendered.toc,

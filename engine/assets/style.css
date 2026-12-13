@@ -603,17 +603,99 @@ a {
 /* =========================================================
    Channel Pill Strip & Profile Banner
    ========================================================= */
+.channel-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.channel-bar.expanded {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
 .channel-strip {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
-  padding: 2px 0 14px;
+  padding: 2px 0;
   scrollbar-width: none;
 }
 
 .channel-strip::-webkit-scrollbar {
   display: none;
+}
+
+.channel-bar.expanded .channel-strip {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  padding: 0;
+}
+
+.channel-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 36px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.channel-expand-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.channel-bar:not(.expanded) .channel-expand-btn .toggle-collapse,
+.channel-bar.expanded .channel-expand-btn .toggle-expand {
+  display: none;
+}
+
+.channel-bar.expanded .channel-expand-btn {
+  height: 32px;
+  margin-top: 0;
+  background: var(--surface);
+}
+
+.channel-bar.expanded .channel-expand-btn .tag-cloud-chevron {
+  transform: rotate(180deg);
+}
+
+.channel-bar.expanded .channel-pill {
+  height: 32px;
+  padding: 0 13px;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.channel-bar.expanded .channel-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface);
+}
+
+.channel-bar.expanded .channel-pill.active {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-bg);
+  color: var(--pill-active-text);
 }
 
 .channel-pill {
@@ -790,6 +872,53 @@ a {
   color: var(--muted);
 }
 
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.section-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.section-count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 1px 8px;
+}
+
+.section-more {
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.section-more:hover {
+  color: var(--primary);
+}
+
+.empty-state a {
+  color: var(--heading);
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 3px;
+}
+
 .tag-filter-status {
   display: flex;
   align-items: center;
@@ -799,6 +928,106 @@ a {
   margin: 0 0 14px;
   font-size: 0.84rem;
   color: var(--muted);
+}
+
+/* Collapsible Tag Cloud Panel (Tags Page) */
+.tag-cloud-panel {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.tag-cloud-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.tag-cloud-summary::-webkit-details-marker {
+  display: none;
+}
+
+.tag-cloud-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag-cloud-count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 1px 8px;
+}
+
+.tag-cloud-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.tag-cloud-summary:hover .tag-cloud-toggle {
+  color: var(--primary);
+}
+
+.tag-cloud-panel[open] .toggle-expand,
+.tag-cloud-panel:not([open]) .toggle-collapse {
+  display: none;
+}
+
+.tag-cloud-chevron {
+  transition: transform 0.2s ease;
+}
+
+.tag-cloud-panel[open] .tag-cloud-chevron {
+  transform: rotate(180deg);
+}
+
+.tag-cloud-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.tag-cloud-list .channel-pill {
+  height: 32px;
+  padding: 0 13px;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.tag-cloud-list .channel-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface);
+}
+
+.tag-cloud-list .channel-pill.active {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-bg);
+  color: var(--pill-active-text);
 }
 
 .tag-clear-btn {
@@ -2183,6 +2412,41 @@ h4:hover .heading-anchor,
   .profile-banner-stats {
     padding-right: 60px;
     font-size: 0.76rem;
+  }
+
+  .tag-cloud-panel {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .tag-cloud-list {
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .tag-cloud-list .channel-pill {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 0.8rem;
+  }
+
+  .channel-bar.expanded {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .channel-expand-btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+  }
+
+  .channel-bar.expanded .channel-expand-btn,
+  .channel-bar.expanded .channel-pill {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 0.8rem;
   }
 
   .banner-cat {
