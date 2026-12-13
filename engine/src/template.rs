@@ -801,25 +801,37 @@ fn render_waterfall_cards(cfg: &SiteConfig, posts: &[&Post], list_id: Option<&st
             let tag_badge = first_tag
                 .map(|t| format!("<span class=\"cover-pill\">#{}</span>", escape_html(t)))
                 .unwrap_or_default();
+            let sub_html = if !post.description.is_empty() && post.description != post.title {
+                format!(
+                    "<p class=\"cover-caption-desc\">{}</p>",
+                    escape_html(&post.description)
+                )
+            } else {
+                String::new()
+            };
             format!(
                 r#"      <div class="note-cover note-cover-img"{ratio_style}>
         <img src="{src}" alt="{alt}" loading="lazy">
         {tag_badge}
         <span class="cover-readtime">{mins} min</span>
+        <div class="cover-caption">
+          <div class="cover-caption-title">{alt}</div>
+          {sub_html}
+        </div>
       </div>"#,
                 ratio_style = ratio_style,
                 src = escape_html(img_url),
                 alt = escape_html(&post.title),
                 tag_badge = tag_badge,
                 mins = post.reading_minutes,
+                sub_html = sub_html,
             )
         } else {
             let ratio_style = format!(" style=\"aspect-ratio: {};\"", escape_html(&post.cover_ratio));
-            let headline = post.cover_quote.as_deref().unwrap_or(&post.title);
             let tag_badge = first_tag
                 .map(|t| format!("<span class=\"typo-badge\">#{}</span>", escape_html(t)))
                 .unwrap_or_else(|| "<span class=\"typo-badge\">笔记</span>".to_string());
-            let show_sub = post.cover_quote.is_some() || post.description != post.title;
+            let show_sub = !post.description.is_empty() && post.description != post.title;
             let sub_html = if show_sub {
                 format!("<p class=\"typo-sub\">{}</p>", escape_html(&post.description))
             } else {
@@ -844,7 +856,7 @@ fn render_waterfall_cards(cfg: &SiteConfig, posts: &[&Post], list_id: Option<&st
                 ratio_style = ratio_style,
                 tag_badge = tag_badge,
                 mins = post.reading_minutes,
-                headline = escape_html(headline),
+                headline = escape_html(&post.title),
                 sub_html = sub_html,
                 kaomoji = escape_html(&cfg.kaomoji),
                 date = escape_html(&post.date),
@@ -857,8 +869,6 @@ fn render_waterfall_cards(cfg: &SiteConfig, posts: &[&Post], list_id: Option<&st
 {cover_html}
     </a>
     <div class="note-body">
-      <a class="note-title" href="/blog/{slug_enc}/">{title}</a>
-      <p class="note-excerpt">{desc}</p>
       <div class="note-meta">
         <a class="note-author" href="/about/">
           <span class="author-avatar">{avatar}</span>
@@ -878,7 +888,6 @@ fn render_waterfall_cards(cfg: &SiteConfig, posts: &[&Post], list_id: Option<&st
             slug_enc = slug_enc,
             title = escape_html(&post.title),
             cover_html = cover_html,
-            desc = escape_html(&post.description),
             avatar = render_avatar(cfg),
             author = escape_html(&cfg.author),
             date = escape_html(&post.date),

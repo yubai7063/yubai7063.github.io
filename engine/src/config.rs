@@ -98,6 +98,7 @@ pub struct Post {
     pub cover_image: Option<String>,
     pub cover_ratio: String,
     pub cover_theme: String,
+    #[allow(dead_code)]
     pub cover_quote: Option<String>,
 }
 
