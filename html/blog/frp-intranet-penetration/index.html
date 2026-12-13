@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基于 frp 的内网穿透方法 | 玉白de博客站</title>
+  <meta name="description" content="使用 frp 的 frps 与 frpc 把内网服务映射到公网服务器端口，实现 SSH、Web 等服务的公网访问，并对比 frp 与 EasyTier 的适用场景。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>基于 frp 的内网穿透方法</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-20">2026-09-20</time>
+          <span>·</span>
+          <span>约 5 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Linux/">#Linux</a><a class="article-tag" href="/tags/frp/">#frp</a><a class="article-tag" href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/">#内网穿透</a><a class="article-tag" href="/tags/%E7%BD%91%E7%BB%9C/">#网络</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#一基本原理">一、基本原理</a></li>
+    <li><a href="#二部署-frps">二、部署 frps</a></li>
+    <li><a href="#三使用-systemd-常驻运行-frps">三、使用 systemd 常驻运行 frps</a></li>
+    <li><a href="#四部署-frpc">四、部署 frpc</a></li>
+    <li><a href="#五映射多个服务">五、映射多个服务</a></li>
+    <li><a href="#六特点">六、特点</a></li>
+    <li><a href="#七与-easytier-的区别">七、与 EasyTier 的区别</a></li>
+    <li><a href="#八如何选择">八、如何选择</a></li>
+    <li><a href="#九推荐组合">九、推荐组合</a></li>
+    <li><a href="#十一个比较理想的个人网络结构">十、一个比较理想的个人网络结构</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>frp 由公网服务器上的 <code>frps</code> 与内网设备上的 <code>frpc</code> 组成：<code>frpc</code> 主动连接 <code>frps</code>，把内网服务映射到公网服务器的指定端口，外部即可通过「公网 IP + 端口」访问该服务。</p>
+<p>如果需要让自己的多台设备长期互联，而不是把单个服务公开到互联网，异地组网方案更合适，见 <a href="/blog/easytier-virtual-network/">基于 EasyTier 的异地虚拟组网方法</a>。</p>
+<hr />
+<h2 id="一基本原理">一、基本原理<a class="heading-anchor" href="#一基本原理" aria-label="链接到此标题">#</a></h2>
+<p>frp 分为两个程序：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">frps = frp server
+frpc = frp client
+</code></pre></div>
+<p>其中：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公网服务器
+运行 frps
+
+内网设备
+运行 frpc
+</code></pre></div>
+<p>内网设备上的 <code>frpc</code> 主动连接公网服务器上的 <code>frps</code>，然后将本地服务映射到公网服务器指定端口。</p>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公网 VPS
+IP: 1.2.3.4
+frps:7000
+
+        ↑
+        │ frp 隧道
+        │
+
+内网 Linux
+frpc
+SSH :22
+</code></pre></div>
+<p>可以配置为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公网 1.2.3.4:6001
+        ↓
+内网 Linux:22
+</code></pre></div>
+<p>于是外部可以通过：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">ssh -p 6001 user@1.2.3.4
+</code></pre></div>
+<p>访问内网服务器。</p>
+<hr />
+<h2 id="二部署-frps">二、部署 frps<a class="heading-anchor" href="#二部署-frps" aria-label="链接到此标题">#</a></h2>
+<p>假设已经从 frp Release 下载并解压。</p>
+<p>目录中通常包含：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">frps
+frpc
+frps.toml
+frpc.toml
+</code></pre></div>
+<p>将 <code>frps</code> 安装到：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo cp frps /usr/local/bin/frps
+sudo chmod +x /usr/local/bin/frps
+</code></pre></div>
+<p>创建配置目录：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /etc/frp
+</code></pre></div>
+<p>创建：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/frp/frps.toml
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">toml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-toml">bindPort = 7000
+
+auth.method = "token"
+auth.token = "your-secret-token"
+
+allowPorts = [
+    { start = 6000, end = 6999 }
+]
+</code></pre></div>
+<p>含义：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">7000
+→ frpc 与 frps 通信
+
+6000-6999
+→ 允许 frpc 使用的公网映射端口
+</code></pre></div>
+<p>测试启动：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo frps -c /etc/frp/frps.toml
+</code></pre></div>
+<hr />
+<h2 id="三使用-systemd-常驻运行-frps">三、使用 systemd 常驻运行 frps<a class="heading-anchor" href="#三使用-systemd-常驻运行-frps" aria-label="链接到此标题">#</a></h2>
+<p>创建：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/systemd/system/frps.service
+</code></pre></div>
+<p>内容：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">[Unit]
+Description=FRP Server
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/frps -c /etc/frp/frps.toml
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+</code></pre></div>
+<p>加载并启动：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now frps
+</code></pre></div>
+<p>查看状态：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl status frps
+</code></pre></div>
+<p>查看日志：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">journalctl -u frps -f
+</code></pre></div>
+<hr />
+<h2 id="四部署-frpc">四、部署 frpc<a class="heading-anchor" href="#四部署-frpc" aria-label="链接到此标题">#</a></h2>
+<p>假设某台内网 Linux 的 SSH 服务运行在：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">localhost:22
+</code></pre></div>
+<p>创建：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">frpc.toml
+</code></pre></div>
+<p>配置：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">toml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-toml">serverAddr = "1.2.3.4"
+serverPort = 7000
+
+auth.method = "token"
+auth.token = "your-secret-token"
+
+[[proxies]]
+name = "linux-ssh"
+type = "tcp"
+
+localIP = "127.0.0.1"
+localPort = 22
+
+remotePort = 6001
+</code></pre></div>
+<p>启动：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">./frpc -c ./frpc.toml
+</code></pre></div>
+<p>此时：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公网服务器:6001
+        ↓
+      frps
+        ↓
+      frpc
+        ↓
+内网 Linux:22
+</code></pre></div>
+<p>外部使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">ssh -p 6001 user@1.2.3.4
+</code></pre></div>
+<p>即可访问。</p>
+<hr />
+<h2 id="五映射多个服务">五、映射多个服务<a class="heading-anchor" href="#五映射多个服务" aria-label="链接到此标题">#</a></h2>
+<p>例如内网服务器存在：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">SSH       :22
+Web       :3000
+Jupyter   :8888
+</code></pre></div>
+<p>可以配置：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">toml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-toml">[[proxies]]
+name = "ssh"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 22
+remotePort = 6001
+
+[[proxies]]
+name = "web"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 3000
+remotePort = 6002
+
+[[proxies]]
+name = "jupyter"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 8888
+remotePort = 6003
+</code></pre></div>
+<p>最终：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公网 :6001 → 内网 :22
+公网 :6002 → 内网 :3000
+公网 :6003 → 内网 :8888
+</code></pre></div>
+<hr />
+<h2 id="六特点">六、特点<a class="heading-anchor" href="#六特点" aria-label="链接到此标题">#</a></h2>
+<p>frp 更适合：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">SSH
+Web 服务
+API
+Webhook
+Jupyter
+游戏服务器
+临时服务发布
+</code></pre></div>
+<p>核心特点是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公网端口
+    ↓
+映射
+    ↓
+内网服务
+</code></pre></div>
+<p>如果有很多设备、很多服务，就需要维护较多端口映射。</p>
+<hr />
+<h2 id="七与-easytier-的区别">七、与 EasyTier 的区别<a class="heading-anchor" href="#七与-easytier-的区别" aria-label="链接到此标题">#</a></h2>
+<p>本节及以下三节对比两种方案，EasyTier 的部署与用法见 <a href="/blog/easytier-virtual-network/">基于 EasyTier 的异地虚拟组网方法</a>。</p>
+<table><thead><tr><th>项目</th><th>frp</th><th>EasyTier</th></tr></thead><tbody>
+<tr><td>核心</td><td>端口映射</td><td>虚拟局域网</td></tr>
+<tr><td>模型</td><td>Server / Client</td><td>对等节点</td></tr>
+<tr><td>公网 VPS</td><td>通常需要</td><td>推荐但非强制</td></tr>
+<tr><td>P2P</td><td>不是主要模式</td><td>支持</td></tr>
+<tr><td>SSH</td><td>公网 IP + 映射端口</td><td>虚拟 IP</td></tr>
+<tr><td>Web</td><td>每个服务映射</td><td>直接虚拟 IP + 原端口</td></tr>
+<tr><td>多设备</td><td>配置较多</td><td>很自然</td></tr>
+<tr><td>多服务</td><td>每个服务配置 proxy</td><td>不需要单独配置</td></tr>
+<tr><td>公网公开服务</td><td>很适合</td><td>不是主要用途</td></tr>
+<tr><td>私有设备互联</td><td>可以</td><td>非常适合</td></tr>
+</tbody></table>
+<hr />
+<h2 id="八如何选择">八、如何选择<a class="heading-anchor" href="#八如何选择" aria-label="链接到此标题">#</a></h2>
+<p>如果需求是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">把某个服务公开出去
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">Web
+Webhook
+SSH
+游戏服务
+API
+</code></pre></div>
+<p>使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">frp
+</code></pre></div>
+<p>比较自然。</p>
+<p>如果需求是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">让自己的多台设备长期互联
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">MacBook
+课题组服务器
+家里服务器
+NAS
+Windows
+公网 VPS
+</code></pre></div>
+<p>使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">EasyTier
+</code></pre></div>
+<p>更加合适。</p>
+<hr />
+<h2 id="九推荐组合">九、推荐组合<a class="heading-anchor" href="#九推荐组合" aria-label="链接到此标题">#</a></h2>
+<p>实际上二者并不冲突。</p>
+<p>可以采用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">EasyTier
+→ 私有基础网络
+
+frp
+→ 需要公开给互联网的服务
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">              Internet
+                  │
+               VPS
+            EasyTier
+          /     │      \
+         /      │       \
+      Mac      NAS     GPU Server
+                │
+            私有服务
+
+某个 Web 服务需要公开
+                │
+               frp
+                │
+             Internet
+</code></pre></div>
+<p>这样：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">SSH
+数据库
+NAS
+Jupyter
+内部 API
+</code></pre></div>
+<p>全部放在 EasyTier 私网中。</p>
+<p>只有：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">公开 Web
+Webhook
+临时 Demo
+外部 API
+</code></pre></div>
+<p>才通过 frp 暴露出去。</p>
+<hr />
+<h2 id="十一个比较理想的个人网络结构">十、一个比较理想的个人网络结构<a class="heading-anchor" href="#十一个比较理想的个人网络结构" aria-label="链接到此标题">#</a></h2><div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">                       Internet
+                           │
+                    ┌──────▼──────┐
+                    │ 公网 VPS     │
+                    │             │
+                    │ EasyTier    │
+                    │ 10.88.0.1   │
+                    │             │
+                    │ frps        │
+                    └──────┬──────┘
+                           │
+             ┌─────────────┼─────────────┐
+             │             │             │
+             ▼             ▼             ▼
+
+          MacBook          NAS        GPU Server
+         10.88.0.2      10.88.0.4     10.88.0.3
+             │             │             │
+          开发终端       文件/服务       训练/推理
+                       Docker
+                       Git
+                       Agent
+                       Database
+</code></pre></div>
+<p>整体可以理解为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">VPS
+→ 公网入口 + 中继
+
+EasyTier
+→ 私有网络基础设施
+
+NAS
+→ 24 小时服务 + 存储
+
+GPU Server
+→ 计算节点
+
+MacBook
+→ 开发和控制终端
+
+frp
+→ 必要时将指定服务发布到公网
+</code></pre></div>
+<p>最终得到的其实已经不仅仅是“内网穿透”，而是一套属于自己的小型私有网络基础设施。</p>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="frp-intranet-penetration" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/easytier-virtual-network/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">基于 EasyTier 的异地虚拟组网方法</span>
+  </a>
+  <a class="nav-card next" href="/blog/linux-directory-conventions/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">Linux 常用目录约定</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#一基本原理" title="一、基本原理">一、基本原理</a></li>
+      <li><a href="#二部署-frps" title="二、部署 frps">二、部署 frps</a></li>
+      <li><a href="#三使用-systemd-常驻运行-frps" title="三、使用 systemd 常驻运行 frps">三、使用 systemd 常驻运行 frps</a></li>
+      <li><a href="#四部署-frpc" title="四、部署 frpc">四、部署 frpc</a></li>
+      <li><a href="#五映射多个服务" title="五、映射多个服务">五、映射多个服务</a></li>
+      <li><a href="#六特点" title="六、特点">六、特点</a></li>
+      <li><a href="#七与-easytier-的区别" title="七、与 EasyTier 的区别">七、与 EasyTier 的区别</a></li>
+      <li><a href="#八如何选择" title="八、如何选择">八、如何选择</a></li>
+      <li><a href="#九推荐组合" title="九、推荐组合">九、推荐组合</a></li>
+      <li><a href="#十一个比较理想的个人网络结构" title="十、一个比较理想的个人网络结构">十、一个比较理想的个人网络结构</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

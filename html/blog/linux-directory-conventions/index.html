@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux 常用目录约定 | 玉白de博客站</title>
+  <meta name="description" content="手动部署 Mihomo、frp、EasyTier 等常驻服务时，程序本体、配置文件与 systemd 单元分别应该放在哪个目录。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>Linux 常用目录约定</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-20">2026-09-20</time>
+          <span>·</span>
+          <span>约 5 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Linux/">#Linux</a><a class="article-tag" href="/tags/%E8%BF%90%E7%BB%B4/">#运维</a><a class="article-tag" href="/tags/systemd/">#systemd</a><a class="article-tag" href="/tags/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83/">#开发环境</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#usrbin">/usr/bin/</a></li>
+    <li><a href="#usrlocalbin">/usr/local/bin/</a></li>
+    <li><a href="#opt">/opt/</a></li>
+    <li><a href="#etc">/etc/</a></li>
+    <li><a href="#usrlib">/usr/lib/</a></li>
+    <li><a href="#etcsystemdsystem">/etc/systemd/system/</a></li>
+    <li><a href="#usrlibsystemdsystem-与-etcsystemdsystem-的区别">/usr/lib/systemd/system/ 与 /etc/systemd/system/ 的区别</a></li>
+    <li><a href="#推荐的手动部署结构">推荐的手动部署结构</a></li>
+    <li><a href="#一句话记忆">一句话记忆</a></li>
+    <li><a href="#相关文章">相关文章</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>在 Ubuntu / Linux 上手动部署一个长期运行的服务时，例如 Mihomo、<a href="/blog/frp-intranet-penetration/">frp</a>、<a href="/blog/easytier-virtual-network/">EasyTier</a>，或者自己写的 Node / Java / Python 服务、Bot、Agent，通常会涉及下面几个目录。</p>
+<p>一句话分工：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin        = 程序放哪里
+/etc                  = 程序怎么配置
+/etc/systemd/system   = 程序怎么常驻运行
+</code></pre></div><h2 id="usrbin"><code>/usr/bin/</code><a class="heading-anchor" href="#usrbin" aria-label="链接到此标题">#</a></h2>
+<p>主要存放由系统或包管理器安装的可执行程序：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/bin/python3
+/usr/bin/curl
+/usr/bin/git
+</code></pre></div>
+<p>一般由 <code>apt</code>、<code>dpkg</code> 等包管理器维护，因此不建议自己手动往这里复制程序。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/bin
+= 系统安装的软件命令
+</code></pre></div><h2 id="usrlocalbin"><code>/usr/local/bin/</code><a class="heading-anchor" href="#usrlocalbin" aria-label="链接到此标题">#</a></h2>
+<p>主要存放管理员自己手动安装的可执行程序。例如手动下载的：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">mihomo
+frpc
+frps
+easytier-core
+</code></pre></div>
+<p>可以放到：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin/mihomo
+/usr/local/bin/frpc
+/usr/local/bin/frps
+/usr/local/bin/easytier-core
+</code></pre></div>
+<p>因为 <code>/usr/local/bin</code> 通常已经包含在 <code>$PATH</code> 中，所以可以直接执行：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">mihomo -v
+frpc -v
+easytier-core --help
+</code></pre></div><div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/bin
+→ 系统给我的命令
+
+/usr/local/bin
+→ 我自己装的命令
+</code></pre></div>
+<p>对于只有一个或几个二进制文件的小型程序，优先考虑 <code>/usr/local/bin/</code>。</p>
+<h2 id="opt"><code>/opt/</code><a class="heading-anchor" href="#opt" aria-label="链接到此标题">#</a></h2>
+<p>主要用于安装完整的第三方软件：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/mihomo/
+/opt/easytier/
+/opt/myapp/
+</code></pre></div>
+<p>一个软件可以把自己的完整目录结构都放进去：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/myapp/
+├── bin/
+├── lib/
+├── resources/
+└── scripts/
+</code></pre></div>
+<p>因此 <code>/opt</code> 更适合：</p>
+<ul>
+<li>一个软件包含很多文件；</li>
+<li>软件自带完整目录结构；</li>
+<li>解压后直接运行；</li>
+<li>希望整个软件彼此隔离。</li>
+</ul>
+<p>可以粗略理解为 Linux 里的 <code>C:\Program Files\</code>。如果软件只有一个独立二进制文件，<code>/usr/local/bin/</code> 通常比 <code>/opt</code> 更简洁。</p>
+<h2 id="etc"><code>/etc/</code><a class="heading-anchor" href="#etc" aria-label="链接到此标题">#</a></h2>
+<p>主要存放系统和服务的配置文件：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/ssh/sshd_config
+/etc/nginx/nginx.conf
+/etc/mihomo/config.yaml
+/etc/easytier/config.toml
+</code></pre></div>
+<p>自己部署服务时，通常为软件建立独立目录：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/mihomo/
+/etc/easytier/
+/etc/frp/
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/mihomo/
+└── config.yaml
+</code></pre></div><div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc
+= 软件应该怎么运行
+</code></pre></div>
+<p>这里的配置通常就是管理员需要修改的内容。</p>
+<h2 id="usrlib"><code>/usr/lib/</code><a class="heading-anchor" href="#usrlib" aria-label="链接到此标题">#</a></h2>
+<p>主要存放软件运行需要的动态库、内部组件、软件资源和软件包自带的 systemd unit：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/lib/systemd/system/docker.service
+/usr/lib/systemd/system/sshd.service
+</code></pre></div>
+<p>以及大量 <code>*.so</code> 动态库文件。一般由系统和包管理器维护，不建议手动修改。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/lib
+= 软件内部的零件仓库
+</code></pre></div><h2 id="etcsystemdsystem"><code>/etc/systemd/system/</code><a class="heading-anchor" href="#etcsystemdsystem" aria-label="链接到此标题">#</a></h2>
+<p>这里主要放管理员自己创建或覆盖的 systemd 服务配置：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/systemd/system/mihomo.service
+/etc/systemd/system/frps.service
+/etc/systemd/system/easytier.service
+</code></pre></div>
+<p>假设 Mihomo 安装为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin/mihomo
+</code></pre></div>
+<p>配置文件为：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/mihomo/config.yaml
+</code></pre></div>
+<p>则可以建立 <code>/etc/systemd/system/mihomo.service</code>，内容例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">[Unit]
+Description=Mihomo Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/mihomo -d /etc/mihomo
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+</code></pre></div>
+<p>然后执行：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now mihomo
+</code></pre></div>
+<p>之后即可：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">systemctl status mihomo
+
+sudo systemctl restart mihomo
+sudo systemctl stop mihomo
+
+journalctl -u mihomo
+journalctl -u mihomo -f
+</code></pre></div><h2 id="usrlibsystemdsystem-与-etcsystemdsystem-的区别"><code>/usr/lib/systemd/system/</code> 与 <code>/etc/systemd/system/</code> 的区别<a class="heading-anchor" href="#usrlibsystemdsystem-与-etcsystemdsystem-的区别" aria-label="链接到此标题">#</a></h2>
+<p>两个目录都可能出现 <code>.service</code> 文件，但用途不同：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/lib/systemd/system/
+→ 软件包自己提供的 systemd 配置
+
+/etc/systemd/system/
+→ 管理员自己创建或修改的配置
+</code></pre></div>
+<p>通常 <code>/usr/lib/systemd/system/</code> 不要直接修改，因为软件更新后可能被覆盖；自己创建服务时应该使用 <code>/etc/systemd/system/</code>。</p>
+<h2 id="推荐的手动部署结构">推荐的手动部署结构<a class="heading-anchor" href="#推荐的手动部署结构" aria-label="链接到此标题">#</a></h2>
+<p>对于 Mihomo、frp、EasyTier 这类小型单二进制程序，可以采用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin/myapp
+/etc/myapp/config.yaml
+/etc/systemd/system/myapp.service
+</code></pre></div>
+<p>例如 Mihomo：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/
+├── usr/
+│   └── local/
+│       └── bin/
+│           └── mihomo
+│
+├── etc/
+│   ├── mihomo/
+│   │   └── config.yaml
+│   │
+│   └── systemd/
+│       └── system/
+│           └── mihomo.service
+</code></pre></div>
+<p>整体逻辑：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin/
+    ↓
+程序本体
+
+/etc/myapp/
+    ↓
+程序配置
+
+/etc/systemd/system/
+    ↓
+程序如何作为服务运行
+</code></pre></div>
+<p>如果软件本身比较庞大，可以改成：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/myapp/
+    ↓
+完整软件目录
+
+/etc/myapp/
+    ↓
+配置
+
+/etc/systemd/system/myapp.service
+    ↓
+常驻服务
+</code></pre></div><h2 id="一句话记忆">一句话记忆<a class="heading-anchor" href="#一句话记忆" aria-label="链接到此标题">#</a></h2><div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/bin
+→ 系统安装的软件
+
+/usr/local/bin
+→ 自己手动安装的小程序
+
+/opt
+→ 完整的第三方软件
+
+/etc
+→ 配置文件
+
+/usr/lib
+→ 软件内部依赖和组件
+
+/etc/systemd/system
+→ 自己写的常驻服务配置
+</code></pre></div><div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin = 程序放哪里
+/etc           = 程序怎么配置
+systemd        = 程序怎么常驻运行
+</code></pre></div><h2 id="相关文章">相关文章<a class="heading-anchor" href="#相关文章" aria-label="链接到此标题">#</a></h2>
+<ul>
+<li><a href="/blog/linux-manual-software-install-paths/">Linux 手动安装软件的标准路径与安装流程</a></li>
+<li><a href="/blog/linux-easytier-systemd/">Linux 上配置 EasyTier 并设置 systemd 常驻</a></li>
+<li><a href="/blog/frp-intranet-penetration/">基于 frp 的内网穿透方法</a></li>
+<li><a href="/blog/easytier-virtual-network/">基于 EasyTier 的异地虚拟组网方法</a></li>
+</ul>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="linux-directory-conventions" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/frp-intranet-penetration/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">基于 frp 的内网穿透方法</span>
+  </a>
+  <a class="nav-card next" href="/blog/macos-easytier-minimal-setup/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">macOS 上按需运行 EasyTier 的最小安装与配置</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#usrbin" title="/usr/bin/">/usr/bin/</a></li>
+      <li><a href="#usrlocalbin" title="/usr/local/bin/">/usr/local/bin/</a></li>
+      <li><a href="#opt" title="/opt/">/opt/</a></li>
+      <li><a href="#etc" title="/etc/">/etc/</a></li>
+      <li><a href="#usrlib" title="/usr/lib/">/usr/lib/</a></li>
+      <li><a href="#etcsystemdsystem" title="/etc/systemd/system/">/etc/systemd/system/</a></li>
+      <li><a href="#usrlibsystemdsystem-与-etcsystemdsystem-的区别" title="/usr/lib/systemd/system/ 与 /etc/systemd/system/ 的区别">/usr/lib/systemd/system/ 与 /etc/systemd/system/ 的区别</a></li>
+      <li><a href="#推荐的手动部署结构" title="推荐的手动部署结构">推荐的手动部署结构</a></li>
+      <li><a href="#一句话记忆" title="一句话记忆">一句话记忆</a></li>
+      <li><a href="#相关文章" title="相关文章">相关文章</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

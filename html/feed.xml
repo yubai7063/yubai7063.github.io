@@ -62,5 +62,40 @@
       <pubDate>Tue, 22 Sep 2026 00:00:00 +0800</pubDate>
       <description>在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。</description>
     </item>
+    <item>
+      <title>Linux 常用目录约定</title>
+      <link>https://yubai7063.github.io/blog/linux-directory-conventions/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-directory-conventions/</guid>
+      <pubDate>Sun, 20 Sep 2026 00:00:00 +0800</pubDate>
+      <description>手动部署 Mihomo、frp、EasyTier 等常驻服务时，程序本体、配置文件与 systemd 单元分别应该放在哪个目录。</description>
+    </item>
+    <item>
+      <title>基于 frp 的内网穿透方法</title>
+      <link>https://yubai7063.github.io/blog/frp-intranet-penetration/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/frp-intranet-penetration/</guid>
+      <pubDate>Sun, 20 Sep 2026 00:00:00 +0800</pubDate>
+      <description>使用 frp 的 frps 与 frpc 把内网服务映射到公网服务器端口，实现 SSH、Web 等服务的公网访问，并对比 frp 与 EasyTier 的适用场景。</description>
+    </item>
+    <item>
+      <title>基于 EasyTier 的异地虚拟组网方法</title>
+      <link>https://yubai7063.github.io/blog/easytier-virtual-network/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/easytier-virtual-network/</guid>
+      <pubDate>Sun, 20 Sep 2026 00:00:00 +0800</pubDate>
+      <description>使用 EasyTier 把分散在不同地点的设备组成同一虚拟局域网，实现免端口映射的异地互访、P2P 直连与子网代理。</description>
+    </item>
+    <item>
+      <title>终端美化方案：Ghostty + Zsh + Starship + Catppuccin</title>
+      <link>https://yubai7063.github.io/blog/terminal-beautification-guide/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/terminal-beautification-guide/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>使用 Ghostty、Zsh、Oh My Zsh、Starship、Catppuccin 与 Maple Mono NF CN 搭建 macOS 和 Ubuntu 终端环境。</description>
+    </item>
+    <item>
+      <title>Linux 服务器安装与配置 Clash 代理</title>
+      <link>https://yubai7063.github.io/blog/linux-clash-proxy-setup/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-clash-proxy-setup/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。</description>
+    </item>
   </channel>
 </rss>
