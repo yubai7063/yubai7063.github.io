@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://yubai7063.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Harness 工程 —— 系统全景与“五个分离”</title>
+      <link>https://yubai7063.github.io/blog/harness-engineering-five-separations/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/harness-engineering-five-separations/</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0800</pubDate>
+      <description>LLM 只是系统中的高灵活性组件，而 Harness 是避免它失控的“笼子”。本文梳理了 Harness 工程的五个分离维度、信息冲突优先级与六层系统架构。</description>
+    </item>
+    <item>
       <title>你好，Cat Blog ฅ^•ﻌ•^ฅ</title>
       <link>https://yubai7063.github.io/blog/hello-cat-blog/</link>
       <guid isPermaLink="true">https://yubai7063.github.io/blog/hello-cat-blog/</guid>
@@ -19,6 +26,13 @@
       <guid isPermaLink="true">https://yubai7063.github.io/blog/minimalism-and-writing/</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
       <description>当博客去掉所有花哨的组件，写字本身会重新变得轻松。</description>
+    </item>
+    <item>
+      <title>软链接及相关语法（Mac/Linux）</title>
+      <link>https://yubai7063.github.io/blog/symlink-mac-linux/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/symlink-mac-linux/</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
+      <description>macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。</description>
     </item>
   </channel>
 </rss>

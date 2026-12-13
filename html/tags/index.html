@@ -66,20 +66,61 @@
       <main class="main-content">
 <div class="page-head">
   <h1>标签广场</h1>
-  <span class="page-head-meta">共 4 个标签 · 点击可多选组合筛选</span>
+  <span class="page-head-meta">共 12 个标签 · 点击可多选组合筛选</span>
 </div>
 <div class="channel-strip" role="group" aria-label="多标签组合筛选">
   <button type="button" class="channel-pill tag-filter-btn" data-tag="随笔" aria-pressed="false">#随笔<span class="pill-count">2</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="AI" aria-pressed="false">#AI<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="Agent" aria-pressed="false">#Agent<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="Git" aria-pressed="false">#Git<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="Harness" aria-pressed="false">#Harness<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="Linux" aria-pressed="false">#Linux<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill tag-filter-btn" data-tag="Rust" aria-pressed="false">#Rust<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="macOS" aria-pressed="false">#macOS<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill tag-filter-btn" data-tag="写作" aria-pressed="false">#写作<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="命令行" aria-pressed="false">#命令行<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill tag-filter-btn" data-tag="工程架构" aria-pressed="false">#工程架构<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill tag-filter-btn" data-tag="建站" aria-pressed="false">#建站<span class="pill-count">1</span></button>
 </div>
 
 <div class="tag-filter-status">
-  <span id="tag-status-text">全部笔记 · 共 2 篇</span>
+  <span id="tag-status-text">全部笔记 · 共 4 篇</span>
   <button id="tag-clear-btn" class="tag-clear-btn" type="button" hidden>清除筛选</button>
 </div>
 <div id="tag-post-list" class="waterfall-feed">
+  <article class="note-card" data-tags="AIAgentHarness工程架构" data-slug="harness-engineering-five-separations">
+    <a class="note-cover-link" href="/blog/harness-engineering-five-separations/" aria-label="阅读：Harness 工程 —— 系统全景与“五个分离”">
+      <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 4/5;">
+        <div class="typo-top">
+          <span class="typo-badge">#AI</span>
+          <span class="typo-mins">5 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">LLM 不是系统的全部，Harness 才是让它不失控的“笼子”。</div>
+          <p class="typo-sub">LLM 只是系统中的高灵活性组件，而 Harness 是避免它失控的“笼子”。本文梳理了 Harness 工程的五个分离维度、信息冲突优先级与六层系统架构。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-12-06</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/harness-engineering-five-separations/">Harness 工程 —— 系统全景与“五个分离”</a>
+      <p class="note-excerpt">LLM 只是系统中的高灵活性组件，而 Harness 是避免它失控的“笼子”。本文梳理了 Harness 工程的五个分离维度、信息冲突优先级与六层系统架构。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-12-06">12-06</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="harness-engineering-five-separations" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
+    </div>
+  </article>
   <article class="note-card" data-tags="随笔Rust建站" data-slug="hello-cat-blog">
     <a class="note-cover-link" href="/blog/hello-cat-blog/" aria-label="阅读：你好，Cat Blog ฅ^•ﻌ•^ฅ">
       <div class="note-cover note-cover-typo theme-sky" style="aspect-ratio: 1/1;">
@@ -140,6 +181,39 @@
           <time class="note-date" datetime="2026-12-01">12-01</time>
         </a>
         <button type="button" class="like-btn" data-slug="minimalism-and-writing" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
+    </div>
+  </article>
+  <article class="note-card" data-tags="LinuxmacOS命令行Git" data-slug="symlink-mac-linux">
+    <a class="note-cover-link" href="/blog/symlink-mac-linux/" aria-label="阅读：软链接及相关语法（Mac/Linux）">
+      <div class="note-cover note-cover-typo theme-sage" style="aspect-ratio: 4/5;">
+        <div class="typo-top">
+          <span class="typo-badge">#Linux</span>
+          <span class="typo-mins">3 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">ln -s：用一条相对路径软链接，优雅同步多工具目录。</div>
+          <p class="typo-sub">macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-11-30</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/symlink-mac-linux/">软链接及相关语法（Mac/Linux）</a>
+      <p class="note-excerpt">macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-11-30">11-30</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="symlink-mac-linux" aria-pressed="false" aria-label="喜欢这篇笔记">
           <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span class="like-label">喜欢</span>
         </button>
