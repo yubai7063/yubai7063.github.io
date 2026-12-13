@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>macOS 上 EasyTier 与 Stash 共存的网卡绑定配置 | 玉白de博客站</title>
+  <meta name="description" content="macOS 上同时运行 EasyTier 与 Stash 时，先用 route 查出公网出口与虚拟网卡接口，再在 Stash 覆写里用 type: direct 加 interface-name 把两类流量分别绑到指定接口。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>macOS 上 EasyTier 与 Stash 共存的网卡绑定配置</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-22">2026-09-22</time>
+          <span>·</span>
+          <span>约 5 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/macOS/">#macOS</a><a class="article-tag" href="/tags/EasyTier/">#EasyTier</a><a class="article-tag" href="/tags/Stash/">#Stash</a><a class="article-tag" href="/tags/%E7%BD%91%E7%BB%9C/">#网络</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#一为什么-direct-不够">一、为什么 DIRECT 不够</a></li>
+    <li><a href="#二先确认接口">二、先确认接口</a></li>
+    <li><a href="#三写进-stash-覆写">三、写进 Stash 覆写</a></li>
+    <li><a href="#四启动顺序">四、启动顺序</a></li>
+    <li><a href="#五验证">五、验证</a></li>
+    <li><a href="#六再出问题时的排查顺序">六、再出问题时的排查顺序</a></li>
+    <li><a href="#待确认">待确认</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>EasyTier 和 Stash 都会在 macOS 上创建 utun 虚拟网卡。两者同时运行时，容易出现 EasyTier 报 <code>No route to host</code>、连不上公网中继，或者虚拟网段流量被 Stash 接管。问题往往不在规则写错，而在于 <code>DIRECT</code> 只表示不走代理节点，并没有指定流量从哪张网卡发出。</p>
+<p>本篇假设已按 <a href="/blog/macos-easytier-minimal-setup/">macOS 上按需运行 EasyTier 的最小安装与配置</a> 装好 macOS 客户端；服务器端部署可参考 <a href="/blog/linux-easytier-systemd/">Linux 上配置 EasyTier 并设置 systemd 常驻</a>。</p>
+<h2 id="一为什么-direct-不够">一、为什么 DIRECT 不够<a class="heading-anchor" href="#一为什么-direct-不够" aria-label="链接到此标题">#</a></h2>
+<p>常见写法是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">yaml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-yaml">rules:
+  - IP-CIDR,10.126.126.0/24,DIRECT,no-resolve
+  - IP-CIDR,1.2.3.4/32,DIRECT,no-resolve
+</code></pre></div>
+<p><code>DIRECT</code> 的语义是流量进入 Stash 后不交给代理节点，但出口仍由系统路由决定。Stash 启动时会改动系统路由表，EasyTier 发往虚拟网段和公网中继的包可能被送进 Stash 自己的 utun，于是出现连不上节点、ping 不通。</p>
+<p>Stash 的 macOS 版允许给 <code>type: direct</code> 的出站指定 <code>interface-name</code>，把出口钉在指定网卡上，官方也用它处理 Stash 与其他 VPN 共存的场景。两类流量要绑到不同的网卡：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">EasyTier 公网中继 → 实际公网接口 en0 → Internet
+EasyTier 虚拟网段 → EasyTier 的 utun  → 虚拟网络
+</code></pre></div><h2 id="二先确认接口">二、先确认接口<a class="heading-anchor" href="#二先确认接口" aria-label="链接到此标题">#</a></h2>
+<p><code>utun</code> 编号是动态分配的，必须先实测再写配置。为避免 Stash 自己的 utun 干扰判断，先退出 Stash，再启动 EasyTier：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">et
+</code></pre></div>
+<p>保持 EasyTier 在前台运行，另开一个终端执行：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash"># 公网中继地址
+route -n get 1.2.3.4 | grep interface
+
+# 虚拟网络里的节点地址
+route -n get 10.126.126.1 | grep interface
+</code></pre></div>
+<p>第一条查访问公网中继时会走哪张网卡，通常返回 <code>en0</code>；第二条查虚拟网络，应当返回 EasyTier 创建的 utun。去掉 <code>grep</code> 可以看到完整的路由决策，重点关注 <code>gateway:</code> 与 <code>interface:</code> 两行。</p>
+<p>这两个命令问的是系统当前按路由表打算把包从哪张网卡发出去，不等于某个进程一定绑定了这张网卡。必要时再确认一次：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">ifconfig utun6
+netstat -rn | grep utun6
+</code></pre></div>
+<p><code>en0</code>、<code>utun6</code> 是网络接口名，日常口语里可以当作网卡标识；配置项 <code>interface-name</code> 要填的就是这个名字本身。</p>
+<h2 id="三写进-stash-覆写">三、写进 Stash 覆写<a class="heading-anchor" href="#三写进-stash-覆写" aria-label="链接到此标题">#</a></h2>
+<p>在 Stash 中新建一个独立覆写：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">yaml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-yaml">name: easytier-direct
+desc: EasyTier 与 Stash 共存，绑定指定网络接口
+
+proxies:
+  # 公网中继走本机实际联网接口
+  - name: easytier-public
+    type: direct
+    interface-name: en0
+
+  # 虚拟网段走 EasyTier 的 utun
+  - name: easytier-vnet
+    type: direct
+    interface-name: utun6
+
+rules:
+  - IP-CIDR,1.2.3.4/32,easytier-public,no-resolve
+  - IP-CIDR,10.126.126.0/24,easytier-vnet,no-resolve
+</code></pre></div>
+<p>示例里的 <code>en0</code>、<code>utun6</code> 与 <code>1.2.3.4</code> 都要替换成实测结果和本机实际的中继地址，不要照抄。</p>
+<p>Stash 覆写会把数组内容插入原配置对应数组的前面，所以这两条 <code>rules</code> 会先于订阅规则匹配；出站已在规则里显式指定，也不会再被默认的 <code>DIRECT</code> 行为接管。</p>
+<h2 id="四启动顺序">四、启动顺序<a class="heading-anchor" href="#四启动顺序" aria-label="链接到此标题">#</a></h2>
+<p>utun 编号随启动顺序变化，推荐固定成这个顺序：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">① 关闭 Stash
+② 启动 EasyTier
+③ route -n get 10.126.126.1 | grep interface 查出当前接口
+④ 编号有变化就改覆写里的 interface-name
+⑤ 启动 Stash
+</code></pre></div>
+<p>例如原来 EasyTier 是 <code>utun6</code>，重启后变成 <code>utun7</code>，就要把覆写里的 <code>interface-name: utun6</code> 改成 <code>utun7</code>。反过来先开 Stash 再开 EasyTier，既容易改变 utun 编号，也更容易出现路由冲突。</p>
+<h2 id="五验证">五、验证<a class="heading-anchor" href="#五验证" aria-label="链接到此标题">#</a></h2>
+<p>两边都开启后：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">easytier-cli peer    # 应能看到已连接节点
+easytier-cli node    # 确认本机虚拟地址已分配
+ping 10.126.126.1    # 虚拟网段可达
+</code></pre></div>
+<p>同时确认 Stash 仍能正常代理公网流量。四项都通，说明两边互不干扰。</p>
+<h2 id="六再出问题时的排查顺序">六、再出问题时的排查顺序<a class="heading-anchor" href="#六再出问题时的排查顺序" aria-label="链接到此标题">#</a></h2>
+<p>出现 <code>No route to host</code> 时先关掉 Stash。如果 EasyTier 立刻恢复，基本可以确定仍是 Stash 与 EasyTier 之间的路由或 utun 冲突。</p>
+<p>然后重新执行第二节的两条 <code>route -n get</code> 命令，确认公网中继走的仍是实际公网接口、虚拟网段走的仍是 EasyTier 的 utun，再核对覆写里的 <code>interface-name</code> 是否还对应当前接口名。</p>
+<h2 id="待确认">待确认<a class="heading-anchor" href="#待确认" aria-label="链接到此标题">#</a></h2>
+<ul>
+<li>接口名与 utun 编号都是运行时实测值，换网络环境或重启后需要复查；</li>
+<li>本篇整理自一次实际排障记录：排障时使用的虚拟网段是 DHCP 默认的 <code>10.126.126.0/24</code>，而 <a href="/blog/macos-easytier-minimal-setup/">macOS 上按需运行 EasyTier 的最小安装与配置</a> 记录的是 <code>10.88.0.0/24</code>，落地前需要按当前实际网段对应替换；</li>
+<li>若 EasyTier 后续版本支持固定虚拟网卡名，启动顺序的约束可以简化。</li>
+</ul>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="macos-easytier-stash-interface-binding" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/macos-easytier-minimal-setup/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">macOS 上按需运行 EasyTier 的最小安装与配置</span>
+  </a>
+  <a class="nav-card next" href="/blog/linux-easytier-systemd/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">Linux 上配置 EasyTier 并设置 systemd 常驻</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#一为什么-direct-不够" title="一、为什么 DIRECT 不够">一、为什么 DIRECT 不够</a></li>
+      <li><a href="#二先确认接口" title="二、先确认接口">二、先确认接口</a></li>
+      <li><a href="#三写进-stash-覆写" title="三、写进 Stash 覆写">三、写进 Stash 覆写</a></li>
+      <li><a href="#四启动顺序" title="四、启动顺序">四、启动顺序</a></li>
+      <li><a href="#五验证" title="五、验证">五、验证</a></li>
+      <li><a href="#六再出问题时的排查顺序" title="六、再出问题时的排查顺序">六、再出问题时的排查顺序</a></li>
+      <li><a href="#待确认" title="待确认">待确认</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

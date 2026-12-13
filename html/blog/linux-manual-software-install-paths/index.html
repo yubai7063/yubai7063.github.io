@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux 手动安装软件的标准路径与安装流程 | 玉白de博客站</title>
+  <meta name="description" content="手动安装 Linux 软件时，程序本体、配置、数据、日志与 systemd 单元各自应该放在哪个目录，以及从 Release、安装包到源码编译的统一安装流程。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>Linux 手动安装软件的标准路径与安装流程</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-25">2026-09-25</time>
+          <span>·</span>
+          <span>约 17 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Linux/">#Linux</a><a class="article-tag" href="/tags/%E8%BF%90%E7%BB%B4/">#运维</a><a class="article-tag" href="/tags/systemd/">#systemd</a><a class="article-tag" href="/tags/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83/">#开发环境</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#1-总体目录规范">1. 总体目录规范</a></li>
+    <li><a href="#2-最重要的路径选择原则">2. 最重要的路径选择原则</a></li>
+    <li><a href="#3-为什么不推荐直接使用-usrbin">3. 为什么不推荐直接使用 /usr/bin</a></li>
+    <li><a href="#4-usrlocalbin-和-opt-如何选择">4. /usr/local/bin 和 /opt 如何选择</a></li>
+    <li class="toc-h3"><a href="#情况-a只有一个独立二进制文件">情况 A：只有一个独立二进制文件</a></li>
+    <li><a href="#5-情况-b软件包含多个文件">5. 情况 B：软件包含多个文件</a></li>
+    <li><a href="#6-推荐使用版本目录">6. 推荐使用版本目录</a></li>
+    <li><a href="#7-下载的压缩包放在哪里">7. 下载的压缩包放在哪里</a></li>
+    <li><a href="#8-github-release-二进制安装标准流程">8. GitHub Release 二进制安装标准流程</a></li>
+    <li class="toc-h3"><a href="#①-创建临时目录">① 创建临时目录</a></li>
+    <li class="toc-h3"><a href="#②-下载-release">② 下载 Release</a></li>
+    <li class="toc-h3"><a href="#③-解压">③ 解压</a></li>
+    <li class="toc-h3"><a href="#④-检查内容">④ 检查内容</a></li>
+    <li class="toc-h3"><a href="#⑤-单文件程序">⑤ 单文件程序</a></li>
+    <li class="toc-h3"><a href="#⑥-多文件程序">⑥ 多文件程序</a></li>
+    <li class="toc-h3"><a href="#⑦-验证">⑦ 验证</a></li>
+    <li><a href="#9-deb-安装包">9. .deb 安装包</a></li>
+    <li><a href="#10-rpm-安装包">10. .rpm 安装包</a></li>
+    <li><a href="#11-targz-不一定等于安装包">11. .tar.gz 不一定等于“安装包”</a></li>
+    <li><a href="#12-github-开源项目源码安装">12. GitHub 开源项目源码安装</a></li>
+    <li><a href="#13-c-c-项目">13. C / C++ 项目</a></li>
+    <li><a href="#14-go-项目">14. Go 项目</a></li>
+    <li><a href="#15-rust-项目">15. Rust 项目</a></li>
+    <li><a href="#16-nodejs-开源项目">16. Node.js 开源项目</a></li>
+    <li><a href="#17-python-项目">17. Python 项目</a></li>
+    <li><a href="#18-配置文件统一放-etc">18. 配置文件统一放 /etc</a></li>
+    <li><a href="#19-为什么配置和程序要分离">19. 为什么配置和程序要分离</a></li>
+    <li><a href="#20-持久化数据放-varlib">20. 持久化数据放 /var/lib</a></li>
+    <li><a href="#21-日志放-varlog">21. 日志放 /var/log</a></li>
+    <li><a href="#22-systemd-服务应该放在哪里">22. systemd 服务应该放在哪里</a></li>
+    <li><a href="#23-systemd-服务模板">23. systemd 服务模板</a></li>
+    <li><a href="#24-建议创建独立系统用户">24. 建议创建独立系统用户</a></li>
+    <li><a href="#25-标准服务器软件目录结构">25. 标准服务器软件目录结构</a></li>
+    <li><a href="#26-简单软件不需要过度设计">26. 简单软件不需要过度设计</a></li>
+    <li><a href="#27-用户级安装">27. 用户级安装</a></li>
+    <li><a href="#28-软件升级标准流程">28. 软件升级标准流程</a></li>
+    <li><a href="#29-软件卸载标准流程">29. 软件卸载标准流程</a></li>
+    <li><a href="#30-各种安装来源的推荐方式">30. 各种安装来源的推荐方式</a></li>
+    <li><a href="#31-推荐的优先级">31. 推荐的优先级</a></li>
+    <li><a href="#32-推荐的统一安装模板">32. 推荐的统一安装模板</a></li>
+    <li><a href="#33-一个完整示例">33. 一个完整示例</a></li>
+    <li><a href="#34-最终速查表">34. 最终速查表</a></li>
+    <li><a href="#相关文章">相关文章</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>本文用于规范 Ubuntu / Debian 等 Linux 系统中，通过<strong>二进制文件、压缩包、安装包、GitHub Release、源码仓库</strong>等方式手动安装软件时的目录结构和操作流程。</p>
+<p>目标是做到：</p>
+<ul>
+<li>软件本体、配置、数据彼此分离；</li>
+<li>不污染系统包管理器管理的目录；</li>
+<li>软件方便升级、卸载和迁移；</li>
+<li>systemd 服务结构统一；</li>
+<li>不同软件使用相同的安装习惯；</li>
+<li>后续可以方便地固化为 Agent Skill 或自动安装脚本。</li>
+</ul>
+<h2 id="1-总体目录规范">1. 总体目录规范<a class="heading-anchor" href="#1-总体目录规范" aria-label="链接到此标题">#</a></h2>
+<p>推荐遵循 Linux FHS 的基本思想，并额外遵循一条规则：</p>
+<blockquote>
+<p><strong>说明</strong>：系统包管理器管理 <code>/usr</code>，管理员手动安装的软件优先使用 <code>/usr/local</code> 和 <code>/opt</code>。</p>
+</blockquote>
+<p>常用目录：</p>
+<table><thead><tr><th>目录</th><th>用途</th><th>示例</th></tr></thead><tbody>
+<tr><td><code>/usr/local/bin/</code></td><td>手动安装的可执行命令</td><td><code>mihomo</code>、<code>easytier-cli</code></td></tr>
+<tr><td><code>/usr/local/sbin/</code></td><td>管理员使用的系统管理命令</td><td>自定义 daemon 管理工具</td></tr>
+<tr><td><code>/opt/&lt;app&gt;/</code></td><td>完整第三方软件目录</td><td><code>/opt/mihomo/</code></td></tr>
+<tr><td><code>/etc/&lt;app&gt;/</code></td><td>系统级配置文件</td><td><code>/etc/mihomo/config.yaml</code></td></tr>
+<tr><td><code>/var/lib/&lt;app&gt;/</code></td><td>程序持久化运行数据</td><td>数据库、状态数据</td></tr>
+<tr><td><code>/var/log/&lt;app&gt;/</code></td><td>日志</td><td><code>/var/log/mihomo/</code></td></tr>
+<tr><td><code>/var/cache/&lt;app&gt;/</code></td><td>可重新生成的缓存</td><td>GeoIP 缓存等</td></tr>
+<tr><td><code>/run/&lt;app&gt;/</code></td><td>临时运行状态</td><td>PID、socket</td></tr>
+<tr><td><code>/usr/local/src/</code></td><td>手动下载、编译的源码</td><td><code>/usr/local/src/easytier/</code></td></tr>
+<tr><td><code>/etc/systemd/system/</code></td><td>管理员创建的 systemd 服务</td><td><code>mihomo.service</code></td></tr>
+</tbody></table>
+<p>用户级软件则对应：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">~/.local/bin/
+~/.local/share/
+~/.config/
+~/.cache/
+~/.local/state/
+</code></pre></div><h2 id="2-最重要的路径选择原则">2. 最重要的路径选择原则<a class="heading-anchor" href="#2-最重要的路径选择原则" aria-label="链接到此标题">#</a></h2>
+<p>可以简单记成：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">命令                 → /usr/local/bin/
+完整程序             → /opt/&lt;app&gt;/
+配置                 → /etc/&lt;app&gt;/
+运行数据             → /var/lib/&lt;app&gt;/
+日志                 → /var/log/&lt;app&gt;/
+缓存                 → /var/cache/&lt;app&gt;/
+源码                 → /usr/local/src/&lt;app&gt;/
+systemd 服务         → /etc/systemd/system/
+</code></pre></div>
+<p>例如安装 Mihomo：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/mihomo/
+├── mihomo
+└── ...
+
+/etc/mihomo/
+└── config.yaml
+
+/var/lib/mihomo/
+
+/var/log/mihomo/
+
+/usr/local/bin/mihomo
+    ↓
+/opt/mihomo/mihomo
+
+/etc/systemd/system/mihomo.service
+</code></pre></div>
+<p>其中 <code>/usr/local/bin/mihomo</code> 通常只是一个软链接：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo ln -s /opt/mihomo/mihomo /usr/local/bin/mihomo
+</code></pre></div>
+<p>这样就可以直接 <code>mihomo -v</code>，而无需输入 <code>/opt/mihomo/mihomo -v</code>。</p>
+<h2 id="3-为什么不推荐直接使用-usrbin">3. 为什么不推荐直接使用 <code>/usr/bin</code><a class="heading-anchor" href="#3-为什么不推荐直接使用-usrbin" aria-label="链接到此标题">#</a></h2>
+<p>不要把手动安装的软件随意放进：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/bin
+/usr/sbin
+/usr/lib
+</code></pre></div>
+<p>这些目录通常由 <code>apt</code>、<code>dpkg</code>、<code>rpm</code>、<code>dnf</code> 等系统包管理器维护，例如 <code>/usr/bin/curl</code>、<code>/usr/bin/git</code>、<code>/usr/bin/python3</code> 通常都是系统软件包安装的。</p>
+<p>管理员手动安装的软件应该优先使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin
+/usr/local/lib
+/usr/local/share
+</code></pre></div>
+<p>这样可以避免和系统软件包发生冲突。同理，<code>/usr/lib/systemd/system/</code> 也不应手动改动。</p>
+<h2 id="4-usrlocalbin-和-opt-如何选择">4. <code>/usr/local/bin</code> 和 <code>/opt</code> 如何选择<a class="heading-anchor" href="#4-usrlocalbin-和-opt-如何选择" aria-label="链接到此标题">#</a></h2>
+<p>这是手动安装软件时最重要的判断之一。</p>
+<h3 id="情况-a只有一个独立二进制文件">情况 A：只有一个独立二进制文件<a class="heading-anchor" href="#情况-a只有一个独立二进制文件" aria-label="链接到此标题">#</a></h3>
+<p>例如 Release 下载得到 <code>easytier-core</code>，并且它本身就是完整程序，不需要额外资源，可以直接：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo install -m 755 easytier-core /usr/local/bin/easytier-core
+</code></pre></div>
+<p>最终：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin/easytier-core
+</code></pre></div>
+<p>这是最简单的情况，适用于：</p>
+<ul>
+<li>单文件 CLI；</li>
+<li>Go 编译程序；</li>
+<li>Rust 编译程序；</li>
+<li>静态链接二进制；</li>
+<li>简单 daemon。</li>
+</ul>
+<h2 id="5-情况-b软件包含多个文件">5. 情况 B：软件包含多个文件<a class="heading-anchor" href="#5-情况-b软件包含多个文件" aria-label="链接到此标题">#</a></h2>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">mihomo/
+├── mihomo
+├── Country.mmdb
+├── geoip.dat
+└── resources/
+</code></pre></div>
+<p>这种情况下不要把所有东西全部塞进 <code>/usr/local/bin/</code>，应该安装到 <code>/opt/mihomo/</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /opt/mihomo
+sudo cp -a mihomo/* /opt/mihomo/
+sudo ln -s /opt/mihomo/mihomo /usr/local/bin/mihomo
+</code></pre></div>
+<p>形成：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/mihomo/
+├── mihomo
+├── Country.mmdb
+├── geoip.dat
+└── resources/
+
+/usr/local/bin/mihomo
+    -&gt; /opt/mihomo/mihomo
+</code></pre></div>
+<p>这种方式尤其适合：</p>
+<ul>
+<li>GitHub Release；</li>
+<li>解压即用的软件；</li>
+<li>官方提供的 tar.gz；</li>
+<li>包含资源文件的软件；</li>
+<li>版本需要独立管理的软件。</li>
+</ul>
+<h2 id="6-推荐使用版本目录">6. 推荐使用版本目录<a class="heading-anchor" href="#6-推荐使用版本目录" aria-label="链接到此标题">#</a></h2>
+<p>对于经常升级的软件，可以进一步使用 <code>/opt/&lt;app&gt;/&lt;version&gt;/</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/easytier/
+├── 2.4.5/
+│   ├── easytier-core
+│   └── easytier-cli
+└── current -&gt; 2.4.5
+</code></pre></div>
+<p>然后：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/usr/local/bin/easytier-core
+    -&gt; /opt/easytier/current/easytier-core
+</code></pre></div>
+<p>升级到 <code>2.5.0</code> 时：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/easytier/
+├── 2.4.5/
+├── 2.5.0/
+└── current -&gt; 2.5.0
+</code></pre></div>
+<p>只需要修改 <code>current</code> 软链接即可。这样可以非常方便地：</p>
+<ul>
+<li>升级；</li>
+<li>回滚；</li>
+<li>保留旧版本；</li>
+<li>自动化部署。</li>
+</ul>
+<h2 id="7-下载的压缩包放在哪里">7. 下载的压缩包放在哪里<a class="heading-anchor" href="#7-下载的压缩包放在哪里" aria-label="链接到此标题">#</a></h2>
+<p>安装包例如 <code>mihomo-linux-amd64.tar.gz</code>、<code>easytier-linux-x86_64.zip</code>、<code>app.deb</code> 只是安装介质，不是软件本身。</p>
+<p>临时安装可以下载到 <code>/tmp/</code> 或 <code>~/Downloads/</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cd /tmp
+wget &lt;URL&gt;
+</code></pre></div>
+<p>安装完成以后即可删除。不要长期把 <code>*.tar.gz</code>、<code>*.zip</code>、<code>*.deb</code> 放在 <code>/opt/</code>，除非有特殊的离线备份需求。</p>
+<h2 id="8-github-release-二进制安装标准流程">8. GitHub Release 二进制安装标准流程<a class="heading-anchor" href="#8-github-release-二进制安装标准流程" aria-label="链接到此标题">#</a></h2>
+<p>假设下载 <code>example-linux-amd64.tar.gz</code>，推荐流程如下。</p>
+<h3 id="①-创建临时目录">① 创建临时目录<a class="heading-anchor" href="#①-创建临时目录" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cd /tmp
+mkdir example-install
+cd example-install
+</code></pre></div><h3 id="②-下载-release">② 下载 Release<a class="heading-anchor" href="#②-下载-release" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">wget &lt;release-url&gt;
+</code></pre></div>
+<p>或者：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">curl -LO &lt;release-url&gt;
+</code></pre></div><h3 id="③-解压">③ 解压<a class="heading-anchor" href="#③-解压" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">tar -xzf example-linux-amd64.tar.gz
+</code></pre></div>
+<p>或：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">unzip example-linux-amd64.zip
+</code></pre></div><h3 id="④-检查内容">④ 检查内容<a class="heading-anchor" href="#④-检查内容" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">ls -lah
+</code></pre></div>
+<p>判断它属于单文件程序还是完整程序目录。</p>
+<h3 id="⑤-单文件程序">⑤ 单文件程序<a class="heading-anchor" href="#⑤-单文件程序" aria-label="链接到此标题">#</a></h3>
+<p>如果只有 <code>example</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo install -m 755 example /usr/local/bin/example
+</code></pre></div><h3 id="⑥-多文件程序">⑥ 多文件程序<a class="heading-anchor" href="#⑥-多文件程序" aria-label="链接到此标题">#</a></h3>
+<p>如果是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">example/
+├── example
+├── lib/
+├── assets/
+└── ...
+</code></pre></div>
+<p>则：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /opt/example
+sudo cp -a example/. /opt/example/
+sudo ln -s /opt/example/example /usr/local/bin/example
+</code></pre></div><h3 id="⑦-验证">⑦ 验证<a class="heading-anchor" href="#⑦-验证" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">which example
+</code></pre></div>
+<p>应该得到 <code>/usr/local/bin/example</code>，然后：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">example --version
+</code></pre></div><h2 id="9-deb-安装包">9. <code>.deb</code> 安装包<a class="heading-anchor" href="#9-deb-安装包" aria-label="链接到此标题">#</a></h2>
+<p>如果官方提供 <code>example.deb</code>，优先直接让系统包管理器安装：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo apt install ./example.deb
+</code></pre></div>
+<p>或者：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo dpkg -i example.deb
+</code></pre></div>
+<p>如果存在依赖问题：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo apt -f install
+</code></pre></div>
+<p>更推荐 <code>sudo apt install ./example.deb</code>，因为 apt 会自动处理依赖。这种情况下：</p>
+<blockquote>
+<p><strong>提示</strong>：不需要自己决定 <code>/opt</code>、<code>/usr/local/bin</code> 等位置，软件包自身会定义安装路径。</p>
+</blockquote>
+<p>可以查看它安装了哪些文件：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">dpkg -L example
+</code></pre></div><h2 id="10-rpm-安装包">10. <code>.rpm</code> 安装包<a class="heading-anchor" href="#10-rpm-安装包" aria-label="链接到此标题">#</a></h2>
+<p>在 Fedora / Rocky / RHEL 等系统中：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo dnf install ./example.rpm
+</code></pre></div>
+<p>旧系统也可能使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo rpm -i example.rpm
+</code></pre></div>
+<p>同样：如果存在官方 rpm/deb，通常优先使用软件包，而不是手动拆文件。</p>
+<h2 id="11-targz-不一定等于安装包">11. <code>.tar.gz</code> 不一定等于“安装包”<a class="heading-anchor" href="#11-targz-不一定等于安装包" aria-label="链接到此标题">#</a></h2>
+<p>需要区分两种 tar.gz。</p>
+<p>第一种，<code>example-linux-amd64.tar.gz</code> 里面已经有 <code>example</code>，这是<strong>预编译二进制 Release</strong>，解压后直接安装。</p>
+<p>第二种，<code>example-source.tar.gz</code> 里面是 <code>src/</code>、<code>Makefile</code>、<code>configure</code>、<code>CMakeLists.txt</code>、<code>Cargo.toml</code>、<code>go.mod</code>，这是<strong>源码</strong>，需要编译。</p>
+<p>所以解压以后第一件事通常应该是 <code>ls</code>，查看目录结构。</p>
+<h2 id="12-github-开源项目源码安装">12. GitHub 开源项目源码安装<a class="heading-anchor" href="#12-github-开源项目源码安装" aria-label="链接到此标题">#</a></h2>
+<p>如果需要 <code>git clone</code>，源码推荐放在 <code>/usr/local/src/</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cd /usr/local/src
+sudo git clone https://github.com/example/example.git
+</code></pre></div>
+<p>最终得到 <code>/usr/local/src/example/</code>。</p>
+<p>不过开发、修改源码时，更推荐放到普通用户目录，例如 <code>~/src/example</code> 或 <code>~/Projects/example</code>，原因是普通用户操作更方便。因此可以区分：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">只是为了编译安装：
+    /usr/local/src/
+
+需要自己开发：
+    ~/Projects/
+</code></pre></div><h2 id="13-c-c-项目">13. C / C++ 项目<a class="heading-anchor" href="#13-c-c-项目" aria-label="链接到此标题">#</a></h2>
+<p>传统项目可能使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">./configure
+make
+sudo make install
+</code></pre></div>
+<p>默认通常安装到 <code>/usr/local/</code>，例如 <code>/usr/local/bin/</code>、<code>/usr/local/lib/</code>、<code>/usr/local/include/</code>、<code>/usr/local/share/</code>，这是合理的。如果可以指定 PREFIX：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">./configure --prefix=/usr/local
+make
+sudo make install
+</code></pre></div>
+<p>CMake 项目通常：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=/usr/local
+
+cmake --build build
+
+sudo cmake --install build
+</code></pre></div><h2 id="14-go-项目">14. Go 项目<a class="heading-anchor" href="#14-go-项目" aria-label="链接到此标题">#</a></h2>
+<p>如果只是自己编译：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">git clone &lt;repo&gt;
+cd &lt;repo&gt;
+
+go build
+</code></pre></div>
+<p>得到 <code>example</code> 后：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo install -m 755 example /usr/local/bin/example
+</code></pre></div>
+<p>如果程序还有 <code>assets</code>、<code>templates</code>、<code>web</code> 等资源，则推荐安装到 <code>/opt/example/</code>，再创建 <code>/usr/local/bin/example</code> 软链接。</p>
+<h2 id="15-rust-项目">15. Rust 项目<a class="heading-anchor" href="#15-rust-项目" aria-label="链接到此标题">#</a></h2>
+<p>通常：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cargo build --release
+</code></pre></div>
+<p>最终产物在 <code>target/release/example</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo install -m 755 \
+  target/release/example \
+  /usr/local/bin/example
+</code></pre></div>
+<p>如果应用包含多个组件，同样使用 <code>/opt/example/</code>。</p>
+<h2 id="16-nodejs-开源项目">16. Node.js 开源项目<a class="heading-anchor" href="#16-nodejs-开源项目" aria-label="链接到此标题">#</a></h2>
+<p>Node 项目通常不能简单地只复制 <code>index.js</code>，因为还存在 <code>package.json</code>、<code>node_modules</code>、<code>dist</code> 与配置。服务器部署推荐：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/example/
+├── package.json
+├── pnpm-lock.yaml
+├── dist/
+└── node_modules/
+</code></pre></div>
+<p>启动：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">node /opt/example/dist/index.js
+</code></pre></div>
+<p>systemd：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">ExecStart=/usr/bin/node /opt/example/dist/index.js
+</code></pre></div>
+<p>如果项目提供全局 CLI，则也可能使用 <code>npm install -g</code>，这种情况下交给 npm 管理。</p>
+<h2 id="17-python-项目">17. Python 项目<a class="heading-anchor" href="#17-python-项目" aria-label="链接到此标题">#</a></h2>
+<p>不推荐 <code>sudo pip install ...</code> 直接污染系统 Python。服务器应用推荐：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/example/
+├── .venv/
+├── src/
+└── ...
+</code></pre></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /opt/example
+sudo chown $USER:$USER /opt/example
+
+cd /opt/example
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install ...
+</code></pre></div>
+<p>systemd 中使用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">ExecStart=/opt/example/.venv/bin/python /opt/example/main.py
+</code></pre></div><h2 id="18-配置文件统一放-etc">18. 配置文件统一放 <code>/etc</code><a class="heading-anchor" href="#18-配置文件统一放-etc" aria-label="链接到此标题">#</a></h2>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/mihomo/config.yaml
+/etc/easytier/config.toml
+/etc/frp/frps.toml
+/etc/frp/frpc.toml
+</code></pre></div>
+<p>不要把长期运行的服务器配置散落在 <code>/root/</code>、<code>~/Downloads/</code>、项目源码目录或 <code>/tmp/</code>。标准结构是 <code>/etc/&lt;app&gt;/</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /etc/mihomo
+sudo nano /etc/mihomo/config.yaml
+</code></pre></div><h2 id="19-为什么配置和程序要分离">19. 为什么配置和程序要分离<a class="heading-anchor" href="#19-为什么配置和程序要分离" aria-label="链接到此标题">#</a></h2>
+<p>不要把 <code>/opt/mihomo/config.yaml</code> 作为默认方案，更推荐：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">程序：
+/opt/mihomo/
+
+配置：
+/etc/mihomo/
+
+数据：
+/var/lib/mihomo/
+</code></pre></div>
+<p>这样升级时即使 <code>rm -rf /opt/mihomo</code>，也不会删除配置。例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">旧：
+/opt/mihomo/1.19/
+
+新：
+/opt/mihomo/1.20/
+
+配置始终：
+/etc/mihomo/config.yaml
+</code></pre></div>
+<p>升级非常简单。</p>
+<h2 id="20-持久化数据放-varlib">20. 持久化数据放 <code>/var/lib</code><a class="heading-anchor" href="#20-持久化数据放-varlib" aria-label="链接到此标题">#</a></h2>
+<p>程序产生的重要运行数据，例如数据库、状态文件、节点数据、索引、内部持久化信息，应该放 <code>/var/lib/&lt;app&gt;/</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/var/lib/example/
+</code></pre></div>
+<p>和配置文件不同：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/example/
+    = 管理员提供给程序的配置
+
+/var/lib/example/
+    = 程序自己产生并维护的数据
+</code></pre></div><h2 id="21-日志放-varlog">21. 日志放 <code>/var/log</code><a class="heading-anchor" href="#21-日志放-varlog" aria-label="链接到此标题">#</a></h2>
+<p>传统日志文件放在 <code>/var/log/&lt;app&gt;/</code>，例如 <code>/var/log/mihomo/mihomo.log</code>。不过使用 systemd 时，更推荐直接输出到 <code>stdout</code> / <code>stderr</code>，让 <code>journald</code> 统一管理：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">journalctl -u mihomo
+</code></pre></div>
+<p>实时查看：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">journalctl -u mihomo -f
+</code></pre></div>
+<p>因此很多现代服务不需要自己创建 <code>/var/log/mihomo/</code>。</p>
+<h2 id="22-systemd-服务应该放在哪里">22. systemd 服务应该放在哪里<a class="heading-anchor" href="#22-systemd-服务应该放在哪里" aria-label="链接到此标题">#</a></h2>
+<p>这是一个非常容易混淆的地方。软件包安装的 systemd 服务可能位于 <code>/usr/lib/systemd/system/</code>，或者某些发行版的 <code>/lib/systemd/system/</code>。</p>
+<blockquote>
+<p><strong>注意</strong>：管理员自己创建的服务应该放 <code>/etc/systemd/system/</code>，不要手动修改 <code>/usr/lib/systemd/system/</code> 里面的软件包文件。</p>
+</blockquote>
+<p>例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/etc/systemd/system/mihomo.service
+</code></pre></div><h2 id="23-systemd-服务模板">23. systemd 服务模板<a class="heading-anchor" href="#23-systemd-服务模板" aria-label="链接到此标题">#</a></h2>
+<p>例如程序 <code>/opt/example/example</code>、配置 <code>/etc/example/config.yaml</code>，创建 <code>/etc/systemd/system/example.service</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo nano /etc/systemd/system/example.service
+</code></pre></div>
+<p>内容：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">[Unit]
+Description=Example Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+ExecStart=/opt/example/example \
+    -c /etc/example/config.yaml
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+</code></pre></div>
+<p>加载、启动与开机自启：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl start example
+sudo systemctl enable example
+</code></pre></div>
+<p>或者一次性：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl enable --now example
+</code></pre></div>
+<p>查看状态与日志：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">systemctl status example
+
+journalctl -u example -f
+</code></pre></div>
+<p>长期运行的服务还可以加入一组最小加固项：<code>WorkingDirectory</code>、<code>UMask=0077</code>、<code>NoNewPrivileges=true</code>、<code>PrivateTmp=true</code>、<code>ProtectSystem=strict</code>、<code>ProtectHome=true</code>、<code>ReadWritePaths=/var/lib/&lt;app&gt;</code>，以及用 <code>RuntimeDirectory=&lt;app&gt;</code> 自动创建 <code>/run/&lt;app&gt;/</code>。其中 <code>ProtectSystem=strict</code> 会把整个文件系统挂为只读，必须同时用 <code>ReadWritePaths</code> 放开程序真正需要写入的目录，否则服务会以权限错误反复重启。</p>
+<h2 id="24-建议创建独立系统用户">24. 建议创建独立系统用户<a class="heading-anchor" href="#24-建议创建独立系统用户" aria-label="链接到此标题">#</a></h2>
+<p>长期运行的 daemon 不推荐直接使用 <code>root</code>，可以：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo useradd \
+  --system \
+  --no-create-home \
+  --shell /usr/sbin/nologin \
+  example
+</code></pre></div>
+<p>然后：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /var/lib/example
+sudo chown -R example:example /var/lib/example
+</code></pre></div>
+<p>systemd：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">[Service]
+
+User=example
+Group=example
+
+ExecStart=/opt/example/example \
+    -c /etc/example/config.yaml
+</code></pre></div>
+<p>这样即使程序存在漏洞，也不会直接获得 root 权限。配置目录也需要相应授权：如果配置含密钥而收紧到 <code>0600</code>，应把 <code>/etc/&lt;app&gt;/</code> 改为服务账号所有并保持 <code>0700</code>，例如 <code>sudo chown -R example:example /etc/example &amp;&amp; sudo chmod 700 /etc/example</code>；否则服务会以“配置文件不可读”启动失败。</p>
+<h2 id="25-标准服务器软件目录结构">25. 标准服务器软件目录结构<a class="heading-anchor" href="#25-标准服务器软件目录结构" aria-label="链接到此标题">#</a></h2>
+<p>一个比较完整的软件可以采用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/example/
+├── 1.0.0/
+│   ├── bin/
+│   ├── lib/
+│   └── resources/
+│
+└── current -&gt; 1.0.0
+
+/etc/example/
+└── config.yaml
+
+/var/lib/example/
+
+/var/cache/example/
+
+/usr/local/bin/example
+    -&gt; /opt/example/current/bin/example
+
+/etc/systemd/system/example.service
+</code></pre></div>
+<p>运行关系：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">systemd
+   │
+   ▼
+/usr/local/bin/example
+   │
+   ▼
+/opt/example/current/bin/example
+   │
+   ├── config → /etc/example/config.yaml
+   │
+   └── data   → /var/lib/example/
+</code></pre></div>
+<p>这是一种非常适合长期服务器维护的结构。</p>
+<h2 id="26-简单软件不需要过度设计">26. 简单软件不需要过度设计<a class="heading-anchor" href="#26-简单软件不需要过度设计" aria-label="链接到此标题">#</a></h2>
+<p>如果一个软件真的只有一个 10 MB 的静态二进制文件，那么 <code>/usr/local/bin/example</code> 完全足够，没必要创建 <code>/opt/example/</code>。所以判断原则是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">单个独立二进制
+        ↓
+/usr/local/bin
+
+
+多个程序/资源/库
+        ↓
+/opt/&lt;app&gt;
+        +
+/usr/local/bin/&lt;command&gt; → 软链接
+</code></pre></div><h2 id="27-用户级安装">27. 用户级安装<a class="heading-anchor" href="#27-用户级安装" aria-label="链接到此标题">#</a></h2>
+<p>如果软件只有自己使用、不需要 root、不作为系统服务，可以完全不使用 <code>/opt</code>。例如：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">~/.local/bin/example
+</code></pre></div>
+<p>确保 <code>~/.local/bin</code> 存在于 <code>$PATH</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">echo $PATH
+</code></pre></div>
+<p>用户配置、数据与缓存分别是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">~/.config/example/config.yaml
+
+~/.local/share/example/
+
+~/.cache/example/
+</code></pre></div>
+<p>形成：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">~/.local/bin/example
+
+~/.config/example/config.yaml
+
+~/.local/share/example/
+
+~/.cache/example/
+</code></pre></div><h2 id="28-软件升级标准流程">28. 软件升级标准流程<a class="heading-anchor" href="#28-软件升级标准流程" aria-label="链接到此标题">#</a></h2>
+<p>假设 <code>/opt/example/1.0.0</code> 升级到 <code>1.1.0</code>，下载 <code>/tmp/example-1.1.0.tar.gz</code>，解压并安装到 <code>/opt/example/1.1.0/</code>，然后：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo ln -sfn \
+  /opt/example/1.1.0 \
+  /opt/example/current
+</code></pre></div>
+<p>重启与验证：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl restart example
+
+example --version
+</code></pre></div>
+<p>如果出现问题，只需要：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo ln -sfn \
+  /opt/example/1.0.0 \
+  /opt/example/current
+
+sudo systemctl restart example
+</code></pre></div>
+<p>即可回滚。</p>
+<h2 id="29-软件卸载标准流程">29. 软件卸载标准流程<a class="heading-anchor" href="#29-软件卸载标准流程" aria-label="链接到此标题">#</a></h2>
+<p>手动安装的软件通常不存在 <code>apt remove</code>，所以良好的目录结构尤其重要。</p>
+<p>如果软件采用 <code>/opt/example/</code>、<code>/etc/example/</code>、<code>/var/lib/example/</code>、<code>/usr/local/bin/example</code>、<code>/etc/systemd/system/example.service</code> 的布局，卸载顺序是：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl disable --now example
+</code></pre></div>
+<p>删除 systemd：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo rm /etc/systemd/system/example.service
+sudo systemctl daemon-reload
+</code></pre></div>
+<p>删除程序与命令：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo rm -rf /opt/example
+sudo rm /usr/local/bin/example
+</code></pre></div>
+<p>如果确认不再保留配置与数据：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo rm -rf /etc/example
+sudo rm -rf /var/lib/example
+</code></pre></div>
+<p>这样不会留下大量未知文件。</p>
+<h2 id="30-各种安装来源的推荐方式">30. 各种安装来源的推荐方式<a class="heading-anchor" href="#30-各种安装来源的推荐方式" aria-label="链接到此标题">#</a></h2><table><thead><tr><th>软件形式</th><th>推荐安装方式</th></tr></thead><tbody>
+<tr><td>apt 官方仓库</td><td><code>apt install</code></td></tr>
+<tr><td>官方 <code>.deb</code></td><td><code>apt install ./xxx.deb</code></td></tr>
+<tr><td>官方 <code>.rpm</code></td><td><code>dnf install ./xxx.rpm</code></td></tr>
+<tr><td>单个静态二进制</td><td><code>/usr/local/bin</code></td></tr>
+<tr><td>多文件 Release</td><td><code>/opt/&lt;app&gt;</code> + <code>/usr/local/bin</code> 软链接</td></tr>
+<tr><td>GitHub Release</td><td><code>/opt</code> 或 <code>/usr/local/bin</code></td></tr>
+<tr><td>C/C++ 源码</td><td><code>/usr/local/src</code> → <code>/usr/local</code></td></tr>
+<tr><td>Go/Rust 单文件编译结果</td><td><code>/usr/local/bin</code></td></tr>
+<tr><td>Node 服务项目</td><td><code>/opt/&lt;app&gt;</code></td></tr>
+<tr><td>Python 服务项目</td><td><code>/opt/&lt;app&gt;</code> + venv</td></tr>
+<tr><td>自定义配置</td><td><code>/etc/&lt;app&gt;</code></td></tr>
+<tr><td>systemd 服务</td><td><code>/etc/systemd/system</code></td></tr>
+</tbody></table>
+<h2 id="31-推荐的优先级">31. 推荐的优先级<a class="heading-anchor" href="#31-推荐的优先级" aria-label="链接到此标题">#</a></h2>
+<p>安装一个 Linux 软件时，可以按照下面顺序判断：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">① 官方 apt / dnf 仓库？
+        │
+        └─ 是 → 使用包管理器
+        │
+        ▼
+② 官方 .deb / .rpm？
+        │
+        └─ 是 → 使用 apt / dnf 安装
+        │
+        ▼
+③ 官方预编译 Release？
+        │
+        ├─ 单文件 → /usr/local/bin
+        │
+        └─ 多文件 → /opt/&lt;app&gt;
+        │
+        ▼
+④ 只有源码？
+        │
+        └─ 编译 → 安装到 /usr/local 或 /opt
+</code></pre></div>
+<p>通常的优先级是：</p>
+<blockquote>
+<p><strong>提示</strong>：官方软件包 &gt; 官方预编译二进制 &gt; 自己编译源码。没有必要时，不优先选择源码编译。</p>
+</blockquote>
+<h2 id="32-推荐的统一安装模板">32. 推荐的统一安装模板<a class="heading-anchor" href="#32-推荐的统一安装模板" aria-label="链接到此标题">#</a></h2>
+<p>对于以后安装的大多数 GitHub 服务型程序，可以统一采用：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text"># 程序
+/opt/&lt;app&gt;/
+
+# CLI 入口
+/usr/local/bin/&lt;app&gt;
+    -&gt; /opt/&lt;app&gt;/&lt;app&gt;
+
+# 配置
+/etc/&lt;app&gt;/
+
+# 数据
+/var/lib/&lt;app&gt;/
+
+# systemd
+/etc/systemd/system/&lt;app&gt;.service
+</code></pre></div>
+<p>如果需要版本管理：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/opt/&lt;app&gt;/
+├── 1.0.0/
+├── 1.1.0/
+└── current -&gt; 1.1.0
+
+/usr/local/bin/&lt;app&gt;
+    -&gt; /opt/&lt;app&gt;/current/&lt;app&gt;
+</code></pre></div>
+<p>这是比较推荐的服务器部署模式。</p>
+<h2 id="33-一个完整示例">33. 一个完整示例<a class="heading-anchor" href="#33-一个完整示例" aria-label="链接到此标题">#</a></h2>
+<p>假设安装 <code>myapp-linux-amd64.tar.gz</code>。解压与安装：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cd /tmp
+
+tar -xzf myapp-linux-amd64.tar.gz
+
+sudo mkdir -p /opt/myapp/1.0.0
+
+sudo cp -a myapp/. \
+  /opt/myapp/1.0.0/
+</code></pre></div>
+<p>建立版本链接与命令：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo ln -s \
+  /opt/myapp/1.0.0 \
+  /opt/myapp/current
+
+sudo ln -s \
+  /opt/myapp/current/myapp \
+  /usr/local/bin/myapp
+</code></pre></div>
+<p>建立配置与数据目录：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo mkdir -p /etc/myapp
+sudo nano /etc/myapp/config.yaml
+
+sudo mkdir -p /var/lib/myapp
+</code></pre></div>
+<p>建立 systemd：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo nano /etc/systemd/system/myapp.service
+</code></pre></div><div class="code-block"><div class="code-header"><span class="code-lang">ini</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-ini">[Unit]
+Description=MyApp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+ExecStart=/usr/local/bin/myapp \
+    -c /etc/myapp/config.yaml
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+</code></pre></div>
+<p>加载、启动与检查：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now myapp
+
+systemctl status myapp
+
+journalctl -u myapp -f
+</code></pre></div>
+<p>最终结构：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">/
+├── opt/
+│   └── myapp/
+│       ├── 1.0.0/
+│       │   └── myapp
+│       └── current -&gt; 1.0.0
+│
+├── usr/
+│   └── local/
+│       └── bin/
+│           └── myapp
+│               -&gt; /opt/myapp/current/myapp
+│
+├── etc/
+│   ├── myapp/
+│   │   └── config.yaml
+│   │
+│   └── systemd/
+│       └── system/
+│           └── myapp.service
+│
+└── var/
+    └── lib/
+        └── myapp/
+</code></pre></div><h2 id="34-最终速查表">34. 最终速查表<a class="heading-anchor" href="#34-最终速查表" aria-label="链接到此标题">#</a></h2>
+<p>记不住所有 Linux 目录时，只需要记住下面这几条：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">安装软件：
+
+单文件：
+/usr/local/bin/&lt;app&gt;
+
+完整第三方软件：
+/opt/&lt;app&gt;
+
+源码：
+/usr/local/src/&lt;app&gt;
+
+
+配置：
+
+/etc/&lt;app&gt;
+
+
+数据：
+
+/var/lib/&lt;app&gt;
+
+
+日志：
+
+journalctl
+
+或：
+
+/var/log/&lt;app&gt;
+
+
+systemd：
+
+/etc/systemd/system/&lt;app&gt;.service
+</code></pre></div>
+<p>一句话总结：</p>
+<blockquote>
+<p><strong>提示</strong>：<code>/opt</code> 放软件本体，<code>/usr/local/bin</code> 提供命令入口，<code>/etc</code> 放配置，<code>/var</code> 放运行数据，<code>/etc/systemd/system</code> 管理常驻服务。</p>
+</blockquote>
+<p>对于以后手动部署的 Mihomo、EasyTier、FRP、自建 Bot、Agent 服务等程序，都可以优先套用这一套目录规范。</p>
+<h2 id="相关文章">相关文章<a class="heading-anchor" href="#相关文章" aria-label="链接到此标题">#</a></h2>
+<ul>
+<li><a href="/blog/linux-easytier-systemd/">Linux 上配置 EasyTier 并设置 systemd 常驻</a></li>
+</ul>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="linux-manual-software-install-paths" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/linux-easytier-systemd/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">Linux 上配置 EasyTier 并设置 systemd 常驻</span>
+  </a>
+  <a class="nav-card next" href="/blog/symlink-mac-linux/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">软链接及相关语法（Mac/Linux）</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#1-总体目录规范" title="1. 总体目录规范">1. 总体目录规范</a></li>
+      <li><a href="#2-最重要的路径选择原则" title="2. 最重要的路径选择原则">2. 最重要的路径选择原则</a></li>
+      <li><a href="#3-为什么不推荐直接使用-usrbin" title="3. 为什么不推荐直接使用 /usr/bin">3. 为什么不推荐直接使用 /usr/bin</a></li>
+      <li><a href="#4-usrlocalbin-和-opt-如何选择" title="4. /usr/local/bin 和 /opt 如何选择">4. /usr/local/bin 和 /opt 如何选择</a></li>
+      <li class="toc-h3"><a href="#情况-a只有一个独立二进制文件" title="情况 A：只有一个独立二进制文件">情况 A：只有一个独立二进制文件</a></li>
+      <li><a href="#5-情况-b软件包含多个文件" title="5. 情况 B：软件包含多个文件">5. 情况 B：软件包含多个文件</a></li>
+      <li><a href="#6-推荐使用版本目录" title="6. 推荐使用版本目录">6. 推荐使用版本目录</a></li>
+      <li><a href="#7-下载的压缩包放在哪里" title="7. 下载的压缩包放在哪里">7. 下载的压缩包放在哪里</a></li>
+      <li><a href="#8-github-release-二进制安装标准流程" title="8. GitHub Release 二进制安装标准流程">8. GitHub Release 二进制安装标准流程</a></li>
+      <li class="toc-h3"><a href="#①-创建临时目录" title="① 创建临时目录">① 创建临时目录</a></li>
+      <li class="toc-h3"><a href="#②-下载-release" title="② 下载 Release">② 下载 Release</a></li>
+      <li class="toc-h3"><a href="#③-解压" title="③ 解压">③ 解压</a></li>
+      <li class="toc-h3"><a href="#④-检查内容" title="④ 检查内容">④ 检查内容</a></li>
+      <li class="toc-h3"><a href="#⑤-单文件程序" title="⑤ 单文件程序">⑤ 单文件程序</a></li>
+      <li class="toc-h3"><a href="#⑥-多文件程序" title="⑥ 多文件程序">⑥ 多文件程序</a></li>
+      <li class="toc-h3"><a href="#⑦-验证" title="⑦ 验证">⑦ 验证</a></li>
+      <li><a href="#9-deb-安装包" title="9. .deb 安装包">9. .deb 安装包</a></li>
+      <li><a href="#10-rpm-安装包" title="10. .rpm 安装包">10. .rpm 安装包</a></li>
+      <li><a href="#11-targz-不一定等于安装包" title="11. .tar.gz 不一定等于“安装包”">11. .tar.gz 不一定等于“安装包”</a></li>
+      <li><a href="#12-github-开源项目源码安装" title="12. GitHub 开源项目源码安装">12. GitHub 开源项目源码安装</a></li>
+      <li><a href="#13-c-c-项目" title="13. C / C++ 项目">13. C / C++ 项目</a></li>
+      <li><a href="#14-go-项目" title="14. Go 项目">14. Go 项目</a></li>
+      <li><a href="#15-rust-项目" title="15. Rust 项目">15. Rust 项目</a></li>
+      <li><a href="#16-nodejs-开源项目" title="16. Node.js 开源项目">16. Node.js 开源项目</a></li>
+      <li><a href="#17-python-项目" title="17. Python 项目">17. Python 项目</a></li>
+      <li><a href="#18-配置文件统一放-etc" title="18. 配置文件统一放 /etc">18. 配置文件统一放 /etc</a></li>
+      <li><a href="#19-为什么配置和程序要分离" title="19. 为什么配置和程序要分离">19. 为什么配置和程序要分离</a></li>
+      <li><a href="#20-持久化数据放-varlib" title="20. 持久化数据放 /var/lib">20. 持久化数据放 /var/lib</a></li>
+      <li><a href="#21-日志放-varlog" title="21. 日志放 /var/log">21. 日志放 /var/log</a></li>
+      <li><a href="#22-systemd-服务应该放在哪里" title="22. systemd 服务应该放在哪里">22. systemd 服务应该放在哪里</a></li>
+      <li><a href="#23-systemd-服务模板" title="23. systemd 服务模板">23. systemd 服务模板</a></li>
+      <li><a href="#24-建议创建独立系统用户" title="24. 建议创建独立系统用户">24. 建议创建独立系统用户</a></li>
+      <li><a href="#25-标准服务器软件目录结构" title="25. 标准服务器软件目录结构">25. 标准服务器软件目录结构</a></li>
+      <li><a href="#26-简单软件不需要过度设计" title="26. 简单软件不需要过度设计">26. 简单软件不需要过度设计</a></li>
+      <li><a href="#27-用户级安装" title="27. 用户级安装">27. 用户级安装</a></li>
+      <li><a href="#28-软件升级标准流程" title="28. 软件升级标准流程">28. 软件升级标准流程</a></li>
+      <li><a href="#29-软件卸载标准流程" title="29. 软件卸载标准流程">29. 软件卸载标准流程</a></li>
+      <li><a href="#30-各种安装来源的推荐方式" title="30. 各种安装来源的推荐方式">30. 各种安装来源的推荐方式</a></li>
+      <li><a href="#31-推荐的优先级" title="31. 推荐的优先级">31. 推荐的优先级</a></li>
+      <li><a href="#32-推荐的统一安装模板" title="32. 推荐的统一安装模板">32. 推荐的统一安装模板</a></li>
+      <li><a href="#33-一个完整示例" title="33. 一个完整示例">33. 一个完整示例</a></li>
+      <li><a href="#34-最终速查表" title="34. 最终速查表">34. 最终速查表</a></li>
+      <li><a href="#相关文章" title="相关文章">相关文章</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>macOS 上按需运行 EasyTier 的最小安装与配置 | 玉白de博客站</title>
+  <meta name="description" content="在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>macOS 上按需运行 EasyTier 的最小安装与配置</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-09-22">2026-09-22</time>
+          <span>·</span>
+          <span>约 7 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/macOS/">#macOS</a><a class="article-tag" href="/tags/EasyTier/">#EasyTier</a><a class="article-tag" href="/tags/%E7%BB%84%E7%BD%91/">#组网</a><a class="article-tag" href="/tags/%E5%91%BD%E4%BB%A4%E8%A1%8C/">#命令行</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#一解除-gatekeeper-警告">一、解除 Gatekeeper 警告</a></li>
+    <li><a href="#二最小安装布局">二、最小安装布局</a></li>
+    <li><a href="#三配置加入网络">三、配置加入网络</a></li>
+    <li class="toc-h3"><a href="#dhcp-还是固定地址">DHCP 还是固定地址</a></li>
+    <li><a href="#四启动与退出">四、启动与退出</a></li>
+    <li><a href="#五查看状态">五、查看状态</a></li>
+    <li><a href="#六和服务器端的差异">六、和服务器端的差异</a></li>
+    <li><a href="#待确认">待确认</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<p>Mac 通常只是偶尔需要加入 EasyTier 虚拟网络，更接近“临时开一下”，而不是长期在线的服务节点。因此这里不安装 GUI、不配置 LaunchDaemon，也不让 EasyTier 开机自启：需要组网时手动启动，用完 Ctrl + C 退出。</p>
+<p>服务器端常驻部署见 <a href="/blog/linux-easytier-systemd/">Linux 上配置 EasyTier 并设置 systemd 常驻</a>；如果同时使用 Stash，可继续参考 <a href="/blog/macos-easytier-stash-interface-binding/">macOS 上 EasyTier 与 Stash 共存的网卡绑定配置</a>。本篇只处理 macOS 客户端的安装位置、配置文件与启动方式。</p>
+<h2 id="一解除-gatekeeper-警告">一、解除 Gatekeeper 警告<a class="heading-anchor" href="#一解除-gatekeeper-警告" aria-label="链接到此标题">#</a></h2>
+<p>首次直接运行从 GitHub Release 下载的 <code>easytier-core</code>，macOS 会弹窗提示：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">Apple 无法验证 “easytier-core” 是否包含可能危害 Mac 安全或泄露隐私的恶意软件。
+</code></pre></div>
+<p>这不是 EasyTier 运行出错，而是二进制没有经过 Apple 签名与公证，并且下载后带有 <code>com.apple.quarantine</code> 隔离属性。</p>
+<p>确认压缩包来自 EasyTier 官方 Release 后，移除该文件的隔离标记即可：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">chmod +x easytier-core
+xattr -d com.apple.quarantine easytier-core
+</code></pre></div>
+<p>如果解压目录里的 <code>easytier-core</code>、<code>easytier-cli</code>、<code>easytier-web</code> 都会用到，可以整目录一起处理：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">xattr -dr com.apple.quarantine ~/Downloads/easytier-macos-aarch64
+</code></pre></div>
+<p>也可以在「系统设置 → 隐私与安全性」中对被拦截的程序点击「仍要打开」。不要为了一个命令行工具去全局关闭 Gatekeeper：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo spctl --master-disable
+</code></pre></div>
+<p>只对 EasyTier 自己的二进制解除隔离就够了。</p>
+<h2 id="二最小安装布局">二、最小安装布局<a class="heading-anchor" href="#二最小安装布局" aria-label="链接到此标题">#</a></h2>
+<p>不写系统服务，也不往 <code>/usr/local/bin</code> 复制，只在用户目录下放两样东西：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-text">~/.local/bin/
+├── easytier-core
+└── easytier-cli
+
+~/.config/easytier/
+└── config.toml
+</code></pre></div>
+<p><code>easytier-core</code> 负责拉起虚拟网络，<code>easytier-cli</code> 用于查看节点、邻居与路由状态。可执行文件与配置文件分开存放，升级时只替换 <code>~/.local/bin</code> 下的二进制，配置不受影响。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">mkdir -p ~/.local/bin
+mkdir -p ~/.config/easytier
+
+cp easytier-core ~/.local/bin/
+cp easytier-cli ~/.local/bin/
+
+chmod +x ~/.local/bin/easytier-core
+chmod +x ~/.local/bin/easytier-cli
+
+xattr -d com.apple.quarantine ~/.local/bin/easytier-core 2&gt;/dev/null
+xattr -d com.apple.quarantine ~/.local/bin/easytier-cli 2&gt;/dev/null
+</code></pre></div>
+<p>确认 <code>~/.local/bin</code> 在 PATH 中：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">echo $PATH
+</code></pre></div>
+<p>若没有，在 <code>~/.zshrc</code> 中追加一行：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">export PATH="$HOME/.local/bin:$PATH"
+</code></pre></div>
+<p>重新加载后验证：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">source ~/.zshrc
+easytier-core --version
+</code></pre></div>
+<p>安装到这里就结束了：没有开机启动项，也没有后台进程。</p>
+<h2 id="三配置加入网络">三、配置加入网络<a class="heading-anchor" href="#三配置加入网络" aria-label="链接到此标题">#</a></h2>
+<p>把网络身份和入口节点写在 <code>~/.config/easytier/config.toml</code> 里，说清三件事即可：加入哪个虚拟网络、使用什么密钥、先连接哪个节点。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">toml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-toml">instance_name = "macbook"
+hostname = "macbook"
+dhcp = true
+
+[network_identity]
+network_name = "yubai-net"
+network_secret = "your-secret"
+
+[[peer]]
+uri = "tcp://1.2.3.4:11010"
+</code></pre></div>
+<ul>
+<li><code>network_name</code> 与 <code>network_secret</code> 必须与公网入口节点上的配置完全一致，否则无法加入同一个虚拟网络；</li>
+<li><code>[[peer]]</code> 填公网入口节点的地址，服务器若同时监听 UDP，可以再补一条 <code>uri = "udp://1.2.3.4:11010"</code>；</li>
+<li><code>dhcp = true</code> 表示虚拟地址由 EasyTier 自动分配。</li>
+</ul>
+<p>配置文件里含有网络密码，属于私有信息：只保存在本机 <code>~/.config/easytier/</code>，不进入仓库，也不写进任何公开笔记。</p>
+<h3 id="dhcp-还是固定地址">DHCP 还是固定地址<a class="heading-anchor" href="#dhcp-还是固定地址" aria-label="链接到此标题">#</a></h3>
+<p>先跑通连通性时可以先用 DHCP。EasyTier 官方文档说明，DHCP 模式默认从 <code>10.126.126.0/24</code> 网段分配地址，也可以用 <code>-i 10.11.11.0/24</code> 指定其他网段；官方 README 里「无共享节点」的示例则是手工写 <code>-i 10.144.144.1</code>，落在 <code>10.144.144.0/24</code>。也就是说官方示例本身用了两套网段：DHCP 默认 <code>10.126.126.0/24</code>，手工示例 <code>10.144.144.0/24</code>。</p>
+<p>如果要让 Mac 每次加入都拿到同一个地址，去掉 <code>dhcp</code> 那一行，改为显式声明：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">toml</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-toml">instance_name = "macbook"
+hostname = "macbook"
+ipv4 = "10.88.0.2/24"
+
+[network_identity]
+network_name = "yubai-net"
+network_secret = "your-secret"
+
+[[peer]]
+uri = "tcp://1.2.3.4:11010"
+</code></pre></div>
+<p>固定地址对经常需要 ssh、或者要访问固定服务的设备更方便。以下示例沿用 <code>10.88.0.0/24</code> 规划（自定义部署规划，并非 EasyTier 默认网段）：</p>
+<table><thead><tr><th>虚拟地址</th><th>设备</th></tr></thead><tbody>
+<tr><td>10.88.0.1</td><td>公网 VPS（入口与中继）</td></tr>
+<tr><td>10.88.0.2</td><td>MacBook</td></tr>
+<tr><td>10.88.0.3</td><td>GPU / 课题组服务器</td></tr>
+<tr><td>10.88.0.4</td><td>Windows</td></tr>
+<tr><td>10.88.0.5</td><td>NAS</td></tr>
+</tbody></table>
+<p>实际使用哪一段地址以部署时的规划为准，但不要与本机真实局域网的网段冲突。</p>
+<h2 id="四启动与退出">四、启动与退出<a class="heading-anchor" href="#四启动与退出" aria-label="链接到此标题">#</a></h2>
+<p>启动需要管理员权限，因为 EasyTier 要创建虚拟网卡：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">sudo easytier-core -c ~/.config/easytier/config.toml
+</code></pre></div>
+<p>终端保持前台运行就表示处于组网状态，虚拟网络随进程存在。不用时按 Ctrl + C，进程退出，虚拟网卡一并消失。</p>
+<p>如果不想每次都敲路径，可以在 <code>~/.zshrc</code> 里加一个函数：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">et() {
+    sudo easytier-core -c "$HOME/.config/easytier/config.toml"
+}
+</code></pre></div>
+<p>重新加载以后，加入网络只需要一条命令：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">source ~/.zshrc
+et
+</code></pre></div>
+<p>整体节奏是：需要组网 → 打开终端 → <code>et</code> → 用完 Ctrl + C。</p>
+<h2 id="五查看状态">五、查看状态<a class="heading-anchor" href="#五查看状态" aria-label="链接到此标题">#</a></h2>
+<p>另开一个终端，用 <code>easytier-cli</code> 检查当前状态：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-bash">easytier-cli node    # 本节点信息与虚拟 IP
+easytier-cli peer    # 已连接的邻居节点
+easytier-cli route   # 路由表
+</code></pre></div><h2 id="六和服务器端的差异">六、和服务器端的差异<a class="heading-anchor" href="#六和服务器端的差异" aria-label="链接到此标题">#</a></h2>
+<p>同一套软件在两类设备上的用法并不相同：</p>
+<table><thead><tr><th>维度</th><th>公网服务器</th><th>macOS 客户端</th></tr></thead><tbody>
+<tr><td>运行方式</td><td>systemd 常驻</td><td>手动前台启动</td></tr>
+<tr><td>生命周期</td><td>随系统启动</td><td>按需启动，Ctrl + C 结束</td></tr>
+<tr><td>配置文件</td><td><code>/etc/easytier/easytier.toml</code></td><td><code>~/.config/easytier/config.toml</code></td></tr>
+<tr><td>二进制位置</td><td><code>/opt/easytier</code> 加 <code>/usr/local/bin</code> 软链</td><td><code>~/.local/bin</code></td></tr>
+<tr><td>主要作用</td><td>入口、节点发现、保底中继</td><td>临时加入网络访问其他节点</td></tr>
+</tbody></table>
+<p>服务器端适合 systemd 托管，是因为它要长期提供入口与中继；Mac 只是客户端，按需启动更省事，也不用在闲置时多出一张常驻虚拟网卡。</p>
+<h2 id="待确认">待确认<a class="heading-anchor" href="#待确认" aria-label="链接到此标题">#</a></h2>
+<ul>
+<li>EasyTier 的 TOML 字段随版本变化，落地前用 <code>easytier-core --help</code> 或官方文档核对 <code>network_identity</code>、<code>peer</code>、<code>dhcp</code> 与 <code>ipv4</code> 的当前写法；</li>
+<li><code>easytier-core --help</code> 中 <code>-d</code> 的说明写的是「默认从 10.0.0.1 开始」，与官方文档给出的 DHCP 默认网段 <code>10.126.126.0/24</code> 不一致；两者冲突时以文档和实际 <code>easytier-cli peer</code> 输出为准；</li>
+<li>如果之后出现需要长期从其他设备访问这台 Mac 的场景，再评估是否改成 launchd 常驻。</li>
+</ul>
+<hr />
+<p>本篇整理自一次关于 macOS 上运行 EasyTier 的实践记录，配置结构与命令以 EasyTier 官方文档和 GitHub Release 的说明为准；官方示例网段见 <a href="https://easytier.cn/guide/network/quick-networking.html">快速组网</a>，配置文件用法见 <a href="https://easytier.cn/guide/network/config-file.html">配置文件</a>。</p>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="macos-easytier-minimal-setup" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card next" href="/blog/macos-easytier-stash-interface-binding/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">macOS 上 EasyTier 与 Stash 共存的网卡绑定配置</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#一解除-gatekeeper-警告" title="一、解除 Gatekeeper 警告">一、解除 Gatekeeper 警告</a></li>
+      <li><a href="#二最小安装布局" title="二、最小安装布局">二、最小安装布局</a></li>
+      <li><a href="#三配置加入网络" title="三、配置加入网络">三、配置加入网络</a></li>
+      <li class="toc-h3"><a href="#dhcp-还是固定地址" title="DHCP 还是固定地址">DHCP 还是固定地址</a></li>
+      <li><a href="#四启动与退出" title="四、启动与退出">四、启动与退出</a></li>
+      <li><a href="#五查看状态" title="五、查看状态">五、查看状态</a></li>
+      <li><a href="#六和服务器端的差异" title="六、和服务器端的差异">六、和服务器端的差异</a></li>
+      <li><a href="#待确认" title="待确认">待确认</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat purr interaction
+  var cat = document.getElementById('banner-cat');
+  if (cat) {
+    cat.addEventListener('click', function() {
+      cat.classList.add('happy');
+      setTimeout(function() { cat.classList.remove('happy'); }, 900);
+    });
+  }
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

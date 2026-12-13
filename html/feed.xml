@@ -34,5 +34,33 @@
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
       <description>macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。</description>
     </item>
+    <item>
+      <title>Linux 手动安装软件的标准路径与安装流程</title>
+      <link>https://yubai7063.github.io/blog/linux-manual-software-install-paths/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-manual-software-install-paths/</guid>
+      <pubDate>Fri, 25 Sep 2026 00:00:00 +0800</pubDate>
+      <description>手动安装 Linux 软件时，程序本体、配置、数据、日志与 systemd 单元各自应该放在哪个目录，以及从 Release、安装包到源码编译的统一安装流程。</description>
+    </item>
+    <item>
+      <title>Linux 上配置 EasyTier 并设置 systemd 常驻</title>
+      <link>https://yubai7063.github.io/blog/linux-easytier-systemd/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-easytier-systemd/</guid>
+      <pubDate>Fri, 25 Sep 2026 00:00:00 +0800</pubDate>
+      <description>在 Linux 上按统一目录约定安装 EasyTier，使用 systemd 设置开机自启动与后台常驻，并配置跨网络虚拟组网和子网代理。</description>
+    </item>
+    <item>
+      <title>macOS 上 EasyTier 与 Stash 共存的网卡绑定配置</title>
+      <link>https://yubai7063.github.io/blog/macos-easytier-stash-interface-binding/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/macos-easytier-stash-interface-binding/</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 +0800</pubDate>
+      <description>macOS 上同时运行 EasyTier 与 Stash 时，先用 route 查出公网出口与虚拟网卡接口，再在 Stash 覆写里用 type: direct 加 interface-name 把两类流量分别绑到指定接口。</description>
+    </item>
+    <item>
+      <title>macOS 上按需运行 EasyTier 的最小安装与配置</title>
+      <link>https://yubai7063.github.io/blog/macos-easytier-minimal-setup/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/macos-easytier-minimal-setup/</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 +0800</pubDate>
+      <description>在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。</description>
+    </item>
   </channel>
 </rss>

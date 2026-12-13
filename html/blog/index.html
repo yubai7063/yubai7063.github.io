@@ -66,22 +66,29 @@
       <main class="main-content">
 <div class="page-head">
   <h1>全部笔记</h1>
-  <span class="page-head-meta">共 4 篇 · 按时间倒序</span>
+  <span class="page-head-meta">共 8 篇 · 按时间倒序</span>
 </div>
 <div class="channel-strip" data-channel-filter="blog-feed" role="tablist" aria-label="频道筛选">
   <button type="button" class="channel-pill active" data-channel="" aria-pressed="true">推荐</button>
+  <button type="button" class="channel-pill" data-channel="EasyTier" aria-pressed="false">EasyTier<span class="pill-count">3</span></button>
+  <button type="button" class="channel-pill" data-channel="Linux" aria-pressed="false">Linux<span class="pill-count">3</span></button>
+  <button type="button" class="channel-pill" data-channel="macOS" aria-pressed="false">macOS<span class="pill-count">3</span></button>
+  <button type="button" class="channel-pill" data-channel="systemd" aria-pressed="false">systemd<span class="pill-count">2</span></button>
+  <button type="button" class="channel-pill" data-channel="命令行" aria-pressed="false">命令行<span class="pill-count">2</span></button>
+  <button type="button" class="channel-pill" data-channel="组网" aria-pressed="false">组网<span class="pill-count">2</span></button>
   <button type="button" class="channel-pill" data-channel="随笔" aria-pressed="false">随笔<span class="pill-count">2</span></button>
   <button type="button" class="channel-pill" data-channel="AI" aria-pressed="false">AI<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="Agent" aria-pressed="false">Agent<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="Git" aria-pressed="false">Git<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="Harness" aria-pressed="false">Harness<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="Linux" aria-pressed="false">Linux<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="Rust" aria-pressed="false">Rust<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="macOS" aria-pressed="false">macOS<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill" data-channel="Stash" aria-pressed="false">Stash<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="写作" aria-pressed="false">写作<span class="pill-count">1</span></button>
-  <button type="button" class="channel-pill" data-channel="命令行" aria-pressed="false">命令行<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="工程架构" aria-pressed="false">工程架构<span class="pill-count">1</span></button>
   <button type="button" class="channel-pill" data-channel="建站" aria-pressed="false">建站<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill" data-channel="开发环境" aria-pressed="false">开发环境<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill" data-channel="网络" aria-pressed="false">网络<span class="pill-count">1</span></button>
+  <button type="button" class="channel-pill" data-channel="运维" aria-pressed="false">运维<span class="pill-count">1</span></button>
 </div>
 
 <div id="blog-feed" class="waterfall-feed">
@@ -211,6 +218,138 @@
           <time class="note-date" datetime="2026-11-30">11-30</time>
         </a>
         <button type="button" class="like-btn" data-slug="symlink-mac-linux" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
+    </div>
+  </article>
+  <article class="note-card" data-tags="Linux运维systemd开发环境" data-slug="linux-manual-software-install-paths">
+    <a class="note-cover-link" href="/blog/linux-manual-software-install-paths/" aria-label="阅读：Linux 手动安装软件的标准路径与安装流程">
+      <div class="note-cover note-cover-typo theme-apricot" style="aspect-ratio: 3/4;">
+        <div class="typo-top">
+          <span class="typo-badge">#Linux</span>
+          <span class="typo-mins">17 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">/opt 放本体，/usr/local/bin 放入口，/etc 放配置，/var 放数据。</div>
+          <p class="typo-sub">手动安装 Linux 软件时，程序本体、配置、数据、日志与 systemd 单元各自应该放在哪个目录，以及从 Release、安装包到源码编译的统一安装流程。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-09-25</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/linux-manual-software-install-paths/">Linux 手动安装软件的标准路径与安装流程</a>
+      <p class="note-excerpt">手动安装 Linux 软件时，程序本体、配置、数据、日志与 systemd 单元各自应该放在哪个目录，以及从 Release、安装包到源码编译的统一安装流程。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-09-25">09-25</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="linux-manual-software-install-paths" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
+    </div>
+  </article>
+  <article class="note-card" data-tags="LinuxEasyTiersystemd组网" data-slug="linux-easytier-systemd">
+    <a class="note-cover-link" href="/blog/linux-easytier-systemd/" aria-label="阅读：Linux 上配置 EasyTier 并设置 systemd 常驻">
+      <div class="note-cover note-cover-typo theme-lavender" style="aspect-ratio: 4/5;">
+        <div class="typo-top">
+          <span class="typo-badge">#Linux</span>
+          <span class="typo-mins">7 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">/opt 放程序、/etc 放配置、systemd 管常驻，一套标准的 Linux 虚拟组网落地。</div>
+          <p class="typo-sub">在 Linux 上按统一目录约定安装 EasyTier，使用 systemd 设置开机自启动与后台常驻，并配置跨网络虚拟组网和子网代理。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-09-25</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/linux-easytier-systemd/">Linux 上配置 EasyTier 并设置 systemd 常驻</a>
+      <p class="note-excerpt">在 Linux 上按统一目录约定安装 EasyTier，使用 systemd 设置开机自启动与后台常驻，并配置跨网络虚拟组网和子网代理。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-09-25">09-25</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="linux-easytier-systemd" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
+    </div>
+  </article>
+  <article class="note-card" data-tags="macOSEasyTierStash网络" data-slug="macos-easytier-stash-interface-binding">
+    <a class="note-cover-link" href="/blog/macos-easytier-stash-interface-binding/" aria-label="阅读：macOS 上 EasyTier 与 Stash 共存的网卡绑定配置">
+      <div class="note-cover note-cover-typo theme-rose" style="aspect-ratio: 4/5;">
+        <div class="typo-top">
+          <span class="typo-badge">#macOS</span>
+          <span class="typo-mins">5 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">DIRECT 只是不走代理，把流量钉到指定网卡才是 utun 共存的关键。</div>
+          <p class="typo-sub">macOS 上同时运行 EasyTier 与 Stash 时，先用 route 查出公网出口与虚拟网卡接口，再在 Stash 覆写里用 type: direct 加 interface-name 把两类流量分别绑到指定接口。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-09-22</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/macos-easytier-stash-interface-binding/">macOS 上 EasyTier 与 Stash 共存的网卡绑定配置</a>
+      <p class="note-excerpt">macOS 上同时运行 EasyTier 与 Stash 时，先用 route 查出公网出口与虚拟网卡接口，再在 Stash 覆写里用 type: direct 加 interface-name 把两类流量分别绑到指定接口。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-09-22">09-22</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="macos-easytier-stash-interface-binding" aria-pressed="false" aria-label="喜欢这篇笔记">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="like-label">喜欢</span>
+        </button>
+      </div>
+    </div>
+  </article>
+  <article class="note-card" data-tags="macOSEasyTier组网命令行" data-slug="macos-easytier-minimal-setup">
+    <a class="note-cover-link" href="/blog/macos-easytier-minimal-setup/" aria-label="阅读：macOS 上按需运行 EasyTier 的最小安装与配置">
+      <div class="note-cover note-cover-typo theme-sand" style="aspect-ratio: 4/5;">
+        <div class="typo-top">
+          <span class="typo-badge">#macOS</span>
+          <span class="typo-mins">7 min</span>
+        </div>
+        <div class="typo-center">
+          <div class="typo-headline">不装 GUI、不设常驻：需要组网时敲一句 et，用完 Ctrl + C 退出。</div>
+          <p class="typo-sub">在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。</p>
+        </div>
+        <div class="typo-bottom">
+          <span class="typo-mark">ฅ^•ﻌ•^ฅ</span>
+          <span class="typo-date">2026-09-22</span>
+        </div>
+      </div>
+    </a>
+    <div class="note-body">
+      <a class="note-title" href="/blog/macos-easytier-minimal-setup/">macOS 上按需运行 EasyTier 的最小安装与配置</a>
+      <p class="note-excerpt">在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。</p>
+      <div class="note-meta">
+        <a class="note-author" href="/about/">
+          <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+          <span class="author-name">yubai7063</span>
+          <time class="note-date" datetime="2026-09-22">09-22</time>
+        </a>
+        <button type="button" class="like-btn" data-slug="macos-easytier-minimal-setup" aria-pressed="false" aria-label="喜欢这篇笔记">
           <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span class="like-label">喜欢</span>
         </button>
