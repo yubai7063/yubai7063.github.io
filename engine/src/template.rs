@@ -29,6 +29,33 @@ const BANNER_CAT_SVG: &str = r#"<svg id="banner-cat" class="banner-cat" viewBox=
   <path d="M22 30 C22 32.2 25 32.2 25 30 M31 30 C31 32.2 34 32.2 34 30" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
 </svg>"#;
 
+const BANNER_MONKEY_SVG: &str = r#"<svg id="banner-monkey" class="banner-monkey" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="挂在虚线上的极简小猴子" title="点我荡一下秋千 (•̀ᴗ•́)و">
+  <g class="monkey-swing">
+    <path class="monkey-tail" d="M32 37 C40.5 37 44 43 39.8 46 C36.8 48 33.8 45.5 35.8 43.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M19.5 19.5 C16.5 13.5 19 7.5 24.4 6.2 M32.5 19.5 C34.8 14.8 32.5 11 27.6 10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="15.4" cy="25" r="3.7" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M14.7 23.8 C13.7 24.5 13.7 25.7 14.8 26.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="36.6" cy="25" r="3.7" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M37.3 23.8 C38.3 24.5 38.3 25.7 37.2 26.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+    <path d="M20 31.8 C18.8 36.2 20.2 41 26 41 C31.8 41 33.2 36.2 32 31.8 Z" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M21.8 40.8 C21.8 43.2 24.4 43.2 24.4 40.8 M27.6 40.8 C27.6 43.2 30.2 43.2 30.2 40.8" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="26" cy="25" rx="9.5" ry="8.2" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M25.5 16.8 C25.2 14.4 27.2 13.8 27.6 15.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M18.4 23.5 C19.8 20 23.5 20 26 21.8 C28.5 20 32.2 20 33.6 23.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <g class="monkey-eyes-open">
+      <circle cx="22.5" cy="25.2" r="1.25" fill="currentColor"/>
+      <circle cx="29.5" cy="25.2" r="1.25" fill="currentColor"/>
+    </g>
+    <g class="monkey-eyes-happy" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <path d="M20.8 25.6 Q22.5 23.6 24.2 25.6"/>
+      <path d="M27.8 25.6 Q29.5 23.6 31.2 25.6"/>
+    </g>
+    <path d="M24.2 28.8 Q26 30.4 27.8 28.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="24.4" cy="6.2" r="2.1" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="27.6" cy="10.2" r="2.1" fill="var(--surface-soft)" stroke="currentColor" stroke-width="1.5"/>
+  </g>
+</svg>"#;
+
 const HEART_ICON_SVG: &str = r#"<svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>"#;
 
 const SEARCH_ICON_SVG: &str = r#"<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>"#;
@@ -76,14 +103,16 @@ const GLOBAL_UI_SCRIPT: &str = r#"<script>
     syncIcon();
   }
 
-  // 2. Banner cat purr interaction
-  var cat = document.getElementById('banner-cat');
-  if (cat) {
-    cat.addEventListener('click', function() {
-      cat.classList.add('happy');
-      setTimeout(function() { cat.classList.remove('happy'); }, 900);
-    });
-  }
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
 
   // 3. Note card heart/like buttons (synced with post-page pet-btn)
   document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
@@ -953,7 +982,12 @@ pub fn render_home(
     let main_html = format!(
         r#"{channels}
 <section class="profile-banner">
-  <div class="profile-banner-avatar">{avatar}</div>
+  <div class="profile-banner-aside">
+    <div class="profile-banner-avatar">{avatar}</div>
+    <div class="profile-banner-vine">
+      {banner_monkey}
+    </div>
+  </div>
   <div class="profile-banner-body">
     <div class="profile-banner-intro">{intro_html}</div>
     <div class="profile-banner-stats">
@@ -972,6 +1006,7 @@ pub fn render_home(
 <div id="channel-empty" class="empty-state" hidden>ฅ(º ﾛ º ฅ) 这个频道还没有笔记</div>"#,
         channels = channels,
         avatar = render_avatar(cfg),
+        banner_monkey = BANNER_MONKEY_SVG,
         intro_html = intro_html,
         post_count = posts.len(),
         tag_count = all_tags.len(),

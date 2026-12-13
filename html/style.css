@@ -497,6 +497,65 @@ a {
   opacity: 1;
 }
 
+.banner-monkey {
+  position: absolute;
+  left: 50%;
+  top: 61.8%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+  transition: color 0.2s ease;
+  overflow: visible;
+}
+
+.banner-monkey:hover {
+  color: var(--primary);
+}
+
+.banner-monkey .monkey-swing {
+  transform-origin: 26px 8px;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.banner-monkey:hover .monkey-swing,
+.banner-monkey.happy .monkey-swing {
+  transform: rotate(7deg);
+}
+
+.banner-monkey .monkey-tail {
+  transform-origin: 32px 37px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.banner-monkey:hover .monkey-tail,
+.banner-monkey.happy .monkey-tail {
+  transform: rotate(-14deg);
+}
+
+.banner-monkey .monkey-eyes-open {
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
+
+.banner-monkey .monkey-eyes-happy {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.banner-monkey:hover .monkey-eyes-open,
+.banner-monkey.happy .monkey-eyes-open {
+  opacity: 0;
+}
+
+.banner-monkey:hover .monkey-eyes-happy,
+.banner-monkey.happy .monkey-eyes-happy {
+  opacity: 1;
+}
+
 .sidebar-card-title {
   font-size: 0.9rem;
   font-weight: 680;
@@ -597,13 +656,20 @@ a {
 .profile-banner {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 16px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 16px 20px;
   margin-bottom: 24px;
+}
+
+.profile-banner-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .profile-banner-avatar {
@@ -615,6 +681,24 @@ a {
   box-shadow: var(--shadow-card);
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.profile-banner-vine {
+  position: relative;
+  flex: 1;
+  width: 48px;
+  min-height: 54px;
+  margin-top: 6px;
+}
+
+.profile-banner-vine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 1px dashed var(--border-strong);
 }
 
 .profile-banner-avatar svg,
@@ -2080,6 +2164,16 @@ h4:hover .heading-anchor,
   .profile-banner-avatar {
     width: 40px;
     height: 40px;
+  }
+
+  .profile-banner-vine {
+    width: 40px;
+    min-height: 48px;
+  }
+
+  .banner-monkey {
+    width: 44px;
+    height: 44px;
   }
 
   .profile-banner-intro {
