@@ -2,12 +2,12 @@
 title: 你好，Cat Blog ฅ^•ﻌ•^ฅ
 date: 2026-12-04
 tags: [随笔, Rust, 建站]
-description: 用 Rust 打造的极简 Bear 风格个人博客正式上线。
+description: 用 Rust 打造的极简个人博客正式上线。
 ---
 
 这是 **Cat Blog** 的第一篇文章。
 
-受 [Bear Blog](https://bearblog.dev) 的启发，我希望自己的个人博客足够轻、足够快、足够克制：只需要专注在 `markdown/` 里写字，剩下的编译和发布都交给 `engine/` 与 GitHub Actions。
+我希望自己的个人博客足够轻、足够快、足够克制：只需要专注在 `markdown/` 里写字，剩下的编译和发布都交给 `engine/` 与 GitHub Actions。
 
 ## 为什么自己写编译引擎？
 

@@ -1,6 +1,6 @@
 [
   {"title":"Harness 工程 —— 系统全景与“五个分离”","url":"/blog/harness-engineering-five-separations/","date":"2026-12-06","description":"LLM 只是系统中的高灵活性组件，而 Harness 是避免它失控的“笼子”。本文梳理了 Harness 工程的五个分离维度、信息冲突优先级与六层系统架构。","tags":["AI","Agent","Harness","工程架构"]},
-  {"title":"你好，Cat Blog ฅ^•ﻌ•^ฅ","url":"/blog/hello-cat-blog/","date":"2026-12-04","description":"用 Rust 打造的极简 Bear 风格个人博客正式上线。","tags":["随笔","Rust","建站"]},
+  {"title":"你好，Cat Blog ฅ^•ﻌ•^ฅ","url":"/blog/hello-cat-blog/","date":"2026-12-04","description":"用 Rust 打造的极简个人博客正式上线。","tags":["随笔","Rust","建站"]},
   {"title":"极简博客与慢写作","url":"/blog/minimalism-and-writing/","date":"2026-12-01","description":"当博客去掉所有花哨的组件，写字本身会重新变得轻松。","tags":["随笔","写作"]},
   {"title":"软链接及相关语法（Mac/Linux）","url":"/blog/symlink-mac-linux/","date":"2026-11-30","description":"macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。","tags":["Linux","macOS","命令行","Git"]},
   {"title":"Linux 手动安装软件的标准路径、目录约定与部署模板","url":"/blog/linux-manual-software-install-paths/","date":"2026-09-25","description":"合并整理 Linux 常用目录约定、手动安装软件的标准路径与流程，以及常驻服务的权限分工、安装脚本骨架、加固 systemd 模板与验收清单。","tags":["Linux","运维","systemd","开发环境"]},

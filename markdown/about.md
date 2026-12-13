@@ -7,7 +7,7 @@ description: 关于 Cat Blog 和它的作者
 
 ## 为什么做 Cat Blog？
 
-我很喜欢 [Bear Blog](https://bearblog.dev) 的克制与纯粹：打开网页只需几十毫秒，注意力完全集中在文字本身。
+我喜欢足够轻快、克制的个人站点：打开网页只需几十毫秒，注意力完全集中在内容本身。
 
 于是我用 **Rust** 写了一个极简的 Markdown → HTML 编译引擎，把仓库分成三部分：
 
