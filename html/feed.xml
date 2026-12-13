@@ -35,11 +35,11 @@
       <description>macOS / Linux 下软链接（ln -s）的核心原则、避坑指南，以及结合 eza 与 Git 同步 .claude/skills 和 .agents/skills 的实战速查。</description>
     </item>
     <item>
-      <title>Linux 手动安装软件的标准路径与安装流程</title>
+      <title>Linux 手动安装软件的标准路径、目录约定与部署模板</title>
       <link>https://yubai7063.github.io/blog/linux-manual-software-install-paths/</link>
       <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-manual-software-install-paths/</guid>
       <pubDate>Fri, 25 Sep 2026 00:00:00 +0800</pubDate>
-      <description>手动安装 Linux 软件时，程序本体、配置、数据、日志与 systemd 单元各自应该放在哪个目录，以及从 Release、安装包到源码编译的统一安装流程。</description>
+      <description>合并整理 Linux 常用目录约定、手动安装软件的标准路径与流程，以及常驻服务的权限分工、安装脚本骨架、加固 systemd 模板与验收清单。</description>
     </item>
     <item>
       <title>Linux 上配置 EasyTier 并设置 systemd 常驻</title>
@@ -61,13 +61,6 @@
       <guid isPermaLink="true">https://yubai7063.github.io/blog/macos-easytier-minimal-setup/</guid>
       <pubDate>Tue, 22 Sep 2026 00:00:00 +0800</pubDate>
       <description>在 macOS 上不装 GUI、不配置 launchd 常驻，只用解压出来的 easytier-core、一个 config.toml 和一条 shell 函数按需加入 EasyTier 虚拟网络。</description>
-    </item>
-    <item>
-      <title>Linux 常用目录约定</title>
-      <link>https://yubai7063.github.io/blog/linux-directory-conventions/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-directory-conventions/</guid>
-      <pubDate>Sun, 20 Sep 2026 00:00:00 +0800</pubDate>
-      <description>手动部署 Mihomo、frp、EasyTier 等常驻服务时，程序本体、配置文件与 systemd 单元分别应该放在哪个目录。</description>
     </item>
     <item>
       <title>基于 frp 的内网穿透方法</title>
@@ -145,6 +138,13 @@
       <guid isPermaLink="true">https://yubai7063.github.io/blog/nodejs-guide/</guid>
       <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
       <description>整理 Node.js 的命令行运行方式、环境变量、模块机制、事件循环与服务端开发常见用法。</description>
+    </item>
+    <item>
+      <title>Linux 服务器安装与配置 Clash 代理</title>
+      <link>https://yubai7063.github.io/blog/linux-clash-proxy-setup/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-clash-proxy-setup/</guid>
+      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
+      <description>在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。</description>
     </item>
   </channel>
 </rss>

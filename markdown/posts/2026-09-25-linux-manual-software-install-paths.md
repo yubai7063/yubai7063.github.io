@@ -1,11 +1,11 @@
 ---
-title: Linux 手动安装软件的标准路径与安装流程
+title: Linux 手动安装软件的标准路径、目录约定与部署模板
 date: 2026-09-25
 tags: [Linux, 运维, systemd, 开发环境]
-description: 手动安装 Linux 软件时，程序本体、配置、数据、日志与 systemd 单元各自应该放在哪个目录，以及从 Release、安装包到源码编译的统一安装流程。
+description: 合并整理 Linux 常用目录约定、手动安装软件的标准路径与流程，以及常驻服务的权限分工、安装脚本骨架、加固 systemd 模板与验收清单。
 cover_ratio: 3/4
 cover_color: apricot
-cover_quote: /opt 放本体，/usr/local/bin 放入口，/etc 放配置，/var 放数据。
+cover_quote: /opt 放本体，/usr/local/bin 放入口，/etc 放配置，/var 放数据，/etc/systemd/system 管常驻。
 draft: false
 ---
 
@@ -115,7 +115,18 @@ sudo ln -s /opt/mihomo/mihomo /usr/local/bin/mihomo
 /usr/local/share
 ```
 
-这样可以避免和系统软件包发生冲突。同理，`/usr/lib/systemd/system/` 也不应手动改动。
+这样可以避免和系统软件包发生冲突。同理，`/usr/lib/`（存放软件动态库 `*.so` 与软件包自带的 `/usr/lib/systemd/system/`）由系统与包管理器维护，也不应手动改动。
+
+用一句话区分系统目录与管理员手动目录：
+
+```text
+/usr/bin              → 系统包管理器安装的命令
+/usr/local/bin        → 管理员自己手动安装的命令
+/usr/lib              → 系统软件内部零件库（含包管理器自带的 systemd unit）
+/opt                  → 完整的第三方软件（类似 Program Files）
+/etc                  → 程序配置文件
+/etc/systemd/system   → 管理员自己编写的常驻服务配置
+```
 
 ## 4. `/usr/local/bin` 和 `/opt` 如何选择
 
@@ -1042,7 +1053,143 @@ journalctl -u myapp -f
         └── myapp/
 ```
 
-## 34. 最终速查表
+## 34. 属主、权限分工与生产级安装模板
+
+将上面的目录规范落到可复用的常驻服务部署上，推荐按如下属主与权限分工（`<app>` 为小写程序名，同时作为目录名与默认服务账号；`<command>` 为命令名，通常与 `<app>` 相同）：
+
+| 路径 | 内容 | 属主 | 权限 |
+| --- | --- | --- | --- |
+| `/opt/<app>/<version>/` | 程序本体（解压后的原样） | `root:root` | `0755` |
+| `/opt/<app>/current` | 指向当前版本的软链接 | `root:root` | 符号链接 |
+| `/usr/local/bin/<command>` | 命令入口，指向 `/opt/<app>/current/<command>` | `root:root` | 符号链接 |
+| `/etc/<app>/` | 配置目录 | `<user>:<user>` | `0700` |
+| `/etc/<app>/config.yaml` | 含密钥的配置 | `<user>:<user>` | `0600` |
+| `/var/lib/<app>/` | 程序自己维护的持久数据 | `<user>:<user>` | `0700` |
+| `/var/cache/<app>/` | 可重建缓存（可选） | `<user>:<user>` | `0755` |
+| `/var/backups/<app>/<时间戳>/` | 覆盖前备份与回滚脚本 | `root:root` | `0700` |
+| `/etc/systemd/system/<app>.service` | 管理员单元 | `root:root` | `0644` |
+
+核心约束：
+
+- **只保留一份程序本体**：不在 `/usr/bin`、家目录或 `/opt` 之外再放第二份二进制；`readlink -f /usr/local/bin/<command>` 必须指向 `/opt/<app>/current/<command>`。
+- **配置含密钥时收紧权限**：目录 `0700` + 文件 `0600`，属主为服务账号；若程序把配置目录当作工作目录（如 `-d /etc/<app>`），要么整体授权给服务账号，要么显式拆分为 `-d /var/lib/<app> -f /etc/<app>/config.yaml`。
+- **覆盖前先备份**：覆盖任何既有安装前，把配置、数据与旧单元备份到 `/var/backups/<app>/$(date +%Y%m%d-%H%M%S)/`（`0700`）。
+
+### 可复用安装脚本骨架
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP="example"          # 程序名：目录名与服务账号
+CMD="example"          # 命令名，通常等于 APP
+VERSION="1.0.0"        # 升级时只改这里，再重跑本段
+OWNER="<owner>"        # GitHub 组织名
+ARCH="$(uname -m)"; case "$ARCH" in
+  x86_64|amd64)  ARCH=amd64 ;;
+  aarch64|arm64) ARCH=arm64 ;;
+  *) echo "unsupported arch: $ARCH" >&2; exit 1 ;;
+esac
+
+WORK="${WORK:-$HOME/workspace}"; mkdir -p "$WORK"
+URL="https://github.com/$OWNER/$APP/releases/download/v$VERSION/$APP-linux-$ARCH-v$VERSION.tar.gz"
+PKG="$WORK/$APP-linux-$ARCH-v$VERSION.tar.gz"
+
+# 1. 前置检查
+command -v curl tar systemctl >/dev/null
+[ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
+
+# 2. 下载并校验完整性
+curl --fail --location --show-error --retry 3 --retry-delay 2 "$URL" -o "$PKG"
+test -s "$PKG"
+if curl -fsSL "$URL.sha256" -o "$PKG.sha256"; then
+  (cd "$WORK" && sha256sum -c "$PKG.sha256")
+else
+  echo "release publishes no checksum: verify manually before installing" >&2
+  exit 1
+fi
+
+# 3. 解压到临时目录并确认结构
+TMP="$(mktemp -d "$WORK/$APP-install.XXXXXX")"
+tar -xzf "$PKG" -C "$TMP"
+find "$TMP" -maxdepth 2 -type f -print
+
+# 4. 程序本体：版本目录 + current 软链接
+install -d -o root -g root -m 0755 "/opt/$APP/$VERSION"
+cp -a "$TMP/$APP/." "/opt/$APP/$VERSION/"
+ln -sfn "/opt/$APP/$VERSION" "/opt/$APP/current"
+
+# 5. 命令入口
+ln -sfn "/opt/$APP/current/$CMD" "/usr/local/bin/$CMD"
+
+# 6. 服务账号
+id -u "$APP" >/dev/null 2>&1 \
+  || useradd --system --no-create-home --shell /usr/sbin/nologin "$APP"
+
+# 7. 配置与数据目录
+install -d -o "$APP" -g "$APP" -m 0700 "/etc/$APP"
+install -d -o "$APP" -g "$APP" -m 0700 "/var/lib/$APP"
+
+# 8. 注册并启动 systemd 单元
+install -m 0644 "./$APP.service" "/etc/systemd/system/$APP.service"
+systemctl daemon-reload
+systemctl enable --now "$APP.service"
+
+# 9. 验证并清理临时目录
+readlink -f "/usr/local/bin/$CMD"
+"/usr/local/bin/$CMD" --version
+systemctl is-active "$APP.service"
+journalctl -u "$APP.service" -n 30 --no-pager
+rm -rf "$TMP"
+```
+
+### 加固的 systemd 单元模板
+
+```ini
+[Unit]
+Description=<app> service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=<user>
+Group=<user>
+WorkingDirectory=/opt/<app>/current
+ExecStart=/usr/local/bin/<command> -c /etc/<app>/config.yaml
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/<app>
+RuntimeDirectory=<app>
+# 仅在确实需要特权能力时按需放开：
+# AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target
+```
+
+- `ExecStart` 指向 `/usr/local/bin/<command>` 软链接，而非具体的 `/opt/<app>/<version>/`，避免升级后单元失效。
+- 需要独立文件日志而非 journald 时，可加 `LogsDirectory=<app>`，由 systemd 自动管理 `/var/log/<app>/`。
+- 需要特权能力时优先用 `AmbientCapabilities` 最小授权，而非直接去掉 `User=` 以 root 运行。
+
+### 部署验收清单
+
+- [ ] `readlink -f /usr/local/bin/<command>` 指向 `/opt/<app>/current/<command>`，全机无多余副本；
+- [ ] `<command> --version` 与目标版本一致；
+- [ ] `systemctl is-enabled <app>.service` 为 `enabled`，`systemctl is-active` 为 `active`；
+- [ ] `systemctl show -p FragmentPath <app>.service` 确认生效路径位于 `/etc/systemd/system/`；
+- [ ] 以服务账号验证配置可读（支持校验子命令时执行 `sudo -u <user> /usr/local/bin/<command> -t -c /etc/<app>/config.yaml`）；
+- [ ] `stat -c '%U:%G %a' /etc/<app> /var/lib/<app>` 与权限表一致；
+- [ ] `journalctl -u <app>.service -n 50 --no-pager` 无 `permission denied`、`address already in use` 或反复重启；
+- [ ] `ss -ltnp` 确认监听端口符合预期，未意外暴露管理端口到 `0.0.0.0`；
+- [ ] 临时解压目录已清理，备份保留在 `/var/backups/<app>/`。
+
+## 35. 最终速查表
 
 记不住所有 Linux 目录时，只需要记住下面这几条：
 
@@ -1092,3 +1239,5 @@ systemd：
 ## 相关文章
 
 - [Linux 上配置 EasyTier 并设置 systemd 常驻](/blog/linux-easytier-systemd/)
+- [基于 EasyTier 的异地虚拟组网方法](/blog/easytier-virtual-network/)
+- [基于 frp 的内网穿透方法](/blog/frp-intranet-penetration/)
