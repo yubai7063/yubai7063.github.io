@@ -8,3 +8,6 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+# Experimental Rhine build output
+/html-rhine/

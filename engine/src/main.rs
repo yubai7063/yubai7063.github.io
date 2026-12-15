@@ -1,5 +1,6 @@
 mod config;
 mod markdown;
+mod rhine;
 mod rss;
 mod search;
 mod template;
@@ -29,16 +30,16 @@ fn main() {
 
     match args.first().map(|s| s.as_str()) {
         None | Some("build") => {
-            let (inp, out) = parse_io_flags(&args, input_dir, output_dir);
-            if let Err(err) = build_site(&inp, &out) {
+            let (inp, out, theme) = build_options(&args, input_dir, output_dir);
+            if let Err(err) = build_site(&inp, &out, theme) {
                 eprintln!("构建失败: {err}");
                 std::process::exit(1);
             }
         }
         Some("serve") => {
-            let (inp, out) = parse_io_flags(&args, input_dir, output_dir);
+            let (inp, out, theme) = build_options(&args, input_dir, output_dir);
             let port = parse_port_flag(&args).unwrap_or(8080);
-            if let Err(err) = build_site(&inp, &out) {
+            if let Err(err) = build_site(&inp, &out, theme) {
                 eprintln!("构建失败: {err}");
                 std::process::exit(1);
             }
@@ -63,13 +64,14 @@ fn print_help() {
         r#"cat-blog-engine ฅ^•ﻌ•^ฅ — 极简 Markdown -> HTML 博客编译引擎
 
 用法:
-  cat-blog-engine [build] [--input <dir>] [--output <dir>]
-  cat-blog-engine serve   [--port <port>] [--input <dir>] [--output <dir>]
+  cat-blog-engine [build] [--input <dir>] [--output <dir>] [--theme <plain|rhine>]
+  cat-blog-engine serve   [--port <port>] [--input <dir>] [--output <dir>] [--theme <plain|rhine>]
   cat-blog-engine --help
 
 默认目录:
   --input   markdown/
-  --output  html/
+  --theme   plain（默认）或 rhine
+  --output  plain: html/；rhine: html-rhine/
 "#
     );
 }
@@ -85,22 +87,63 @@ fn resolve_default_dirs() -> (PathBuf, PathBuf) {
     }
 }
 
-fn parse_io_flags(args: &[String], mut inp: PathBuf, mut out: PathBuf) -> (PathBuf, PathBuf) {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Theme {
+    Plain,
+    Rhine,
+}
+
+fn build_options(args: &[String], inp: PathBuf, out: PathBuf) -> (PathBuf, PathBuf, Theme) {
+    match parse_build_options(args, inp, out) {
+        Ok(options) => options,
+        Err(error) => {
+            eprintln!("{error}");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn parse_build_options(
+    args: &[String],
+    mut inp: PathBuf,
+    out: PathBuf,
+) -> Result<(PathBuf, PathBuf, Theme), String> {
+    let mut output = None;
+    let mut theme = Theme::Plain;
     let mut i = 0;
     while i < args.len() {
-        match args[i].as_str() {
-            "--input" | "-i" if i + 1 < args.len() => {
-                inp = PathBuf::from(&args[i + 1]);
-                i += 2;
-            }
-            "--output" | "-o" if i + 1 < args.len() => {
-                out = PathBuf::from(&args[i + 1]);
+        let flag = args[i].as_str();
+        match flag {
+            "--input" | "-i" | "--output" | "-o" | "--theme" | "--port" | "-p" => {
+                let value = args
+                    .get(i + 1)
+                    .filter(|v| !v.starts_with('-'))
+                    .ok_or_else(|| format!("{flag} 缺少参数"))?;
+                match flag {
+                    "--input" | "-i" => inp = PathBuf::from(value),
+                    "--output" | "-o" => output = Some(PathBuf::from(value)),
+                    "--theme" => {
+                        theme = match value.as_str() {
+                            "plain" => Theme::Plain,
+                            "rhine" => Theme::Rhine,
+                            other => return Err(format!("未知主题: {other}；可选 plain 或 rhine")),
+                        }
+                    }
+                    _ => {}
+                }
                 i += 2;
             }
             _ => i += 1,
         }
     }
-    (inp, out)
+    let out = output.unwrap_or_else(|| {
+        if theme == Theme::Rhine {
+            out.with_file_name("html-rhine")
+        } else {
+            out
+        }
+    });
+    Ok((inp, out, theme))
 }
 
 fn parse_port_flag(args: &[String]) -> Option<u16> {
@@ -114,7 +157,7 @@ fn parse_port_flag(args: &[String]) -> Option<u16> {
     None
 }
 
-fn build_site(input_dir: &Path, output_dir: &Path) -> Result<(), String> {
+fn build_site(input_dir: &Path, output_dir: &Path, theme: Theme) -> Result<(), String> {
     if !input_dir.is_dir() {
         return Err(format!("找不到 Markdown 目录: {}", input_dir.display()));
     }
@@ -170,11 +213,17 @@ fn build_site(input_dir: &Path, output_dir: &Path) -> Result<(), String> {
         &render_home(&cfg, &intro_html, &posts, &all_tags),
     )?;
 
-    // 4. Render Blog index (/blog/index.html)
-    write_file(
-        &output_dir.join("blog").join("index.html"),
-        &render_blog_index(&cfg, &posts, &all_tags),
-    )?;
+    // 4. Only the blog index changes in the experimental build.
+    let blog_dir = output_dir.join("blog");
+    let blog_index = match theme {
+        Theme::Plain => render_blog_index(&cfg, &posts, &all_tags),
+        Theme::Rhine => {
+            write_file(&output_dir.join("rhine.css"), rhine::STYLE)?;
+            write_file(&output_dir.join("rhine.js"), rhine::SCRIPT)?;
+            rhine::render_index(&cfg, &posts)
+        }
+    };
+    write_file(&blog_dir.join("index.html"), &blog_index)?;
 
     // 5. Render each Post (/blog/<slug>/index.html) with prev/next links
     for (idx, post) in posts.iter().enumerate() {

@@ -67,3 +67,22 @@ draft: false
 推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动编译 `engine/`、将 `markdown/` 编译为 `html/` 并部署到 GitHub Pages。
 
 首次启用时，请在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。
+
+## 莱茵档案模式（实验）
+
+共用现有 Rust/Markdown 编译管线，只有 `/blog/` 改为档案阵列。
+每个主分类一行，每篇文章只占一个槽位；实验版取文章的第一个标签作为主分类，没标签的文章归入「未分类」。
+每行按日期倒序，可左右滑动或用按钮首尾循环；不会自动播放。点击打开原文章。
+视觉参考 RhineLabUI，槽位和动效是本仓库的 CSS 实现，不包含原作标志、模型或音频，不需要 WebGL。
+
+```bash
+# 原模式：仍默认写入 html/
+cargo run --manifest-path engine/Cargo.toml -- build
+
+# 实验模式：默认写入 html-rhine/，不会覆盖 html/
+cargo run --manifest-path engine/Cargo.toml -- serve --theme rhine
+# 打开 http://localhost:8080/blog/
+```
+
+也可以用 `build --theme rhine --output <目录>` 生成独立静态站点。
+文章 URL、正文、首页、标签页和 RSS 不变，GitHub Pages 的工作流仍使用默认模式。
