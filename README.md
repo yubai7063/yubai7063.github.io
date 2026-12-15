@@ -67,3 +67,20 @@ draft: false
 推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动编译 `engine/`、将 `markdown/` 编译为 `html/` 并部署到 GitHub Pages。
 
 首次启用时，请在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。
+
+## 莱茵图片档案（实验分支，本地预览）
+
+`RhineLabUI/` 仍是固定版本的原版子模块。实验构建只改动临时副本，保留上游的开场、轨迹
+和 3D 查看器。博客 Markdown 经现有 Rust 编译器处理，草稿不会进入阵列。每篇文章对应
+一个逻辑槽位，按首个标签分行；每个槽位显示文章封面，缺图时生成标题封面。
+近看或抽取档案时可以看大图，点击「阅读原文」打开现有文章地址。
+
+```bash
+git submodule update --init
+node rhine-blog/build.mjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory html-rhine
+```
+
+访问 <http://127.0.0.1:8080/rhine/?scene=archive> 直接进入阵列；
+去掉查询参数体验原版开场。构建需要 Rust、Node.js 和 npm；正式博客和 GitHub Pages 工作流不变。
+此预览引用上游资源，是否可对外发布须分别核对上游项目的 MIT 声明与其中第三方素材的许可。

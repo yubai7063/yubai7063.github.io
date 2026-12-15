@@ -29,6 +29,21 @@ pub fn render_search_index(posts: &[Post]) -> String {
     out
 }
 
+/// Same compiled article URLs and cover selection as the static blog.
+pub fn render_media_index(posts: &[Post]) -> String {
+    let mut result = Vec::new();
+    for post in posts {
+        if let Some(cover) = &post.cover_image {
+            let slug = percent_encode_segment(&post.slug);
+            result.push(format!(
+                r#"{{"url":"/blog/{slug}/","cover":"{}"}}"#,
+                escape_json(cover)
+            ));
+        }
+    }
+    format!("[{}]\n", result.join(","))
+}
+
 fn escape_json(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for ch in s.chars() {

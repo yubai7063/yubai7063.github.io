@@ -17,7 +17,7 @@ use config::{
 };
 use markdown::{estimate_reading_minutes, extract_excerpt, extract_first_image, render_markdown};
 use rss::render_rss;
-use search::render_search_index;
+use search::{render_media_index, render_search_index};
 use template::{
     ActiveNav, STYLE_CSS, render_404, render_blog_index, render_home, render_post_page,
     render_static_page, render_tag_page, render_tags_index,
@@ -30,7 +30,7 @@ fn main() {
     match args.first().map(|s| s.as_str()) {
         None | Some("build") => {
             let (inp, out) = parse_io_flags(&args, input_dir, output_dir);
-            if let Err(err) = build_site(&inp, &out) {
+            if let Err(err) = build_site(&inp, &out, args.iter().any(|arg| arg == "--rhine-media")) {
                 eprintln!("构建失败: {err}");
                 std::process::exit(1);
             }
@@ -38,7 +38,7 @@ fn main() {
         Some("serve") => {
             let (inp, out) = parse_io_flags(&args, input_dir, output_dir);
             let port = parse_port_flag(&args).unwrap_or(8080);
-            if let Err(err) = build_site(&inp, &out) {
+            if let Err(err) = build_site(&inp, &out, args.iter().any(|arg| arg == "--rhine-media")) {
                 eprintln!("构建失败: {err}");
                 std::process::exit(1);
             }
@@ -63,7 +63,7 @@ fn print_help() {
         r#"cat-blog-engine ฅ^•ﻌ•^ฅ — 极简 Markdown -> HTML 博客编译引擎
 
 用法:
-  cat-blog-engine [build] [--input <dir>] [--output <dir>]
+  cat-blog-engine [build] [--input <dir>] [--output <dir>] [--rhine-media]
   cat-blog-engine serve   [--port <port>] [--input <dir>] [--output <dir>]
   cat-blog-engine --help
 
@@ -114,7 +114,7 @@ fn parse_port_flag(args: &[String]) -> Option<u16> {
     None
 }
 
-fn build_site(input_dir: &Path, output_dir: &Path) -> Result<(), String> {
+fn build_site(input_dir: &Path, output_dir: &Path, rhine_media: bool) -> Result<(), String> {
     if !input_dir.is_dir() {
         return Err(format!("找不到 Markdown 目录: {}", input_dir.display()));
     }
@@ -244,6 +244,10 @@ fn build_site(input_dir: &Path, output_dir: &Path) -> Result<(), String> {
     write_file(&output_dir.join("404.html"), &render_404(&cfg))?;
     write_file(&output_dir.join("feed.xml"), &render_rss(&cfg, &posts))?;
     write_file(&output_dir.join("search.json"), &render_search_index(&posts))?;
+    if rhine_media {
+        write_file(&output_dir.join("rhine-media.json"), &render_media_index(&posts))?;
+    }
+
 
     println!(
         "ฅ^•ﻌ•^ฅ 构建完成! {} 篇文章, {} 个页面, {} 个标签 -> {}",

@@ -8,3 +8,6 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+/.rhine-blog-work/
+/html-rhine/
