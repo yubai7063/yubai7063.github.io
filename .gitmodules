@@ -1,0 +1,3 @@
+[submodule "RhineLabUI"]
+	path = RhineLabUI
+	url = https://github.com/LBEILC/RhineLabUI.git
