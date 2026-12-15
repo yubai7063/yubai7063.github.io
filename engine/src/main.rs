@@ -220,6 +220,7 @@ fn build_site(input_dir: &Path, output_dir: &Path, theme: Theme) -> Result<(), S
         Theme::Rhine => {
             write_file(&output_dir.join("rhine.css"), rhine::STYLE)?;
             write_file(&output_dir.join("rhine.js"), rhine::SCRIPT)?;
+            write_file(&output_dir.join("rhine-scene.js"), rhine::SCENE)?;
             rhine::render_index(&cfg, &posts)
         }
     };
