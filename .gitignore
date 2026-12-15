@@ -11,3 +11,5 @@ Thumbs.db
 
 # Experimental Rhine build output
 /html-rhine/
+/rhine-frontend/node_modules/
+/rhine-frontend/dist/

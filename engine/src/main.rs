@@ -220,7 +220,13 @@ fn build_site(input_dir: &Path, output_dir: &Path, theme: Theme) -> Result<(), S
         Theme::Rhine => {
             write_file(&output_dir.join("rhine.css"), rhine::STYLE)?;
             write_file(&output_dir.join("rhine.js"), rhine::SCRIPT)?;
-            write_file(&output_dir.join("rhine-scene.js"), rhine::SCENE)?;
+            let bundle = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../rhine-frontend/dist/rhine-scene.js");
+            let scene = fs::read_to_string(&bundle).unwrap_or_else(|_| {
+                eprintln!("未发现 3D 前端编译产物；保留文字目录。运行 npm --prefix rhine-frontend run preview 可预览完整版。");
+                String::from("// Optional Three.js scene bundle not built. The text index remains usable.")
+            });
+            write_file(&output_dir.join("rhine-scene.js"), &scene)?;
             rhine::render_index(&cfg, &posts)
         }
     };

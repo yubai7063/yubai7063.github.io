@@ -79,3 +79,11 @@ h2 span,.position{font-size:.75rem;color:var(--dim);font-weight:400;margin-inlin
 body.has-scene .intro{padding-top:clamp(1.4rem,3vw,2.8rem)}
 body.has-scene h1{font-size:clamp(2.2rem,5vw,3.9rem)}
 @media(max-width:42rem){.terminal-toolbar,.dock{padding:.6rem .65rem}.category-switch{padding-inline:.65rem}.dock{align-items:stretch;flex-direction:column;gap:.7rem}.dock-controls .scene-read{margin-left:auto}.stage canvas{height:clamp(360px,108vw,460px)}.stage-hint{font-size:.67rem}}
+
+/* The stage is rendered by RhineLabUI's own ArchiveScene. */
+.scene-mount{position:relative;width:100%;height:clamp(390px,49vw,650px);overflow:hidden;background:#eae5e1}
+.scene-mount canvas{width:100%!important;height:100%!important;display:block}
+.stage-hint{z-index:2}
+.terminal{--ui:#2d2b27;--ui-ink:#f6f1e7;--ui-edge:#6c665a;--ui-accent:#e8dac2}
+.terminal button[aria-pressed=true],.scene-read{color:#302819}
+@media(max-width:42rem){.scene-mount{height:clamp(330px,100vw,440px)}.scene-mount canvas{height:100%!important}}

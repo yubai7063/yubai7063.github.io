@@ -6,7 +6,6 @@ use crate::template::{escape_html, percent_encode_segment};
 
 pub const STYLE: &str = include_str!("rhine/archive.css");
 pub const SCRIPT: &str = include_str!("rhine/archive.js");
-pub const SCENE: &str = include_str!("rhine/scene.js");
 
 fn group_posts(posts: &[Post]) -> (BTreeMap<&str, Vec<(usize, &Post)>>, Vec<(usize, &Post)>) {
     let mut rows = BTreeMap::<&str, Vec<(usize, &Post)>>::new();
@@ -95,14 +94,14 @@ pub fn render_index(cfg: &SiteConfig, posts: &[Post]) -> String {
 <nav aria-label="站点导航"><a href="/tags/">标签</a><a href="/feed.xml">RSS</a></nav></header>
 <main id="archives">
 <header class="intro">
-  <div><h1>档案阵列</h1><p>按分类抽取笔记。左右滑动一行，打开任意档案。</p></div>
+  <div><h1>档案阵列</h1><p>浏览档案阵列。拖动切换档案，点选抽取。</p></div>
   <dl><div><dt>公开文章</dt><dd>{}</dd></div><div><dt>档案分类</dt><dd>{count}</dd></div></dl>
 </header>
 <section class="terminal" aria-label="实时三维档案终端" hidden>
   <div class="terminal-toolbar"><div class="terminal-title"><span class="signal-light" aria-hidden="true"></span>档案检索终端</div><button type="button" data-scene="replay">重播阵列</button></div>
   <div class="category-switch" role="group" aria-label="选择档案分类"></div>
-  <div class="stage">
-    <canvas tabindex="0" aria-label="三维档案阵列；方向键翻阅，Enter 阅读，Esc 归位"></canvas>
+  <div id="stage" class="stage">
+    <div class="scene-mount"></div>
     <div class="stage-hint" aria-hidden="true">左右翻阅<span> / </span>点选抽取</div>
   </div>
   <div class="dock">

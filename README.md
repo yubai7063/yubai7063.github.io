@@ -72,18 +72,25 @@ draft: false
 
 共用现有 Rust/Markdown 编译管线，只有 `/blog/` 改为档案阵列。
 每个主分类一行，每篇文章只占一个槽位；实验版取文章的第一个标签作为主分类，没标签的文章归入「未分类」。
-每行按日期倒序。默认展示实时 WebGL 档案阵列：开场波浪、行内循环、档案盒抽取与镜头跟随。
-点击或滑动可选中一篇，再点「阅读文章」进入原页面。方向键翻行/翻阅，Enter 阅读，Esc 归位。
-关闭 WebGL 或 JavaScript 时仍可读文字目录。模型由代码生成，不含原作资源，不需要额外运行时依赖。
+每行按日期倒序。3D 版直接使用 [LBEILC/RhineLabUI](https://github.com/LBEILC/RhineLabUI) 的 Three.js
+`ArchiveScene`、原分镜参数、阵列波浪、材质与抽取逻辑（MIT，固定至
+`928aed6c01d8869254fd62e2a0fce872aeca475a`）。Cat Blog 提供文章数据和新建档案盒模型。
+没有分发原作标志、PV 音频、世界观内容或带铭文的模型。上游许可证保留在打包文件开头。
+
+拖动或按方向键翻阅，点选抽取，用「阅读文章」打开原网页，Esc 归位。
+WebGL 不可用时仍可读文字目录。原有 Rust 模式不需要 Node.js。
 
 ```bash
-# 原模式：仍默认写入 html/
+# 默认朴素版（不变）
 cargo run --manifest-path engine/Cargo.toml -- build
 
-# 实验模式：默认写入 html-rhine/，不会覆盖 html/
-cargo run --manifest-path engine/Cargo.toml -- serve --theme rhine
+# 实验 3D 版，仅第一次需要安装编译依赖
+npm --prefix rhine-frontend ci
+npm --prefix rhine-frontend run preview
 # 打开 http://localhost:8080/blog/
 ```
 
-也可以用 `build --theme rhine --output <目录>` 生成独立静态站点。
-文章 URL、正文、首页、标签页和 RSS 不变，GitHub Pages 的工作流仍使用默认模式。
+可用 `npm --prefix rhine-frontend run build` 构建独立的 `html-rhine/`。
+首次打包会拉取固定版本的 RhineLabUI 源码；生成页面在浏览器端不依赖 CDN。
+仅运行 `cargo run --manifest-path engine/Cargo.toml -- serve --theme rhine` 时，如果没有先构建 3D 前端，将显示文字目录。
+文章 URL、正文、首页、标签页、RSS 和 GitHub Pages 工作流不变。

@@ -82,7 +82,7 @@ fn rhine_changes_only_the_blog_index_and_adds_assets() {
     assert!(archive.find("/blog/fresh/") < archive.find("/blog/old/"));
     assert!(rhine.join("rhine.js").is_file());
     assert!(rhine.join("rhine-scene.js").is_file());
-    assert!(archive.contains("<canvas"));
+    assert!(archive.contains("scene-mount"));
     assert!(!plain.join("rhine.js").exists());
     let invalid = Command::new(env!("CARGO_BIN_EXE_cat-blog-engine"))
         .current_dir(&fixture)

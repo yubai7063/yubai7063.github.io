@@ -1,0 +1,14 @@
+{
+  "name": "cat-blog-rhine-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "preview": "node bundle.mjs && cd .. && cargo run --locked --manifest-path engine/Cargo.toml -- serve --theme rhine",
+    "build": "node bundle.mjs && cd .. && cargo run --locked --manifest-path engine/Cargo.toml -- build --theme rhine"
+  },
+  "dependencies": {
+    "esbuild": "0.27.3",
+    "three": "0.183.2"
+  }
+}
