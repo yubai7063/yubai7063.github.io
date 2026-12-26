@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux 常用运维命令与环境配置速查 | 玉白de博客站</title>
+  <meta name="description" content="汇总日常 Linux 运维与环境配置高频操作：输出重定向、tar/unzip 解压、Tmux 录屏、conda-pack 离线迁移、Docker 基础与 Compose、WSL 磁盘迁移、PyTorch 环境打包及 GitHub 镜像加速。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>Linux 常用运维命令与环境配置速查</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-12-26">2026-12-26</time>
+          <span>·</span>
+          <span>约 8 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/Linux/">#Linux</a><a class="article-tag" href="/tags/Docker/">#Docker</a><a class="article-tag" href="/tags/Conda/">#Conda</a><a class="article-tag" href="/tags/WSL/">#WSL</a><a class="article-tag" href="/tags/%E8%BF%90%E7%BB%B4/">#运维</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#输出重定向">输出重定向</a></li>
+    <li><a href="#解压缩操作">解压缩操作</a></li>
+    <li class="toc-h3"><a href="#使用-tar-解压-targz">使用 tar 解压 .tar.gz</a></li>
+    <li class="toc-h3"><a href="#使用-unzip-解压-zip">使用 unzip 解压 .zip</a></li>
+    <li><a href="#tmux-导出与录制终端历史">Tmux 导出与录制终端历史</a></li>
+    <li class="toc-h3"><a href="#导出当前-pane-历史输出">导出当前 pane 历史输出</a></li>
+    <li class="toc-h3"><a href="#使用-script-录制完整会话">使用 script 录制完整会话</a></li>
+    <li class="toc-h3"><a href="#使用-pipe-pane-实时记录">使用 pipe-pane 实时记录</a></li>
+    <li><a href="#conda-环境打包与离线迁移conda-pack">Conda 环境打包与离线迁移（conda-pack）</a></li>
+    <li class="toc-h3"><a href="#补充修复激活后无法使用基础-bash-命令">补充：修复激活后无法使用基础 bash 命令</a></li>
+    <li><a href="#linux-docker-基础与进阶">Linux Docker 基础与进阶</a></li>
+    <li class="toc-h3"><a href="#安装-docker">安装 Docker</a></li>
+    <li class="toc-h3"><a href="#镜像与容器基本命令">镜像与容器基本命令</a></li>
+    <li class="toc-h3"><a href="#挂载卷与常用-docker-run-参数">挂载卷与常用 docker run 参数</a></li>
+    <li class="toc-h3"><a href="#技术原理简述">技术原理简述</a></li>
+    <li class="toc-h3"><a href="#dockerfile-与-docker-compose">Dockerfile 与 Docker Compose</a></li>
+    <li><a href="#windows-wsl-迁移到其他磁盘">Windows WSL 迁移到其他磁盘</a></li>
+    <li class="toc-h3"><a href="#1-查看与安装发行版">1. 查看与安装发行版</a></li>
+    <li class="toc-h3"><a href="#2-关闭并导出">2. 关闭并导出</a></li>
+    <li class="toc-h3"><a href="#3-注销旧发行版并导入新路径">3. 注销旧发行版并导入新路径</a></li>
+    <li class="toc-h3"><a href="#4-恢复默认登录用户">4. 恢复默认登录用户</a></li>
+    <li><a href="#pytorch-cuda-121-深度学习环境打包与迁移">PyTorch + CUDA 12.1 深度学习环境打包与迁移</a></li>
+    <li class="toc-h3"><a href="#本地构建可打包环境env4090-cu121">本地构建可打包环境（env4090_cu121）</a></li>
+    <li class="toc-h3"><a href="#打包迁移与服务器补装">打包、迁移与服务器补装</a></li>
+    <li class="toc-h3"><a href="#常见报错处理">常见报错处理</a></li>
+    <li><a href="#使用镜像站加速克隆-github-仓库">使用镜像站加速克隆 GitHub 仓库</a></li>
+    <li><a href="#创建新用户并授予-sudo-权限">创建新用户并授予 sudo 权限</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<h2 id="输出重定向">输出重定向<a class="heading-anchor" href="#输出重定向" aria-label="链接到此标题">#</a></h2>
+<p>重定向用于将终端命令的输出保存到目标文件（输出不再显示在终端中）：</p>
+<table><thead><tr><th style="text-align: left">命令</th><th style="text-align: left">说明</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>&gt;</code></td><td style="text-align: left">覆盖写入目标文件（类似文件操作 <code>w</code> 模式）</td></tr>
+<tr><td style="text-align: left"><code>&gt;&gt;</code></td><td style="text-align: left">追加写入到目标文件末尾（类似文件操作 <code>a</code> 模式）</td></tr>
+</tbody></table>
+<h2 id="解压缩操作">解压缩操作<a class="heading-anchor" href="#解压缩操作" aria-label="链接到此标题">#</a></h2><h3 id="使用-tar-解压-targz">使用 <code>tar</code> 解压 <code>.tar.gz</code><a class="heading-anchor" href="#使用-tar-解压-targz" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">tar -xzvf origin.tar.gz -C /path/to/target/
+</code></pre></div>
+<p>参数说明：</p>
+<ul>
+<li><code>-x</code>：解压（extract）</li>
+<li><code>-z</code>：使用 gzip 算法处理 <code>.gz</code></li>
+<li><code>-v</code>：显示详细过程（verbose）</li>
+<li><code>-f</code>：指定压缩文件路径（必须放在最后）</li>
+</ul>
+<blockquote>
+<p>注意：<code>-C</code> 指定的目标目录必须提前存在；省略 <code>-C</code> 则解压到当前目录。</p>
+</blockquote>
+<h3 id="使用-unzip-解压-zip">使用 <code>unzip</code> 解压 <code>.zip</code><a class="heading-anchor" href="#使用-unzip-解压-zip" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 解压到当前目录
+unzip filename.zip
+
+# 解压到指定目录
+unzip filename.zip -d /path/to/directory
+</code></pre></div><h2 id="tmux-导出与录制终端历史">Tmux 导出与录制终端历史<a class="heading-anchor" href="#tmux-导出与录制终端历史" aria-label="链接到此标题">#</a></h2><h3 id="导出当前-pane-历史输出">导出当前 pane 历史输出<a class="heading-anchor" href="#导出当前-pane-历史输出" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">tmux capture-pane -p -S -10000 &gt; tmux_output.txt
+</code></pre></div>
+<ul>
+<li><code>-p</code>：打印到标准输出</li>
+<li><code>-S -10000</code>：向前追溯 10000 行</li>
+</ul>
+<h3 id="使用-script-录制完整会话">使用 <code>script</code> 录制完整会话<a class="heading-anchor" href="#使用-script-录制完整会话" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 开始录制
+script -f ~/tmux_full_session.log
+
+# 结束录制
+exit
+</code></pre></div><h3 id="使用-pipe-pane-实时记录">使用 <code>pipe-pane</code> 实时记录<a class="heading-anchor" href="#使用-pipe-pane-实时记录" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 开始记录
+tmux pipe-pane -o 'cat &gt;&gt; ~/clean_output.log'
+
+# 停止记录
+tmux pipe-pane
+</code></pre></div><h2 id="conda-环境打包与离线迁移conda-pack">Conda 环境打包与离线迁移（<code>conda-pack</code>）<a class="heading-anchor" href="#conda-环境打包与离线迁移conda-pack" aria-label="链接到此标题">#</a></h2>
+<ol>
+<li>在 <code>base</code> 环境安装 <code>conda-pack</code> 并打包目标环境：</li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">conda install -c conda-forge conda-pack
+conda-pack -n uni-conda -o uni-conda.tar.gz
+</code></pre></div>
+<ol start="2">
+<li>在目标机器解压并激活，<strong>首次进入后务必执行 <code>conda-unpack</code> 修复绝对路径</strong>：</li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">mkdir -p ~/conda-packs/uni-conda
+tar -xzvf uni-conda.tar.gz -C ~/conda-packs/uni-conda
+source ~/conda-packs/uni-conda/bin/activate
+conda-unpack
+</code></pre></div><h3 id="补充修复激活后无法使用基础-bash-命令">补充：修复激活后无法使用基础 bash 命令<a class="heading-anchor" href="#补充修复激活后无法使用基础-bash-命令" aria-label="链接到此标题">#</a></h3>
+<p>如果 <code>conda-unpack</code> 后在新环境中找不到 <code>clear</code> 等系统命令，可在环境激活钩子中补回系统 <code>PATH</code>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">cd ~/conda-packs/env_name/etc/conda/activate.d/
+vim env_vars.sh
+</code></pre></div>
+<p>写入：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">#!/bin/sh
+export PATH=$PATH:/bin:/usr/bin:/usr/local/bin
+</code></pre></div><h2 id="linux-docker-基础与进阶">Linux Docker 基础与进阶<a class="heading-anchor" href="#linux-docker-基础与进阶" aria-label="链接到此标题">#</a></h2>
+<p>Docker 通过容器化技术为应用提供独立运行环境，多个容器共享宿主机内核，比传统虚拟机更轻量、启动更快。核心概念：</p>
+<ul>
+<li><strong>镜像（Image）</strong>：容器的只读模板，类似软件安装包；</li>
+<li><strong>容器（Container）</strong>：镜像的运行实例；</li>
+<li><strong>仓库（Registry）</strong>：存放与分发镜像的地方，官方仓库为 <a href="https://hub.docker.com/">Docker Hub</a>。</li>
+</ul>
+<h3 id="安装-docker">安装 Docker<a class="heading-anchor" href="#安装-docker" aria-label="链接到此标题">#</a></h3>
+<p>可直接使用官方安装脚本（<a href="https://get.docker.com/">get.docker.com</a>）：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 1. 下载脚本
+curl -fsSL https://get.docker.com -o install-docker.sh
+
+# 2. 可选：查看脚本或 dry-run 校验
+cat install-docker.sh
+sh install-docker.sh --dry-run
+
+# 3. 执行安装
+sudo sh install-docker.sh
+</code></pre></div><h3 id="镜像与容器基本命令">镜像与容器基本命令<a class="heading-anchor" href="#镜像与容器基本命令" aria-label="链接到此标题">#</a></h3>
+<ul>
+<li><strong>拉取镜像</strong>：<code>docker pull docker.io/library/nginx:latest</code>
+<ul>
+<li><code>docker.io</code> 为官方仓库地址，<code>library</code> 为官方命名空间，<code>:latest</code> 为默认标签，三者均可省略，简写为 <code>docker pull nginx</code>。</li>
+<li>指定架构：<code>docker pull --platform=linux/arm64 nginx</code>（适用于 ARM 开发板等场景）。</li>
+</ul>
+</li>
+<li><strong>查看 / 删除镜像</strong>：<code>docker images</code> / <code>docker rmi &lt;镜像名或ID&gt;</code></li>
+<li><strong>运行容器</strong>：<code>docker run -d -p 80:80 nginx</code>
+<ul>
+<li><code>-d</code>：后台运行（detached）</li>
+<li><code>-p 主机端口:容器端口</code>：端口映射</li>
+<li>如果本地没有镜像，<code>docker run</code> 会自动拉取再启动。</li>
+</ul>
+</li>
+<li><strong>查看容器</strong>：<code>docker ps</code>（运行中）、<code>docker ps -a</code>（全部容器）</li>
+<li><strong>启停与删除</strong>：<code>docker start / stop &lt;ID或名称&gt;</code>、<code>docker rm &lt;ID&gt;</code>（运行中需加 <code>-f</code>）</li>
+<li><strong>查看配置与日志</strong>：<code>docker inspect &lt;ID&gt;</code>、<code>docker logs -f &lt;ID&gt;</code></li>
+<li><strong>进入容器调试</strong>：<code>docker exec -it &lt;ID&gt; /bin/sh</code></li>
+</ul>
+<h3 id="挂载卷与常用-docker-run-参数">挂载卷与常用 <code>docker run</code> 参数<a class="heading-anchor" href="#挂载卷与常用-docker-run-参数" aria-label="链接到此标题">#</a></h3>
+<ul>
+<li><strong>绑定挂载</strong>：<code>docker run -v 宿主机目录:容器内目录 nginx</code>（宿主机目录会覆盖容器内原目录）</li>
+<li><strong>命名卷</strong>：</li>
+</ul>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">docker volume create nginx_html
+docker run -v nginx_html:/usr/share/nginx/html nginx
+docker volume inspect nginx_html
+docker volume list
+docker volume rm nginx_html
+docker volume prune -a
+</code></pre></div>
+<ul>
+<li><strong>其他高频参数</strong>：
+<ul>
+<li><code>-e KEY=VAL</code>：传递环境变量</li>
+<li><code>--name &lt;名称&gt;</code>：指定全局唯一的容器名称</li>
+<li><code>-it</code>：交互式终端</li>
+<li><code>--rm</code>：容器停止后自动删除</li>
+<li><code>--restart always</code> / <code>--restart unless-stopped</code>：自动重启策略</li>
+</ul>
+</li>
+</ul>
+<h3 id="技术原理简述">技术原理简述<a class="heading-anchor" href="#技术原理简述" aria-label="链接到此标题">#</a></h3>
+<p>Docker 依赖 Linux 两项内核能力：</p>
+<ul>
+<li><strong>Cgroups</strong>：限制与隔离进程的 CPU、内存、网络带宽等资源上限；</li>
+<li><strong>Namespaces</strong>：隔离进程的 PID、网络、文件系统等视图，使容器内部看起来像独立的 Linux 系统。</li>
+</ul>
+<h3 id="dockerfile-与-docker-compose">Dockerfile 与 Docker Compose<a class="heading-anchor" href="#dockerfile-与-docker-compose" aria-label="链接到此标题">#</a></h3>
+<p>典型 Dockerfile 结构：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">dockerfile</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-dockerfile">FROM python:3.10
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+EXPOSE 8000
+CMD ["python3", "main.py"]
+</code></pre></div>
+<p>构建镜像：<code>docker build -t image_name:version .</code>（<code>EXPOSE</code> 仅作声明，实际端口映射以 <code>-p</code> 为准；<code>ENTRYPOINT</code> 优先级高于 <code>CMD</code>）。</p>
+<p>对于前端 + 后端 + 数据库等多服务应用，使用 <strong>Docker Compose</strong> 通过 <code>docker-compose.yml</code> 统一编排：每个 <code>services</code> 条目对应一个容器，通过 <code>image</code>、<code>environment</code>、<code>volumes</code>、<code>ports</code> 与 <code>depends_on</code> 管理配置和启动顺序，同一份 Compose 内的容器默认处于同一个子网中。</p>
+<h2 id="windows-wsl-迁移到其他磁盘">Windows WSL 迁移到其他磁盘<a class="heading-anchor" href="#windows-wsl-迁移到其他磁盘" aria-label="链接到此标题">#</a></h2>
+<p>核心思路：<strong>先导出为 tar 包，注销原发行版，再导入到目标磁盘</strong>。</p>
+<h3 id="1-查看与安装发行版">1. 查看与安装发行版<a class="heading-anchor" href="#1-查看与安装发行版" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-powershell">wsl --list --online
+wsl --install Debian
+</code></pre></div><h3 id="2-关闭并导出">2. 关闭并导出<a class="heading-anchor" href="#2-关闭并导出" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-powershell">wsl --list --verbose
+wsl --shutdown
+wsl --export Debian D:\WSL\Debian.tar
+</code></pre></div><h3 id="3-注销旧发行版并导入新路径">3. 注销旧发行版并导入新路径<a class="heading-anchor" href="#3-注销旧发行版并导入新路径" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-powershell">wsl --unregister Debian
+wsl --import Debian D:\WSL\Debian D:\WSL\Debian.tar
+</code></pre></div><h3 id="4-恢复默认登录用户">4. 恢复默认登录用户<a class="heading-anchor" href="#4-恢复默认登录用户" aria-label="链接到此标题">#</a></h3>
+<p>新导入的 WSL 默认以 <code>root</code> 登录，需要重新指定默认用户：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">powershell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-powershell">Debian.exe config --default-user &lt;用户名&gt;
+</code></pre></div><h2 id="pytorch-cuda-121-深度学习环境打包与迁移">PyTorch + CUDA 12.1 深度学习环境打包与迁移<a class="heading-anchor" href="#pytorch-cuda-121-深度学习环境打包与迁移" aria-label="链接到此标题">#</a></h2>
+<p>环境验证脚本：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">import torch
+
+print(f"PyTorch version: {torch.__version__}")
+cuda_available = torch.cuda.is_available()
+print(f"CUDA Available: {cuda_available}")
+
+if cuda_available:
+    print(f"CUDA Version: {torch.version.cuda}")
+    print(f"GPU Name: {torch.cuda.get_device_name(0)}")
+    print(f"Current Device Index: {torch.cuda.current_device()}")
+    print(f"Device Capability: {torch.cuda.get_device_capability(0)}")
+</code></pre></div><h3 id="本地构建可打包环境env4090-cu121">本地构建可打包环境（<code>env4090_cu121</code>）<a class="heading-anchor" href="#本地构建可打包环境env4090-cu121" aria-label="链接到此标题">#</a></h3>
+<blockquote>
+<p>注意：涉及 C++ 扩展且强依赖系统 glibc 版本的包（如 <code>fast-slic</code>、<code>pydensecrf</code>），不要在本地提前安装，等迁移到目标服务器后再编译安装。</p>
+</blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 1. 创建环境并安装 PyTorch (CUDA 12.1)
+conda create -n env4090_cu121 python=3.10 -y
+conda activate env4090_cu121
+conda install pytorch=2.5.1 torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia -y
+
+# 2. 安装科学计算栈
+conda install -c conda-forge -y numpy pandas scikit-learn scikit-image matplotlib tensorboard
+
+# 3. 安装纯 Python 包与 headless OpenCV
+pip install timm einops gdown loguru opencv-python-headless
+
+# 4. 安装适配 cp310 + cu121 的 torch-scatter（加 --no-deps 避免改动 conda 中的 torch）
+pip install torch_scatter-2.1.2+pt25cu121-cp310-cp310-linux_x86_64.whl --no-deps
+</code></pre></div><h3 id="打包迁移与服务器补装">打包、迁移与服务器补装<a class="heading-anchor" href="#打包迁移与服务器补装" aria-label="链接到此标题">#</a></h3><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 本地打包
+conda-pack -n env4090_cu121 -o env4090_cu121.tar.gz
+
+# 服务器解压并修复路径
+mkdir -p ~/env4090_cu121 &amp;&amp; tar -xzf env4090_cu121.tar.gz -C ~/env4090_cu121
+source ~/env4090_cu121/bin/activate
+conda-unpack
+
+# 服务器安装编译工具并补装 C++ 扩展
+sudo apt-get update &amp;&amp; sudo apt-get install -y build-essential
+pip install --no-binary fast-slic fast-slic
+pip install --no-binary pydensecrf pydensecrf
+</code></pre></div><h3 id="常见报错处理">常见报错处理<a class="heading-anchor" href="#常见报错处理" aria-label="链接到此标题">#</a></h3>
+<ol>
+<li><strong><code>GLIBCXX_3.4.32 not found</code></strong>：Conda 环境内 <code>libstdc++</code> 版本过低，升级即可：</li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">conda install -c conda-forge libstdcxx-ng
+</code></pre></div>
+<ol start="2">
+<li><strong><code>GLIBC_2.38 not found</code>（<code>fast_slic</code> 预编译包不兼容）</strong>：卸载后强制源码编译：</li>
+</ol>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">pip uninstall fast-slic -y
+pip install --no-binary :all: fast-slic
+</code></pre></div><h2 id="使用镜像站加速克隆-github-仓库">使用镜像站加速克隆 GitHub 仓库<a class="heading-anchor" href="#使用镜像站加速克隆-github-仓库" aria-label="链接到此标题">#</a></h2>
+<blockquote>
+<p>支持克隆公开与私有仓库（仅限 <code>clone</code>，不支持 <code>push</code>）。</p>
+</blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell"># 克隆公开仓库（将完整 https:// URL 拼接在镜像域名后）
+git clone https://ghfast.top/https://github.com/gohugoio/hugo
+
+# 克隆私有仓库（需使用 Personal Access Token）
+git clone https://user:your_token@ghfast.top/https://github.com/your_name/your_private_repo
+</code></pre></div><h2 id="创建新用户并授予-sudo-权限">创建新用户并授予 sudo 权限<a class="heading-anchor" href="#创建新用户并授予-sudo-权限" aria-label="链接到此标题">#</a></h2><div class="code-block"><div class="code-header"><span class="code-lang">shell</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-shell">sudo adduser &lt;用户名&gt;
+sudo usermod -aG sudo &lt;用户名&gt;
+</code></pre></div>
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="linux-ops-and-env-reference" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/hugo-papermod-guide/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">Hugo + PaperMod 静态博客建站指南</span>
+  </a>
+  <a class="nav-card next" href="/blog/nanobot-source-analysis/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">轻量 Agent 框架 nanobot 源码分析</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#输出重定向" title="输出重定向">输出重定向</a></li>
+      <li><a href="#解压缩操作" title="解压缩操作">解压缩操作</a></li>
+      <li class="toc-h3"><a href="#使用-tar-解压-targz" title="使用 tar 解压 .tar.gz">使用 tar 解压 .tar.gz</a></li>
+      <li class="toc-h3"><a href="#使用-unzip-解压-zip" title="使用 unzip 解压 .zip">使用 unzip 解压 .zip</a></li>
+      <li><a href="#tmux-导出与录制终端历史" title="Tmux 导出与录制终端历史">Tmux 导出与录制终端历史</a></li>
+      <li class="toc-h3"><a href="#导出当前-pane-历史输出" title="导出当前 pane 历史输出">导出当前 pane 历史输出</a></li>
+      <li class="toc-h3"><a href="#使用-script-录制完整会话" title="使用 script 录制完整会话">使用 script 录制完整会话</a></li>
+      <li class="toc-h3"><a href="#使用-pipe-pane-实时记录" title="使用 pipe-pane 实时记录">使用 pipe-pane 实时记录</a></li>
+      <li><a href="#conda-环境打包与离线迁移conda-pack" title="Conda 环境打包与离线迁移（conda-pack）">Conda 环境打包与离线迁移（conda-pack）</a></li>
+      <li class="toc-h3"><a href="#补充修复激活后无法使用基础-bash-命令" title="补充：修复激活后无法使用基础 bash 命令">补充：修复激活后无法使用基础 bash 命令</a></li>
+      <li><a href="#linux-docker-基础与进阶" title="Linux Docker 基础与进阶">Linux Docker 基础与进阶</a></li>
+      <li class="toc-h3"><a href="#安装-docker" title="安装 Docker">安装 Docker</a></li>
+      <li class="toc-h3"><a href="#镜像与容器基本命令" title="镜像与容器基本命令">镜像与容器基本命令</a></li>
+      <li class="toc-h3"><a href="#挂载卷与常用-docker-run-参数" title="挂载卷与常用 docker run 参数">挂载卷与常用 docker run 参数</a></li>
+      <li class="toc-h3"><a href="#技术原理简述" title="技术原理简述">技术原理简述</a></li>
+      <li class="toc-h3"><a href="#dockerfile-与-docker-compose" title="Dockerfile 与 Docker Compose">Dockerfile 与 Docker Compose</a></li>
+      <li><a href="#windows-wsl-迁移到其他磁盘" title="Windows WSL 迁移到其他磁盘">Windows WSL 迁移到其他磁盘</a></li>
+      <li class="toc-h3"><a href="#1-查看与安装发行版" title="1. 查看与安装发行版">1. 查看与安装发行版</a></li>
+      <li class="toc-h3"><a href="#2-关闭并导出" title="2. 关闭并导出">2. 关闭并导出</a></li>
+      <li class="toc-h3"><a href="#3-注销旧发行版并导入新路径" title="3. 注销旧发行版并导入新路径">3. 注销旧发行版并导入新路径</a></li>
+      <li class="toc-h3"><a href="#4-恢复默认登录用户" title="4. 恢复默认登录用户">4. 恢复默认登录用户</a></li>
+      <li><a href="#pytorch-cuda-121-深度学习环境打包与迁移" title="PyTorch + CUDA 12.1 深度学习环境打包与迁移">PyTorch + CUDA 12.1 深度学习环境打包与迁移</a></li>
+      <li class="toc-h3"><a href="#本地构建可打包环境env4090-cu121" title="本地构建可打包环境（env4090_cu121）">本地构建可打包环境（env4090_cu121）</a></li>
+      <li class="toc-h3"><a href="#打包迁移与服务器补装" title="打包、迁移与服务器补装">打包、迁移与服务器补装</a></li>
+      <li class="toc-h3"><a href="#常见报错处理" title="常见报错处理">常见报错处理</a></li>
+      <li><a href="#使用镜像站加速克隆-github-仓库" title="使用镜像站加速克隆 GitHub 仓库">使用镜像站加速克隆 GitHub 仓库</a></li>
+      <li><a href="#创建新用户并授予-sudo-权限" title="创建新用户并授予 sudo 权限">创建新用户并授予 sudo 权限</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

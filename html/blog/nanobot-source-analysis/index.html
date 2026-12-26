@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轻量 Agent 框架 nanobot 源码分析 | 玉白de博客站</title>
+  <meta name="description" content="拆解轻量级个人 AI Agent 框架 nanobot 的整体架构，涵盖配置层、消息总线、JSONL 会话管理、定时任务、虚拟工具强制结构化输出与心跳保活机制。">
+  <meta name="author" content="yubai7063">
+  <link rel="icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="玉白de博客站 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+(function(){
+  try {
+    var t = localStorage.getItem('cat-blog-theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="玉白de博客站"></span>
+        <span class="brand-title">玉白de博客站</span>
+        <span class="brand-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+      </a>
+      <button type="button" class="search-pill-trigger" data-search-open aria-label="搜索笔记" title="搜索笔记 (⌘K)">
+        <span class="search-pill-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-pill-placeholder">搜索笔记、标签或关键词…</span>
+        </span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="circle-btn rss-btn" href="/feed.xml" aria-label="RSS 订阅" title="RSS 订阅">RSS</a>
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="切换深浅色模式">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="侧边导航">
+      <nav class="side-nav" aria-label="主导航">
+        <a class="side-link" href="/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span>发现</span></a>
+        <a class="side-link active" href="/blog/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>笔记</span></a>
+        <a class="side-link" href="/tags/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span>标签</span></a>
+        <a class="side-link" href="/now/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>近况</span></a>
+        <a class="side-link" href="/about/"><span class="side-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>关于</span></a>
+      </nav>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">玉白de博客站</div>
+        <p class="sidebar-card-desc">一只极简猫咪的个人博客，记录思考、技术与生活。</p>
+        <div class="sidebar-card-foot">
+          <span>Rust 编译驱动</span>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <main class="main-content">
+<div class="article-layout has-toc">
+  <div class="article-container">
+    <div class="article-breadcrumb">
+      <a class="back-link" href="/">← 返回瀑布流</a>
+    </div>
+    <article class="article-card">
+      
+      <div class="post-header">
+        <h1>轻量 Agent 框架 nanobot 源码分析</h1>
+        <div class="post-meta">
+          <span class="meta-author">
+            <span class="author-avatar"><img class="avatar-img" src="/assets/avatar.jpg" alt="yubai7063"></span>
+            <span>yubai7063</span>
+          </span>
+          <span>·</span>
+          <time datetime="2026-12-26">2026-12-26</time>
+          <span>·</span>
+          <span>约 8 分钟阅读</span>
+        </div>
+        <div class="article-tags"><a class="article-tag" href="/tags/AI/">#AI</a><a class="article-tag" href="/tags/Agent/">#Agent</a><a class="article-tag" href="/tags/Python/">#Python</a><a class="article-tag" href="/tags/%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90/">#源码分析</a><a class="article-tag" href="/tags/nanobot/">#nanobot</a></div>
+      </div>
+      <details id="inline-toc" class="toc" open>
+  <summary>文章目录</summary>
+  <ul class="toc-list">
+    <li><a href="#项目结构">项目结构</a></li>
+    <li><a href="#配置与模板config-templates">配置与模板（config/ &amp; templates/）</a></li>
+    <li class="toc-h3"><a href="#configschemapy">config/schema.py</a></li>
+    <li class="toc-h3"><a href="#templates">templates/</a></li>
+    <li><a href="#消息总线bus">消息总线（bus/）</a></li>
+    <li class="toc-h3"><a href="#eventspy">events.py</a></li>
+    <li class="toc-h3"><a href="#queuepy">queue.py</a></li>
+    <li><a href="#会话管理sessions">会话管理（sessions/）</a></li>
+    <li class="toc-h3"><a href="#session">Session</a></li>
+    <li class="toc-h3"><a href="#sessionmanager">SessionManager</a></li>
+    <li><a href="#定时任务cron">定时任务（cron/）</a></li>
+    <li><a href="#心跳服务heartbeat">心跳服务（heartbeat/）</a></li>
+    <li class="toc-h3"><a href="#1-用虚拟工具定义限制-llm-输出格式">1. 用虚拟工具定义限制 LLM 输出格式</a></li>
+    <li class="toc-h3"><a href="#2-异步后台定时服务的保活设计">2. 异步后台定时服务的保活设计</a></li>
+  </ul>
+</details>
+
+      <div class="post-content">
+<h2 id="项目结构">项目结构<a class="heading-anchor" href="#项目结构" aria-label="链接到此标题">#</a></h2>
+<p><code>nanobot</code> 的主要代码位于 <code>nanobot/</code> 目录下，通过各子模块完成配置加载、多渠道接入、消息分发与辅助调度，最终交由核心 <code>agent/</code> 处理：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">mermaid</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-mermaid">graph LR
+    CLI["CLI\ncli/commands.py"]
+    CONFIG["配置层\nconfig/schema.py\nconfig/loader.py"]
+    CHANNELS["渠道层\nchannels/\n+ bridge/"]
+    BUS["消息总线\nbus/queue.py\nbus/events.py"]
+    AGENT["Agent 核心\nagent/loop.py"]
+    PROVIDERS["LLM 提供商\nproviders/"]
+    AUX["辅助系统\ncron/ · heartbeat/"]
+
+    CLI --&gt;|读取| CONFIG
+    CLI --&gt;|启动| CHANNELS
+    CLI --&gt;|启动| AGENT
+    CLI --&gt;|启动| AUX
+
+    CHANNELS --&gt;|InboundMessage| BUS
+    BUS --&gt;|OutboundMessage| CHANNELS
+    AUX --&gt;|system 消息| BUS
+
+    BUS --&gt;|消费消息| AGENT
+    AGENT --&gt;|发布回复| BUS
+    AGENT --&gt;|chat 调用| PROVIDERS
+    PROVIDERS -.-&gt;|LLMResponse| AGENT
+</code></pre></div>
+<p>下面按子模块依次梳理核心设计与实现思路。</p>
+<h2 id="配置与模板config-templates">配置与模板（<code>config/</code> &amp; <code>templates/</code>）<a class="heading-anchor" href="#配置与模板config-templates" aria-label="链接到此标题">#</a></h2><h3 id="configschemapy"><code>config/schema.py</code><a class="heading-anchor" href="#configschemapy" aria-label="链接到此标题">#</a></h3>
+<p>该文件定义了各 channel 的配置类、Agent 配置（<code>AgentsConfig</code> 与 <code>AgentDefaults</code>）以及整个应用的顶层配置 <code>Config</code>。</p>
+<p><code>AgentConfig</code> 对 <code>AgentDefaults</code> 做了一层嵌套包装，主要出于四个考虑：</p>
+<ol>
+<li><strong>职责分离</strong>：<code>AgentDefaults</code> 定义默认模板，<code>AgentConfig</code> 作为整个 Agent 模块的容器；</li>
+<li><strong>扩展性</strong>：为后续支持多 Agent 配置文件（Profiles）预留空间；</li>
+<li><strong>显式管理默认值</strong>：通过 <code>config.agents.defaults.model</code> 访问时，能明确识别这是全局回退值；</li>
+<li><strong>层级一致性</strong>：让 <code>config.json</code> 结构更清晰，便于 Pydantic 进行局部校验和环境变量映射。</li>
+</ol>
+<p><code>AgentDefaults</code> 保存了构建 Agent 所需的基础参数（工作空间目录、模型型号、提供商、温度、token 限制等），初始化写入配置文件后，默认值会被配置文件覆盖。</p>
+<p>顶层 <code>Config</code> 继承自 <code>pydantic-settings.BaseSettings</code>，除了集中声明全部组件配置外，还提供了 <code>get_provider</code>、<code>get_api_key</code> 等辅助方法。相比直接用 <code>os.environ</code> 读取配置，<code>BaseSettings</code> 原生支持类型检查、默认值管理与格式校验，常见查找优先级为：类定义默认值 → <code>.env</code> 文件 → 系统环境变量 → 实例化时显式传入参数。</p>
+<h3 id="templates"><code>templates/</code><a class="heading-anchor" href="#templates" aria-label="链接到此标题">#</a></h3>
+<p>项目初始化时，<code>templates/</code> 下的 Markdown 模板文件会被复制到工作目录中，用于承载 Agent 的记忆、人设与规则：</p>
+<table><thead><tr><th style="text-align: left">文件</th><th style="text-align: left">作用</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>memory/MEMORY.md</code></td><td style="text-align: left">长期记忆：重要事实（姓名、时区、偏好等）</td></tr>
+<tr><td style="text-align: left"><code>memory/HISTORY.md</code></td><td style="text-align: left">历史记录：过往可检索的对话摘要</td></tr>
+<tr><td style="text-align: left"><code>sessions/</code></td><td style="text-align: left">会话记录存储目录</td></tr>
+<tr><td style="text-align: left"><code>skills/</code></td><td style="text-align: left">扩展 skill 的定义与用法（天气、提醒等）</td></tr>
+<tr><td style="text-align: left"><code>AGENTS.md</code></td><td style="text-align: left">Agent 的核心行为准则</td></tr>
+<tr><td style="text-align: left"><code>HEARTBEAT.md</code></td><td style="text-align: left">定期检查任务列表（每 30 分钟检查一次）</td></tr>
+<tr><td style="text-align: left"><code>SOUL.md</code></td><td style="text-align: left">Agent 的人设（性格、沟通风格、价值观）</td></tr>
+<tr><td style="text-align: left"><code>TOOLS.md</code></td><td style="text-align: left">工具使用说明与安全边界</td></tr>
+<tr><td style="text-align: left"><code>USER.md</code></td><td style="text-align: left">用户个人资料与偏好设置</td></tr>
+</tbody></table>
+<h2 id="消息总线bus">消息总线（<code>bus/</code>）<a class="heading-anchor" href="#消息总线bus" aria-label="链接到此标题">#</a></h2>
+<p><code>bus/</code> 负责统一输入输出消息格式，并通过异步队列完成渠道层与 Agent 核心之间的解耦。</p>
+<h3 id="eventspy"><code>events.py</code><a class="heading-anchor" href="#eventspy" aria-label="链接到此标题">#</a></h3>
+<p>定义了 <code>InboundMessage</code> 和 <code>OutboundMessage</code>，核心字段包括：</p>
+<ul>
+<li><code>channel</code>：消息来源渠道（如 Telegram、Email 等）；</li>
+<li><code>content</code>：消息正文；</li>
+<li><code>metadata</code>：附带的额外元数据。</li>
+</ul>
+<p>其中 <code>InboundMessage</code> 通过 <code>@property</code> 暴露了 <code>session_key</code>，将 <code>self.channel</code> 与 <code>self.chat_id</code> 组合成唯一会话标识，供下游会话管理统一索引。</p>
+<h3 id="queuepy"><code>queue.py</code><a class="heading-anchor" href="#queuepy" aria-label="链接到此标题">#</a></h3>
+<p><code>MessageBus</code> 内部维护了两条异步队列，分别承载 <code>InboundMessage</code> 和 <code>OutboundMessage</code>，对外通过发布与消费接口完成异步收发。</p>
+<h2 id="会话管理sessions">会话管理（<code>sessions/</code>）<a class="heading-anchor" href="#会话管理sessions" aria-label="链接到此标题">#</a></h2>
+<p>该目录下只有 <code>manager.py</code>，包含 <code>Session</code> 和 <code>SessionManager</code> 两个类。</p>
+<h3 id="session"><code>Session</code><a class="heading-anchor" href="#session" aria-label="链接到此标题">#</a></h3>
+<p><code>nanobot</code> 采用 JSONL 作为底层持久化格式，每个会话以 <code>channel + chat_id</code> 区分，顺序记录完整对话历史，并提供基本的追加、查找与清理能力。对于面向个人使用的轻量级项目，JSONL 简洁、直观且易于排查。</p>
+<h3 id="sessionmanager"><code>SessionManager</code><a class="heading-anchor" href="#sessionmanager" aria-label="链接到此标题">#</a></h3>
+<p>核心关注三个方法：</p>
+<ul>
+<li><strong><code>get_or_create()</code></strong>：使用标准的 <code>channel:chat_id</code> 作为 <code>session_key</code>，优先查内存缓存 <code>_cache</code>，未命中再读磁盘，仍不存在则新建并立即写入内存缓存，提升读写效率。</li>
+<li><strong><code>save()</code></strong>：JSONL 首行保存会话元数据，第二行起顺序记录对话消息。保存时采用整文件覆盖写入，逻辑简单可靠。</li>
+<li><strong><code>invalidate()</code></strong>：将指定会话从内存缓存 <code>SessionManager._cache</code>（<code>dict[str, Session]</code>）中移除。</li>
+</ul>
+<h2 id="定时任务cron">定时任务（<code>cron/</code>）<a class="heading-anchor" href="#定时任务cron" aria-label="链接到此标题">#</a></h2>
+<p>包含 <code>types.py</code> 和 <code>service.py</code> 两个文件。在 <code>types.py</code> 中通过几个 dataclass 组合出完整的定时任务模型：</p>
+<ul>
+<li><strong><code>CronStore</code></strong>：纯数据结构，负责在内存中持有任务集合，磁盘持久化逻辑由 <code>service.py</code> 负责；</li>
+<li><strong><code>CronJob</code></strong>：封装单个定时任务，核心由 <code>schedule: CronSchedule</code>、<code>payload: CronPayload</code>、<code>state: CronJobState</code> 组成；</li>
+<li><strong><code>CronSchedule</code></strong>：描述触发方式与时间规划（如 <code>at</code> 单次执行、周期执行与 cron 表达式等）。</li>
+</ul>
+<h2 id="心跳服务heartbeat">心跳服务（<code>heartbeat/</code>）<a class="heading-anchor" href="#心跳服务heartbeat" aria-label="链接到此标题">#</a></h2>
+<p><code>heartbeat/</code> 负责定期唤醒 Agent 检查待办任务，内部包含了两个值得单独拆解的工程实践：</p>
+<ol>
+<li>如何利用虚拟工具定义强制 LLM 输出强结构化 JSON？</li>
+<li>如何在异步程序中以固定间隔安全运行后台保活服务？</li>
+</ol>
+<h3 id="1-用虚拟工具定义限制-llm-输出格式">1. 用虚拟工具定义限制 LLM 输出格式<a class="heading-anchor" href="#1-用虚拟工具定义限制-llm-输出格式" aria-label="链接到此标题">#</a></h3>
+<p>Tool Calling 协议是 LLM 原生支持的「强类型」输出接口。虚拟工具的思路是把 JSON Schema 作为工具参数约束传给 LLM——服务端并不需要真正执行这个工具，只需要读取模型返回的 <code>arguments</code> 即可。</p>
+<p><strong>为什么不直接靠 Prompt 要求输出 JSON？</strong></p>
+<p>自由文本模式下，LLM 常会出现多余的 Markdown 代码块包裹、字段名拼写偏差、类型漂移或在 JSON 前后夹带解释文字，导致下游必须写大量防御性清洗逻辑。</p>
+<p><strong>三步实现方式：</strong></p>
+<p><strong>第一步：定义虚拟工具 Schema</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">ANALYSIS_TOOL = [
+    {
+        "type": "function",
+        "function": {
+            "name": "report_analysis",
+            "description": "Report the analysis result of the given text.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "sentiment": {
+                        "type": "string",
+                        "enum": ["positive", "negative", "neutral", "mixed"],
+                        "description": "Overall sentiment of the text.",
+                    },
+                    "urgent_tasks": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "List of urgent tasks mentioned.",
+                    },
+                },
+                "required": ["sentiment", "urgent_tasks"],
+            },
+        },
+    }
+]
+</code></pre></div>
+<p><strong>第二步：发起请求时传入工具并锁定 <code>tool_choice</code></strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">response = client.chat.completions.create(
+    model=MODEL,
+    messages=[
+        {"role": "system", "content": "你是一个任务分析助手。请调用工具汇报你的分析结果。"},
+        {"role": "user", "content": f"分析以下文本：\n\n{TEXT_TO_ANALYZE}"},
+    ],
+    tools=ANALYSIS_TOOL,
+    tool_choice="required",  # 强制 LLM 必须调用工具，不能输出自由文本
+)
+</code></pre></div>
+<p><code>tool_choice</code> 的三种控制强度：</p>
+<table><thead><tr><th style="text-align: left">值</th><th style="text-align: left">效果</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>"auto"</code>（默认）</td><td style="text-align: left">LLM 自行决定是否调用工具</td></tr>
+<tr><td style="text-align: left"><code>"required"</code></td><td style="text-align: left">必须调用任意一个已提供的工具</td></tr>
+<tr><td style="text-align: left"><code>{"type": "function", "function": {"name": "xxx"}}</code></td><td style="text-align: left">必须调用指定名称的工具（最严格）</td></tr>
+</tbody></table>
+<p><strong>第三步：直接读取 <code>arguments</code></strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">tool_call = message.tool_calls[0]
+args: dict = json.loads(tool_call.function.arguments)
+
+print(f"情绪:     {args['sentiment']}")
+print(f"紧急任务: {args['urgent_tasks']}")
+print(f"最早截止: {args.get('deadline', '未提及')}")
+</code></pre></div>
+<p><strong>Schema 设计要点：</strong></p>
+<ul>
+<li>协议固定骨架不可修改：<code>"type": "function"</code>、<code>"function"</code> 包裹层、<code>parameters.type: "object"</code>、<code>properties</code>、<code>required</code>。</li>
+<li>其余字段均按业务自由定义：<code>name</code> 需与强制指定的工具名一致；<code>description</code> 面向 LLM 语义提示（建议写得准确清晰）；<code>properties</code> 内每个字段可配置 <code>type</code>（<code>string</code> / <code>integer</code> / <code>number</code> / <code>boolean</code> / <code>array</code> / <code>object</code>）、<code>enum</code>、<code>description</code> 和 <code>items</code>（数组必填）。</li>
+</ul>
+<h3 id="2-异步后台定时服务的保活设计">2. 异步后台定时服务的保活设计<a class="heading-anchor" href="#2-异步后台定时服务的保活设计" aria-label="链接到此标题">#</a></h3>
+<p><code>HeartbeatService</code> 的保活机制分为三个层面：</p>
+<p><strong>第一层：后台任务挂载</strong></p>
+<p>在 <code>start()</code> 中通过 <code>self._task = asyncio.create_task(self._run_loop())</code> 将心跳循环交给 Python 事件循环托管，在后台独立并发运行，既不需要调用方 <code>await</code>，也不会阻塞主流程。</p>
+<p><strong>第二层：双重防护循环</strong></p>
+<p><code>_run_loop()</code> 使用 <code>while self._running</code> 维持周期运行，并对异常做隔离：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">try:
+    ...  # 心跳检查逻辑
+except asyncio.CancelledError:
+    break
+except Exception as e:
+    logger.error("Heartbeat error: {}", e)
+</code></pre></div>
+<p>单次执行出错（如 LLM 超时）只会记录日志，不会让整个心跳服务崩溃；只有显式调用 <code>stop()</code> 置位 <code>_running = False</code> 或触发 <code>CancelledError</code> 时才会退出。</p>
+<p><strong>第三层：与 <code>gateway</code> 进程绑定生命周期</strong></p>
+<p>在 CLI 入口 <code>gateway()</code> 的 <code>run()</code> 中统一启动和回收：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="code-copy" aria-label="复制代码">复制</button></div><pre><code class="language-python">async def run():
+    try:
+        await cron.start()
+        await heartbeat.start()
+        await asyncio.gather(
+            agent.run(),
+            channels.start_all(),
+        )
+    except KeyboardInterrupt:
+        console.print("\nShutting down...")
+    finally:
+        await agent.close_mcp()
+        heartbeat.stop()
+        cron.stop()
+        agent.stop()
+        await channels.stop_all()
+</code></pre></div>
+<p>总结各层机制的设计模式：</p>
+<table><thead><tr><th style="text-align: left">机制</th><th style="text-align: left">作用</th><th style="text-align: left">设计模式</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>asyncio.create_task</code></td><td style="text-align: left">脱离调用方，在事件循环后台并发运行</td><td style="text-align: left">Fire-and-forget 异步任务</td></tr>
+<tr><td style="text-align: left"><code>while self._running</code></td><td style="text-align: left">无限循环保证周期性执行</td><td style="text-align: left">守护循环模式</td></tr>
+<tr><td style="text-align: left"><code>except Exception</code> 吞噬</td><td style="text-align: left">单次 tick 失败不影响后续运行</td><td style="text-align: left">弹性容错（Fault Isolation）</td></tr>
+<tr><td style="text-align: left"><code>CancelledError</code> 唯一出口</td><td style="text-align: left">只接受显式终止信号</td><td style="text-align: left">受控关闭（Graceful Shutdown）</td></tr>
+<tr><td style="text-align: left"><code>_running</code> 标志位</td><td style="text-align: left">避免重复启动，管理运行状态</td><td style="text-align: left">Guard flag</td></tr>
+</tbody></table>
+
+      </div>
+      <div class="pet-box">
+        <button id="pet-btn" class="pet-btn" type="button" data-slug="nanobot-source-analysis" aria-pressed="false">
+          <span class="pet-kaomoji" aria-hidden="true">ฅ^•ﻌ•^ฅ</span>
+          <span class="pet-label">喜欢 / 摸摸猫</span>
+        </button>
+        <a class="back-link" href="/blog/">查看全部笔记 →</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="相邻笔记">
+  <a class="nav-card prev" href="/blog/linux-ops-and-env-reference/">
+    <span class="nav-card-label">← 上一篇</span>
+    <span class="nav-card-title">Linux 常用运维命令与环境配置速查</span>
+  </a>
+  <a class="nav-card next" href="/blog/nginx-install-and-config/">
+    <span class="nav-card-label">下一篇 →</span>
+    <span class="nav-card-title">Ubuntu / Debian 安装与配置 Nginx 速通</span>
+  </a>
+</nav>
+
+  </div>
+  <aside id="floating-toc" class="floating-toc" aria-label="悬浮文章目录">
+  <button id="floating-toc-toggle" class="floating-toc-toggle" type="button" aria-expanded="true" aria-controls="floating-toc-body">
+    <span>目录</span>
+    <span class="floating-toc-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
+  </button>
+  <nav id="floating-toc-body" class="floating-toc-body">
+    <div class="floating-toc-inner">
+      <ul class="floating-toc-list">
+      <li><a href="#项目结构" title="项目结构">项目结构</a></li>
+      <li><a href="#配置与模板config-templates" title="配置与模板（config/ &amp; templates/）">配置与模板（config/ &amp; templates/）</a></li>
+      <li class="toc-h3"><a href="#configschemapy" title="config/schema.py">config/schema.py</a></li>
+      <li class="toc-h3"><a href="#templates" title="templates/">templates/</a></li>
+      <li><a href="#消息总线bus" title="消息总线（bus/）">消息总线（bus/）</a></li>
+      <li class="toc-h3"><a href="#eventspy" title="events.py">events.py</a></li>
+      <li class="toc-h3"><a href="#queuepy" title="queue.py">queue.py</a></li>
+      <li><a href="#会话管理sessions" title="会话管理（sessions/）">会话管理（sessions/）</a></li>
+      <li class="toc-h3"><a href="#session" title="Session">Session</a></li>
+      <li class="toc-h3"><a href="#sessionmanager" title="SessionManager">SessionManager</a></li>
+      <li><a href="#定时任务cron" title="定时任务（cron/）">定时任务（cron/）</a></li>
+      <li><a href="#心跳服务heartbeat" title="心跳服务（heartbeat/）">心跳服务（heartbeat/）</a></li>
+      <li class="toc-h3"><a href="#1-用虚拟工具定义限制-llm-输出格式" title="1. 用虚拟工具定义限制 LLM 输出格式">1. 用虚拟工具定义限制 LLM 输出格式</a></li>
+      <li class="toc-h3"><a href="#2-异步后台定时服务的保活设计" title="2. 异步后台定时服务的保活设计">2. 异步后台定时服务的保活设计</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+      </main>
+      <footer class="site-footer">
+        <span>ฅ^•ﻌ•^ฅ 玉白de博客站 · 由 Rust 编译引擎强力驱动</span>
+        <span><a href="/feed.xml">RSS 订阅</a> · <a href="/blog/">全部笔记</a> · <a href="/about/">关于</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索笔记标题、摘要或标签…" autocomplete="off">
+        <span class="search-esc">ESC</span>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script>
+(function(){
+  // 1. Theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncIcon() {
+    if (!btn) return;
+    var isDark = currentTheme() === 'dark';
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到深色模式');
+    btn.setAttribute('title', isDark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('cat-blog-theme', next); } catch (e) {}
+      syncIcon();
+    });
+    syncIcon();
+  }
+
+  // 2. Banner cat & monkey interactions
+  ['banner-cat', 'banner-monkey'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        el.classList.add('happy');
+        setTimeout(function() { el.classList.remove('happy'); }, 900);
+      });
+    }
+  });
+
+  // 3. Note card heart/like buttons (synced with post-page pet-btn)
+  document.querySelectorAll('.like-btn').forEach(function(likeBtn) {
+    var slug = likeBtn.getAttribute('data-slug');
+    if (!slug) return;
+    var key = 'cat-blog-pet:' + slug;
+    var label = likeBtn.querySelector('.like-label');
+    function syncLike(liked) {
+      likeBtn.classList.toggle('liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      if (label) label.textContent = liked ? '已喜欢' : '喜欢';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    syncLike(initial);
+    likeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var next = !likeBtn.classList.contains('liked');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (err) {}
+      syncLike(next);
+    });
+  });
+
+  // 4. Static ⌘K Search Modal
+  var overlay = document.getElementById('search-overlay');
+  var input = document.getElementById('search-input');
+  var resultsEl = document.getElementById('search-results');
+  var openBtns = document.querySelectorAll('[data-search-open]');
+  var indexData = null;
+  var selectedIdx = 0;
+
+  function loadIndex(cb) {
+    if (indexData) return cb(indexData);
+    fetch('/search.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { indexData = d; cb(d); })
+      .catch(function() { cb([]); });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults(q) {
+    loadIndex(function(items) {
+      var kw = (q || '').trim().toLowerCase();
+      var matched = items.filter(function(item) {
+        if (!kw) return true;
+        return item.title.toLowerCase().indexOf(kw) !== -1
+          || item.description.toLowerCase().indexOf(kw) !== -1
+          || item.tags.some(function(t) { return t.toLowerCase().indexOf(kw) !== -1; });
+      });
+      selectedIdx = 0;
+      if (!matched.length) {
+        resultsEl.innerHTML = '<div class="search-empty">ฅ(º ﾛ º ฅ) 没有找到相关笔记</div>';
+        return;
+      }
+      resultsEl.innerHTML = matched.map(function(item, idx) {
+        var cls = idx === 0 ? 'search-item selected' : 'search-item';
+        var tags = item.tags.length ? ' · #' + item.tags.join(' #') : '';
+        return '<a class="' + cls + '" href="' + item.url + '">'
+          + '<div class="search-item-head"><span class="search-item-title">' + escapeHtml(item.title) + '</span>'
+          + '<span class="search-item-date">' + escapeHtml(item.date) + '</span></div>'
+          + '<div class="search-item-desc">' + escapeHtml(item.description + tags) + '</div></a>';
+      }).join('');
+    });
+  }
+
+  function openSearch() {
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderResults('');
+    setTimeout(function() { input.focus(); }, 20);
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtns.forEach(function(el) { el.addEventListener('click', openSearch); });
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('input', function() { renderResults(input.value); });
+    input.addEventListener('keydown', function(e) {
+      var links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        links[selectedIdx].click();
+        return;
+      } else {
+        return;
+      }
+      links.forEach(function(el, i) { el.classList.toggle('selected', i === selectedIdx); });
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay && overlay.classList.contains('open')) closeSearch(); else openSearch();
+    } else if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+})();
+</script>
+  <script>
+(function(){
+  // 1. Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar) {
+    function updateBar() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? Math.min(100, (scrollTop / total) * 100) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // 2. Code block copy buttons
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var block = btn.closest('.code-block');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = '复制';
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    });
+  });
+
+  // 3. Pet the Cat / Like button
+  var petBtn = document.getElementById('pet-btn');
+  if (petBtn) {
+    var key = 'cat-blog-pet:' + petBtn.getAttribute('data-slug');
+    var label = petBtn.querySelector('.pet-label');
+    var kaomoji = petBtn.querySelector('.pet-kaomoji');
+    function render(petted) {
+      petBtn.classList.toggle('petted', petted);
+      petBtn.setAttribute('aria-pressed', petted ? 'true' : 'false');
+      if (kaomoji) kaomoji.textContent = petted ? 'ฅ^≧ﻌ≦^ฅ' : 'ฅ^•ﻌ•^ฅ';
+      if (label) label.textContent = petted ? '已喜欢 · 呼噜呼噜~' : '喜欢 / 摸摸猫';
+    }
+    var initial = false;
+    try { initial = localStorage.getItem(key) === '1'; } catch (e) {}
+    render(initial);
+    petBtn.addEventListener('click', function() {
+      var next = !petBtn.classList.contains('petted');
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch (e) {}
+      render(next);
+    });
+  }
+
+  // 4. Sticky / Floating collapsible TOC + scroll spy
+  var inlineToc = document.getElementById('inline-toc');
+  var floatToc = document.getElementById('floating-toc');
+  var floatToggle = document.getElementById('floating-toc-toggle');
+  if (floatToc && floatToggle) {
+    var narrowQuery = window.matchMedia('(max-width: 1220px)');
+    var savedState = null;
+    try { savedState = localStorage.getItem('cat-blog-float-toc'); } catch (e) {}
+
+    function setCollapsed(collapsed, persist) {
+      floatToc.classList.toggle('collapsed', collapsed);
+      floatToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (persist) {
+        try { localStorage.setItem('cat-blog-float-toc', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+      }
+    }
+
+    function syncMode() {
+      if (narrowQuery.matches) {
+        setCollapsed(true, false);
+      } else {
+        setCollapsed(savedState === 'collapsed', false);
+      }
+    }
+    syncMode();
+    if (narrowQuery.addEventListener) {
+      narrowQuery.addEventListener('change', syncMode);
+    }
+
+    floatToggle.addEventListener('click', function() {
+      var next = !floatToc.classList.contains('collapsed');
+      setCollapsed(next, !narrowQuery.matches);
+    });
+
+    if (inlineToc && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          floatToc.classList.toggle('visible', scrolledPast);
+        });
+      }, { threshold: 0 });
+      io.observe(inlineToc);
+    } else {
+      floatToc.classList.add('visible');
+    }
+
+    var tocLinks = Array.prototype.slice.call(floatToc.querySelectorAll('.floating-toc-list a'));
+    var headings = tocLinks.map(function(link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      return { link: link, el: document.getElementById(id) };
+    }).filter(function(item) { return item.el; });
+
+    function updateActiveHeading() {
+      var current = headings[0];
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].el.getBoundingClientRect().top <= 110) {
+          current = headings[i];
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+
+    if (headings.length) {
+      window.addEventListener('scroll', updateActiveHeading, { passive: true });
+      updateActiveHeading();
+    }
+
+    tocLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (narrowQuery.matches) setCollapsed(true, false);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (narrowQuery.matches && !floatToc.classList.contains('collapsed') && !floatToc.contains(e.target)) {
+        setCollapsed(true, false);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

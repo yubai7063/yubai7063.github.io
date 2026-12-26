@@ -1,4 +1,9 @@
 [
+  {"title":"VS Code 配置 Prettier 默认格式化","url":"/blog/prettier-vscode-setup/","date":"2026-12-26","description":"记录在 VS Code 中将 Prettier 设为默认格式化工具的方法，以及解决无配置文件时格式化不生效的问题。","tags":["VSCode","Prettier","开发环境"]},
+  {"title":"Ubuntu / Debian 安装与配置 Nginx 速通","url":"/blog/nginx-install-and-config/","date":"2026-12-26","description":"在 Ubuntu / Debian 服务器上快速安装 Nginx、配置 UFW 防火墙放行规则以及常用 systemctl 运维命令速查。","tags":["Nginx","Linux","运维"]},
+  {"title":"轻量 Agent 框架 nanobot 源码分析","url":"/blog/nanobot-source-analysis/","date":"2026-12-26","description":"拆解轻量级个人 AI Agent 框架 nanobot 的整体架构，涵盖配置层、消息总线、JSONL 会话管理、定时任务、虚拟工具强制结构化输出与心跳保活机制。","tags":["AI","Agent","Python","源码分析","nanobot"]},
+  {"title":"Linux 常用运维命令与环境配置速查","url":"/blog/linux-ops-and-env-reference/","date":"2026-12-26","description":"汇总日常 Linux 运维与环境配置高频操作：输出重定向、tar/unzip 解压、Tmux 录屏、conda-pack 离线迁移、Docker 基础与 Compose、WSL 磁盘迁移、PyTorch 环境打包及 GitHub 镜像加速。","tags":["Linux","Docker","Conda","WSL","运维"]},
+  {"title":"Hugo + PaperMod 静态博客建站指南","url":"/blog/hugo-papermod-guide/","date":"2026-12-26","description":"记录使用 Hugo 与 PaperMod 主题搭建静态博客的核心目录结构、文章创建、封面配置与完整初始化流程。","tags":["Hugo","建站"]},
   {"title":"Harness 工程 —— 系统全景与“五个分离”","url":"/blog/harness-engineering-five-separations/","date":"2026-12-06","description":"LLM 只是系统中的高灵活性组件，而 Harness 是避免它失控的“笼子”。本文梳理了 Harness 工程的五个分离维度、信息冲突优先级与六层系统架构。","tags":["AI","Agent","Harness","工程架构"]},
   {"title":"你好，Cat Blog ฅ^•ﻌ•^ฅ","url":"/blog/hello-cat-blog/","date":"2026-12-04","description":"用 Rust 打造的极简个人博客正式上线。","tags":["随笔","Rust","建站"]},
   {"title":"极简博客与慢写作","url":"/blog/minimalism-and-writing/","date":"2026-12-01","description":"当博客去掉所有花哨的组件，写字本身会重新变得轻松。","tags":["随笔","写作"]},

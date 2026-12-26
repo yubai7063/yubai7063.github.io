@@ -7,6 +7,41 @@
     <language>zh-CN</language>
     <atom:link href="https://yubai7063.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>VS Code 配置 Prettier 默认格式化</title>
+      <link>https://yubai7063.github.io/blog/prettier-vscode-setup/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/prettier-vscode-setup/</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+      <description>记录在 VS Code 中将 Prettier 设为默认格式化工具的方法，以及解决无配置文件时格式化不生效的问题。</description>
+    </item>
+    <item>
+      <title>Ubuntu / Debian 安装与配置 Nginx 速通</title>
+      <link>https://yubai7063.github.io/blog/nginx-install-and-config/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/nginx-install-and-config/</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+      <description>在 Ubuntu / Debian 服务器上快速安装 Nginx、配置 UFW 防火墙放行规则以及常用 systemctl 运维命令速查。</description>
+    </item>
+    <item>
+      <title>轻量 Agent 框架 nanobot 源码分析</title>
+      <link>https://yubai7063.github.io/blog/nanobot-source-analysis/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/nanobot-source-analysis/</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+      <description>拆解轻量级个人 AI Agent 框架 nanobot 的整体架构，涵盖配置层、消息总线、JSONL 会话管理、定时任务、虚拟工具强制结构化输出与心跳保活机制。</description>
+    </item>
+    <item>
+      <title>Linux 常用运维命令与环境配置速查</title>
+      <link>https://yubai7063.github.io/blog/linux-ops-and-env-reference/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-ops-and-env-reference/</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+      <description>汇总日常 Linux 运维与环境配置高频操作：输出重定向、tar/unzip 解压、Tmux 录屏、conda-pack 离线迁移、Docker 基础与 Compose、WSL 磁盘迁移、PyTorch 环境打包及 GitHub 镜像加速。</description>
+    </item>
+    <item>
+      <title>Hugo + PaperMod 静态博客建站指南</title>
+      <link>https://yubai7063.github.io/blog/hugo-papermod-guide/</link>
+      <guid isPermaLink="true">https://yubai7063.github.io/blog/hugo-papermod-guide/</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+      <description>记录使用 Hugo 与 PaperMod 主题搭建静态博客的核心目录结构、文章创建、封面配置与完整初始化流程。</description>
+    </item>
+    <item>
       <title>Harness 工程 —— 系统全景与“五个分离”</title>
       <link>https://yubai7063.github.io/blog/harness-engineering-five-separations/</link>
       <guid isPermaLink="true">https://yubai7063.github.io/blog/harness-engineering-five-separations/</guid>
@@ -110,41 +145,6 @@
       <guid isPermaLink="true">https://yubai7063.github.io/blog/py-decorators/</guid>
       <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
       <description>系统梳理 Python 装饰器的闭包原理、@ 语法糖、带参装饰器以及它与 Callback、Hooks 的边界与联系。</description>
-    </item>
-    <item>
-      <title>思考总结：Python 中的 Callback、Hooks 与装饰器</title>
-      <link>https://yubai7063.github.io/blog/py-callback-hooks-decorators-summary/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-callback-hooks-decorators-summary/</guid>
-      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
-      <description>从 Python「函数是一等公民」出发，串联对比 Callback、Hooks 与装饰器三种机制的本质共性与设计差异。</description>
-    </item>
-    <item>
-      <title>Python 回调函数（Callback）机制</title>
-      <link>https://yubai7063.github.io/blog/py-callback/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/py-callback/</guid>
-      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
-      <description>理解 Python 中的回调函数（Callback）：把函数当作参数传递并在合适时机触发的设计模式。</description>
-    </item>
-    <item>
-      <title>npm 包管理器常用命令与依赖管理</title>
-      <link>https://yubai7063.github.io/blog/npm-package-manager/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/npm-package-manager/</guid>
-      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
-      <description>介绍 Node.js 标准包管理器 npm 的依赖安装、版本管理、package.json 与脚本运行方式。</description>
-    </item>
-    <item>
-      <title>Node.js 运行机制与核心特性笔记</title>
-      <link>https://yubai7063.github.io/blog/nodejs-guide/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/nodejs-guide/</guid>
-      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
-      <description>整理 Node.js 的命令行运行方式、环境变量、模块机制、事件循环与服务端开发常见用法。</description>
-    </item>
-    <item>
-      <title>Linux 服务器安装与配置 Clash 代理</title>
-      <link>https://yubai7063.github.io/blog/linux-clash-proxy-setup/</link>
-      <guid isPermaLink="true">https://yubai7063.github.io/blog/linux-clash-proxy-setup/</guid>
-      <pubDate>Sat, 19 Sep 2026 00:00:00 +0800</pubDate>
-      <description>在无 root 权限的 Linux 服务器上安装、配置与验证 Clash 代理，包括 Country.mmdb 准备、后台运行与默认代理组设置。</description>
     </item>
   </channel>
 </rss>
